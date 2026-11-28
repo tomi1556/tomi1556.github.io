@@ -403,6 +403,62 @@ def news_band():
 <nav class="nb-links" aria-label="よく使うページ">{"".join(f'<a href="{u}">{t}</a>' for u, t in links)}</nav></div></section>'''
 
 
+# ───────────────────────── 灯原だけのもの（トップ：自作であること・くらべる） ─────────────────────────
+def original():
+    """トップの「ぜんぶ自作」欄。数字は data/*.json から（プラグインを変えると build で追従する）。"""
+    import json as _j
+    d = pathlib.Path(__file__).parent / "data"
+    hw = _j.loads((d / "hiwaza.json").read_text(encoding="utf-8"))
+    ak = _j.loads((d / "akashi.json").read_text(encoding="utf-8"))
+    hm = _j.loads((d / "himon.json").read_text(encoding="utf-8"))
+    nodes = sum(len(p["nodes"]) for p in hw["paths"])
+    stats = [("20", "自作プラグイン"), (str(nodes), "技"), (str(len(ak["defs"])), "実績"), (str(len(hm["defs"])), "紋"), (str(len(hw["fish"])), "灯魚")]
+    st = "".join(f'<div class="og-st rv" style="--d:{i * 90}ms"><b class="dot" data-count="{n}">{n}</b><span>{t}</span></div>' for i, (n, t) in enumerate(stats))
+    # つながりの図：まん中の灯籠から、6つの遊びへ光の道
+    import math
+    hubs = [("moon", "夜", "#9C8CFF"), ("star", "技", "#5AAAFF"), ("house", "里", "#86C96F"), ("coin", "市", "#F2B544"), ("fish", "釣り", "#5AC8E0"), ("sword", "ボス", "#E0453A")]
+    lines, dots = [], []
+    for i, (icn, name, c) in enumerate(hubs):
+        a = -math.pi / 2 + i * math.pi / 3
+        x, y = 300 + 210 * math.cos(a), 210 + 160 * math.sin(a)
+        lines.append(f'<line x1="300" y1="210" x2="{x:.0f}" y2="{y:.0f}" style="--d:{i * 120}ms"/>')
+        dots.append(f'<div class="og-node" style="left:{x / 6:.2f}%;top:{y / 4.2:.2f}%;--c:{c};--d:{400 + i * 120}ms"><span class="og-ic">{ic(icn, c, 30)}</span><b class="disp">{name}</b></div>')
+    rows = [
+        ("夜", "約7分。寝れば朝", "バニラと同じ", "<b>24分</b>。寝ても明けない。7夜ごとに朱月"),
+        ("安全な場所", "自分で囲う", "土地を保護して守る", "<b>灯籠の灯りの中</b>。敵が湧かず、倒れても持ち物が残る"),
+        ("移動", "歩く・走る", "コマンドで一瞬", "<b>光の道</b>の上は足が速い。灯籠から灯籠へ灯渡り"),
+        ("強くなる道", "装備と付呪", "ランクや道具を買える所も", f"<b>10の道・{nodes}の技・{len(hm['defs'])}の紋</b>。遊んだぶんだけ。お金では買えない"),
+        ("お金", "なし", "増えつづけがち", "<b>灯銭</b>は出る数が決まっている。買えるのは見た目だけ"),
+        ("統合版", "別の世界", "Java 向けの画面が多い", "<b>全画面をフォームで</b>。押せない案内なし"),
+        ("困ったとき", "—", "運営が来るまで待つ", "通報は <b>AI がすぐ受ける</b>。相談は運営と直接"),
+        ("作り", "—", "公開プラグインの組み合わせ", f"<b>20個すべて、灯原のために自作</b>"),
+    ]
+    head = '<div class="og-r og-h" role="row"><span role="columnheader"></span><span role="columnheader">バニラ</span><span role="columnheader">よくあるサーバー</span><span role="columnheader" class="og-us">灯原</span></div>'
+    body = "".join(f'<div class="og-r rv" role="row" style="--d:{i * 60}ms"><span role="rowheader" class="og-k">{k}</span><span role="cell" data-l="バニラ">{a}</span><span role="cell" data-l="よくあるサーバー">{b}</span><span role="cell" class="og-us" data-l="灯原">{c}</span></div>' for i, (k, a, b, c) in enumerate(rows))
+    return f'''
+<section class="stratum s-rock og" id="original" aria-label="灯原だけのもの">
+  <div class="og-glow" aria-hidden="true"></div>
+  <div class="wrap">
+    <p class="og-kick dot rv">HANDMADE ── 灯原のために、一から</p>
+    <h2 class="disp og-h2 rv" style="--d:80ms">ほかにない遊びは、<br>ほかにないプラグインから。</h2>
+    <p class="lead rv" style="--d:160ms">灯原のプラグインは、<b>20個すべて自作</b>です。よそのプラグインの寄せ集めではないので、灯り・夜・技・里・市場が、ひとつの決まりでつながっています。</p>
+    <div class="og-stats">{st}</div>
+
+    <div class="og-web rv" aria-hidden="true">
+      <svg viewBox="0 0 600 420" preserveAspectRatio="none" class="og-lines">{"".join(lines)}</svg>
+      <div class="og-core">{ic("lantern", "#F2B544", 64)}<b class="disp">灯籠</b></div>
+      {"".join(dots)}
+    </div>
+    <p class="og-cap mu">ぜんぶ灯籠につながる。灯りの中で技を育て、光の道で里へ通い、釣った灯魚を市で売る。</p>
+
+    <h3 class="disp og-h3 rv">くらべると、こう違う。</h3>
+    <div class="og-tbl" role="table" aria-label="バニラ・よくあるサーバー・灯原のくらべ">{head}{body}</div>
+    <div class="btns og-btns"><a href="start.html" class="pbtn">はじめての方へ</a><a href="guide.html" class="gbtn">遊び方を見る</a></div>
+  </div>
+</section>'''
+
+
+
 index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
   <div class="bars" aria-hidden="true"><i></i><i></i></div>
   <div class="sky"></div><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div><div class="dusk" aria-hidden="true"></div>
@@ -421,6 +477,7 @@ index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
   <template id="tpl-cast"><span class="who">{fig("hino", True)}</span><span class="who foe">{eater()}</span></template>
 </div>
 {teaser()}
+{original()}
 
 <section class="stratum tex s-soil" id="facts">
   <div class="edge"></div>
