@@ -36,8 +36,9 @@
   // 画面より少し下に来た時点で灯しはじめるので、スクロールしても空白を待たない。
   if (io) {
     items.forEach(function (it) { io.observe(it[0]); });
+    $$('.rv:not(.in)').forEach(function (el) { io.observe(el); }); // ページに最初から rv を書いたもの（トップの「ぜんぶ自作」など）
   } else {
-    items.forEach(function (it) { it[0].classList.add('in'); });
+    $$('.rv').forEach(function (el) { el.classList.add('in'); });
   }
 
   // いちばん下まで来たら、残りを全部灯す（それ以上スクロールできないため）
