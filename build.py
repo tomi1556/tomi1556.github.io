@@ -1993,6 +1993,10 @@ def wiki_index():
     tchips = "".join(f'<button type="button" class="chip-f" data-f="tier" data-v="{t}" style="--c:var(--amber)">{_TIER[t]}</button>' for t in (1, 2, 3, 4))
     acts = [(i, p, n) for i, p, n in allnodes if n["kind"] == 2]
     arows = "".join(f'<tr><th><a href="wiki-{p["id"]}.html#{n["id"]}" style="color:{_PCOL[i]}">{_E(n["name"])}</a></th><td>{p["name"]}</td><td class="n">{n["gauge"]}</td><td class="n">{" → ".join(_sec(c) for c in n["cooldown"])}</td><td>{_E(n["effect"][-1])}</td></tr>' for i, p, n in acts)
+    togs = [(i, p, n) for i, p, n in allnodes if n["kind"] == 1]
+    def _lvs(n):
+        return " → ".join(f"Lv{x}" for x in n["req"])
+    grows = "".join(f'<tr><th><a href="wiki-{p["id"]}.html#{n["id"]}" style="color:{_PCOL[i]}">{_E(n["name"])}</a></th><td>{p["name"]}</td><td class="n">{_lvs(n)}</td><td>{_E(_desc(n))}</td><td>{_E(n["effect"][-1])}</td></tr>' for i, p, n in togs)
     trows = "".join(f'<tr><th style="color:{_PCOL[i]}">{p["name"]}</th><td>{_E(p["trial"])}</td><td>{_E(next(x for x in p["nodes"] if x["tier"] == 4)["name"])}</td></tr>' for i, p in enumerate(HW["paths"]))
     def _twhen(t):
         w = []
@@ -2010,8 +2014,10 @@ def wiki_index():
     {_wiki_side("top")}
     <div class="wk-main">
       <div class="wk-stats big">
-        <div><b class="dot">10</b><span>道</span></div><div><b class="dot">{len(allnodes)}</b><span>技</span></div><div><b class="dot">{len(acts)}</b><span>使う技（発動）</span></div><div><b class="dot">{len(HW["fish"])}</b><span>灯魚</span></div><div><b class="dot">{len(HW["tasks"])}</b><span>務め</span></div>
+        <div><b class="dot">10</b><span>道</span></div><div><b class="dot">{len(allnodes)}</b><span>技</span></div><div><b class="dot">{len(acts)}</b><span>使う技（発動）</span></div><div><b class="dot">{len(togs)}</b><span>切り替える技</span></div><div><b class="dot">{len(HW["fish"])}</b><span>灯魚</span></div><div><b class="dot">{len(HW["tasks"])}</b><span>務め</span></div>
       </div>
+
+      <nav class="wk-jump" aria-label="一覧へ"><a href="#actives">使う技（発動）の一覧 →</a><a href="#toggles">切り替える技の一覧 →</a><a href="#tasks">今日の務め →</a></nav>
 
       <h2 class="disp h2 wk-h" id="paths">10の道</h2>
       <div class="wpcs">{cards}</div>
@@ -2048,6 +2054,10 @@ def wiki_index():
       <h2 class="disp h2 wk-h" id="actives">使う技（発動）の一覧</h2>
       <p class="mu wk-p">主技は <b>しゃがみ2回</b>、副技は <b>しゃがんで F</b>。<span class="kbd">/waza use</span> で一覧から使うこともできます。気力は灯籠の灯りの中でたまります。</p>
       <div class="tbl-wrap"><table><thead><tr><th>技</th><th>道</th><th>気力</th><th>待ち時間（段ごと）</th><th>いちばん上の段</th></tr></thead><tbody>{arows}</tbody></table></div>
+
+      <h2 class="disp h2 wk-h" id="toggles">切り替える技（切替）の一覧</h2>
+      <p class="mu wk-p">覚えると、いつでもオン／オフできる技です。<span class="kbd">/waza</span> の技の画面で、覚えた技を <b>右クリック</b>（統合版は技を選んで「オンにする／オフにする」）。まとめ掘りや一本切りなど、いらないときは止めておけます。気力を使うものは説明に書いてあります。</p>
+      <div class="tbl-wrap"><table><thead><tr><th>技</th><th>道</th><th>覚える Lv（段ごと）</th><th>どんな技</th><th>いちばん上の段</th></tr></thead><tbody>{grows}</tbody></table></div>
 
       <h2 class="disp h2 wk-h" id="tasks">今日の務め（{len(HW["tasks"])}種から毎日3つ）</h2>
       <p class="mu wk-p">3つは道がすべてちがいます。1つめは「好きなこと」（はじめの支度）やいちばんよくやっていること、2つめはふだんやっていること、3つめはたまにはちがう道から。道が Lv30 をこえると、大きな務め（ごほうびも多い）に変わります。釣ったことがない人に灯魚の務めは出ません。できない日は、まだ果たしていない務めを <b>1日1回だけ引き直せます</b>（画面でシフト＋クリック・統合版は「引き直す」）。</p>

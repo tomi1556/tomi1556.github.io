@@ -2338,3 +2338,6 @@ body.mk-open{overflow:hidden}
   .og-core{width:82px;height:82px}.og-core .ic{width:34px;height:34px}.og-core b{font-size:14px}
   .og-ic{width:42px;height:42px}
 }
+.wk-jump{display:flex;flex-wrap:wrap;gap:10px;margin:22px 0 0}
+.wk-jump a{display:inline-flex;align-items:center;min-height:44px;padding:8px 16px;border:2px solid rgba(90,170,255,.45);background:rgba(90,170,255,.08);color:#CFE4FF;text-decoration:none;font-weight:700;font-size:15px}
+.wk-jump a:hover{background:rgba(90,170,255,.18);color:#fff}
