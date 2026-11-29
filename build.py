@@ -292,6 +292,7 @@ _CMDS = [
     ("技", "#5AAAFF", "技", "Hiwaza", "<span class=\"kbd\">/waza</span> は <span class=\"kbd\">/hiwaza</span> でも同じ。便利な技は、覚えたあとで使えます。", [
         ("/waza", "", "技の画面を開く（技の木・使う技・今日の務め・灯魚図鑑）"),
         ("/waza use", "[技]", "使う技の一覧／その技を使う"),
+        ("/waza kiri", "", "切り替える技の一覧（押すとオン／オフ）"),
         ("/waza main", "<技>", "主技を決める（しゃがみ2回で使う）"),
         ("/waza sub", "<技>", "副技を決める（しゃがんで F で使う）"),
         ("/waza tasks", "", "今日の務め"),
@@ -2056,7 +2057,7 @@ def wiki_index():
       <div class="tbl-wrap"><table><thead><tr><th>技</th><th>道</th><th>気力</th><th>待ち時間（段ごと）</th><th>いちばん上の段</th></tr></thead><tbody>{arows}</tbody></table></div>
 
       <h2 class="disp h2 wk-h" id="toggles">切り替える技（切替）の一覧</h2>
-      <p class="mu wk-p">覚えると、いつでもオン／オフできる技です。<span class="kbd">/waza</span> の技の画面で、覚えた技を <b>右クリック</b>（統合版は技を選んで「オンにする／オフにする」）。まとめ掘りや一本切りなど、いらないときは止めておけます。気力を使うものは説明に書いてあります。</p>
+      <p class="mu wk-p">覚えると、いつでもオン／オフできる技です。<span class="kbd">/waza kiri</span>（技の画面の「切り替える技」）で、覚えた技がまとめて並び、<b>押すだけ</b>でオン／オフできます（ぜんぶオン・ぜんぶオフも）。技の木で右クリックしても切りかわります。まとめ掘りや一本切りなど、いらないときは止めておけます。気力を使うものは説明に書いてあります。</p>
       <div class="tbl-wrap"><table><thead><tr><th>技</th><th>道</th><th>覚える Lv（段ごと）</th><th>どんな技</th><th>いちばん上の段</th></tr></thead><tbody>{grows}</tbody></table></div>
 
       <h2 class="disp h2 wk-h" id="tasks">今日の務め（{len(HW["tasks"])}種から毎日3つ）</h2>
