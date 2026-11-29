@@ -228,6 +228,11 @@ _CMDS = [
         ("/link", "", "Discord とつなぐ。出た6けたの数字を、Discord の「はじめての方へ」→「Discord と連携」か <span class=\"kbd\">/link 数字</span> に入れる。はじめてつなぐと灯籠5基"),
         ("/link status", "", "いまつながっている Discord を見る"),
         ("/link off", "", "Discord との連携を外す"),
+        ("/kaitaku", "", "開拓地へ出発（人の拠点から離れた土地）。着いてから「ここを拠点にする」か決められます"),
+        ("/kaitaku group", "", "組の仲間に「準備できた？」を聞き、そろったら同じ開拓地の近くへ"),
+        ("/kaitaku join", "", "組が出発した開拓地へ、あとから行く（30分）"),
+        ("/kaitaku home", "", "いまの場所を拠点にする（倒れたら、ここで復活）。<span class=\"kbd\">/kaitaku unhome</span> で外す"),
+        ("/michibiki", "", "導き（はじめての体験）をもう一度。最後に「選びの間」で、だれと始めるかを歩いて選びます"),
         ("/hud", "", "上のバー（ボスバー）・下の文字（アクションバー）・効果音を切りかえる。<span class=\"kbd\">/hud bar off</span>・<span class=\"kbd\">/hud action off</span>・<span class=\"kbd\">/hud sound off</span>・<span class=\"kbd\">/hud on</span>・<span class=\"kbd\">/hud side</span>（右の小さな表示）・<span class=\"kbd\">/hud news less</span>（みんなの知らせを少なめに）。メニューの「表示と音」でも切りかえられる"),
     ]),
     ("話", "#8EA2FF", "Discord で使うもの", "灯原ボット", "灯原の Discord で打つコマンドです。「はじめての方へ」のボタンからでも、同じことができます。<b>使うには、先に /link で連携してください。</b>", [
