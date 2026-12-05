@@ -73,31 +73,31 @@ def _floor_map():
     for z in range(1, 6):
         for x in range(1, 6):
             if (x, z) not in pos:
-                cells += '<span class="fm-e" aria-hidden="true"></span>'
+                cells += '<span class="dmap-e" aria-hidden="true"></span>'
                 continue
             t, n = pos[(x, z)]
             g, c = GLYPH[t]
-            cls = "fm-r"
+            cls = "dmap-r"
             if linked((x, z), (x + 1, z)):
                 cls += " ea" + (" crk" if pos.get((x + 1, z), ("",))[0] == "hidden" else "")
             if linked((x, z), (x, z + 1)):
                 cls += " so"
             if t == "hidden":
                 cls += " hid"
-            cells += f'<button type="button" class="{cls}" style="--c:{c}" data-t="{t}" aria-controls="fm-{t}" aria-pressed="false"><span class="fm-g" aria-hidden="true">{g}</span><span class="sr">{n}</span></button>'
+            cells += f'<button type="button" class="{cls}" style="--c:{c}" data-t="{t}" aria-controls="dmap-{t}" aria-pressed="false"><span class="dmap-g" aria-hidden="true">{g}</span><span class="sr">{n}</span></button>'
     legend, seen = "", set()
     for x, z, t, n, d in ROOMS:
         if t in seen:
             continue
         seen.add(t)
         g, c = GLYPH[t]
-        legend += f'<li id="fm-{t}" style="--c:{c}"><span class="fm-lg" aria-hidden="true">{g}</span><span><b>{n}</b><span>{d}</span></span></li>'
-    return f'''<div class="fm">
-    <figure class="fm-map">
-      <div class="fm-grid" role="group" aria-label="層の見本（押すと説明）">{cells}</div>
+        legend += f'<li id="dmap-{t}" style="--c:{c}"><span class="dmap-lg" aria-hidden="true">{g}</span><span><b>{n}</b><span>{d}</span></span></li>'
+    return f'''<div class="dmap">
+    <figure class="dmap-map">
+      <div class="dmap-grid" role="group" aria-label="層の見本（押すと説明）">{cells}</div>
       <figcaption>部屋を押すと、右の説明が光ります。手帳（9番）の地図も、この形です。</figcaption>
     </figure>
-    <ol class="fm-leg">{legend}</ol>
+    <ol class="dmap-leg">{legend}</ol>
   </div>'''
 
 
