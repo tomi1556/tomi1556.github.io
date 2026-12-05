@@ -1,0 +1,21 @@
+{
+  "name": "tomoshibara-ax",
+  "private": true,
+  "description": "灯原サイトで使う Astryx の部品（技の組み立て）と灯原テーマ。npm run build で assets/ax/ に書き出す。",
+  "type": "module",
+  "scripts": {
+    "theme": "astryx theme build theme/tomoshibara.ts",
+    "build": "npm run theme && node build.mjs"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "0.7.19",
+    "@astryxdesign/theme-neutral": "0.7.19",
+    "@stylexjs/stylex": "^0.19.2",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@astryxdesign/cli": "0.7.19",
+    "esbuild": "^0.25.0"
+  }
+}

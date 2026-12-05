@@ -3104,6 +3104,9 @@ HS_PAGES = [("hisato.html", "里 Wiki｜灯原", "里のすべての数字。里
 
 
 # ───────────────────────── 技の組み立て ─────────────────────────
+_AX_V = _hl.sha1((pathlib.Path(__file__).parent / "assets" / "ax" / "build-island.js").read_bytes()).hexdigest()[:8]
+
+
 def wiki_build():
     data = {"capNeeds": HW["capNeeds"], "kind": _KIND, "paths": [
         {"id": p["id"], "k": p["k"], "name": p["name"], "c": _PCOL[i], "branches": p["branches"], "trial": p["trial"],
@@ -3117,24 +3120,10 @@ def wiki_build():
   <div class="edge"></div>
   <div class="wrap wk-in">
     {_wiki_side("build")}
-    <div class="wk-main bd" data-builder>
-      <noscript><p class="note">この道具は JavaScript を使います。</p></noscript>
-      <div class="bd-tabs" role="tablist" aria-label="道">{tabs}</div>
-      <div class="bd-top">
-        <label class="bd-lv"><span>Lv</span><input type="range" min="1" max="50" value="25" data-lv aria-label="道の Lv"><b class="dot" data-lvn>25</b></label>
-        <div class="bd-pts"><span>技の種</span><b class="dot" data-used>0</b><span>/</span><b class="dot" data-have>25</b><em data-left>残り 25</em></div>
-        <label class="bd-trial"><input type="checkbox" data-trial checked> 奥義の試練を終えた</label>
-      </div>
-      <div class="bd-bar"><i data-barfill></i></div>
-      <div class="bd-grid">
-        <div class="tg bd-tree" data-tree></div>
-        <aside class="bd-info" data-info aria-live="polite"><p class="mu">技を押すと、ここに説明と「覚える／外す」が出ます。</p></aside>
-      </div>
-      <div class="bd-acts">
-        <button type="button" class="pbtn sm" data-share>組み立てのリンクをコピー</button>
-        <button type="button" class="gbtn sm" data-resetp>この道をはじめから</button>
-        <button type="button" class="gbtn sm" data-resetall>すべての道をはじめから</button>
-        <span class="bd-msg mu" data-msg role="status"></span>
+    <div class="wk-main bd">
+      <link rel="stylesheet" href="assets/ax/astryx.css?v={_AX_V}">
+      <div class="bd-ax" data-builder-ax>
+        <div class="bd-wait" data-ax-fallback><noscript><p class="note">この道具は JavaScript を使います。</p></noscript><p class="mu">技の木を用意しています…</p></div>
       </div>
       <h2 class="disp h2 wk-h">選んだ技</h2>
       <div class="bd-sum" data-summary></div>
@@ -3143,7 +3132,7 @@ def wiki_build():
   </div>
 </section>
 <script type="application/json" id="bd-data">{js}</script>
-<script src="assets/build.js" defer></script>'''
+<script type="module" src="assets/ax/build-island.js?v={_AX_V}"></script>'''
 
 
 WIKI_PAGES += [("wiki-build.html", "技の組み立て｜技 Wiki｜灯原", "技の組み立てシミュレーター。道の Lv と技を選ぶと、技の種と覚える条件を計算。組み立てはリンクで共有できます。", wiki_build())]
