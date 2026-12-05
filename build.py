@@ -2,6 +2,7 @@
 import datetime, math, pathlib, re as _re0
 from cast import CAST, BY, SCARF, CLOAK, fig, eater, reds, ridge, say_box
 from viz import ic, more, cards, steps, stats, bars, scale, dodont, timeline, daynight, lantern_map, craft, chain, swatches, eq
+from guide_deep import deep_sec
 
 ADDR = "tomoshibara.life"
 DISCORD = "https://discord.gg/wAKGQBHmPS"
@@ -120,7 +121,7 @@ RIDGE = {
     "wiki.html": dict(seed=10, cast=[("yuki", 9, True), ("waka", 36, False)], say=("yuki", "130の技、ぜんぶ書きとめたよ。")),
     "wiki-hiuo.html": dict(seed=11, cast=[("sora", 10, True)], say=("sora", "「秘」の魚は、まだ見つからない……")),
 }
-_CH_WHO = {"lantern": "hino", "night": "shino", "higui": "shino", "buff": "momo", "hiwaza": "waka", "fish": "sora", "himon": "yuki", "akashi": "yuki", "more": "sora", "sato": "hino", "shoku": "waka", "musubi": "momo", "ichiba": "sora", "boss": "shino", "casino": "momo", "naoshi": "yuki"}
+_CH_WHO = {"lantern": "hino", "night": "shino", "higui": "shino", "buff": "momo", "hiwaza": "waka", "fish": "sora", "himon": "yuki", "akashi": "yuki", "more": "sora", "sato": "hino", "shoku": "waka", "musubi": "momo", "ichiba": "sora", "boss": "shino", "deep": "hino", "casino": "momo", "naoshi": "yuki"}
 _PATH_WHO = {"light": "hino", "night": "shino", "mine": "momo", "wood": "waka", "farm": "waka", "fish": "sora", "craft": "yuki", "travel": "sora", "ranch": "momo", "arcane": "hino"}
 
 
@@ -828,6 +829,7 @@ CH_ICONS = {
     "musubi": ["................", "...###....###...", "..#ooo#..#ooo#..", "..#ooo#..#ooo#..", "...###....###...", "................", "..#####..#####..", ".#ooooo##ooooo#.", ".#oooooooooooo#.", ".#oo#oooooo#oo#.", ".#oo#oooooo#oo#.", "..##.######.##..", "....#oo##oo#....", "....#oo##oo#....", "....###..###....", "................"],
     "boss": ["................", "....########....", "...#oooooooo#...", "..#oooooooooo#..", "..#oooooooooo#..", "..#o###oo###o#..", "..#o###oo###o#..", "..#oooooooooo#..", "..#oooo##oooo#..", "...#oooooooo#...", "....#o#oo#o#....", "....#o#oo#o#....", ".....######.....", "................", "................", "................"],
     "naoshi": ["................", ".......##.......", "......#oo#......", ".....#oooo#.....", "....#oo##oo#....", "...#oo#..#oo#...", "..#oo#.##.#oo#..", ".#oo#.#oo#.#oo#.", ".#oo#.#oo#.#oo#.", "..#oo#.##.#oo#..", "...#oo#..#oo#...", "....#oo##oo#....", ".....#oooo#.....", "......#oo#......", ".......##.......", "................"],
+    "deep": ["................", "####............", "oooo#...........", "#####...........", "....####........", "....oooo#.......", "....#####.......", "........####....", "........oooo#...", "........#####...", "............####", "............oooo", "............####", "..........##....", ".........#oo#...", "..........##...."],
     "casino": ["................", ".############...", ".#oooooooooo#...", ".#oooooooooo#.##", ".#o##o##o##o#.##", ".#o##o##o##o#..#", ".#o##o##o##o#..#", ".#oooooooooo####", ".#oooooooooo#...", ".############...", ".#oooooooooo#...", ".#oo######oo#...", ".#oooooooooo#...", ".############...", "................", "................"]
 }
 
@@ -893,6 +895,9 @@ CH = [
     {"id": "boss", "t": "ボス", "c": "#FF6B6B", "layer": 4, "sec": [],
      "sum": "章ごとのボスを順に倒し、深淵をこえて、最後に「夜そのもの」へ。", "facts": ["6つの章・29体", "技はかならず予告", "倒れても落とさない"],
      "desc": "ボス（/boss）。5つの章と深淵、最後のボス「夜そのもの」。技の予告と必殺技のよけ方、落とす品と交換所、むずかしい、組で挑むしかた。"},
+    {"id": "deep", "t": "深層", "c": "#6E8BFF", "layer": 4, "sec": [],
+     "sum": "入るたびに形が変わる、底のないダンジョン。持ち物は預けて、深層の品だけで潜る。", "facts": ["8つの区域・10層ごとに主", "4人まで", "持ち物は消えない"],
+     "desc": "深層（/shinsou）。区域と主、1回の潜りの流れ、部屋（罠・隠し部屋・灯合わせ・鍵の箱）、持ち物と拾う品、恵み、構え、深層の位と技の道、近くの人と潜る、今週の地図と毎日の潜り。"},
     {"id": "casino", "t": "カジノ", "c": "#D98CFF", "layer": 4, "sec": [],
      "sum": "会場で台を右クリックするだけ。スロット・大輪・灯魚レース。", "facts": ["コインは遊び専用", "Java も統合版も同じ", "毎日の福引きは無料"],
      "desc": "カジノの会場（/casino）。会場の並び、スロット・大輪・灯魚レースの遊び方と配当、毎日の福引き、景品所、コインのため方。"},
@@ -904,7 +909,7 @@ LAYERS = [("第一層", "はじめに知ること", "ここまで読めば、最
           ("第二層", "強くなる", "慣れてきたら。育てるほど、暮らしが楽になります。"),
           ("第三層", "残す・つなぐ", "長く遊ぶほど、残るものがふえます。"),
           ("第四層", "人と暮らす", "仲間ができたら。里を開き、職につき、フレンドをつくり、市で売り買いします。"),
-          ("第五層", "挑む・遊ぶ", "はじめの道を進んだら。ボスに挑み、カジノで遊びます。")]
+          ("第五層", "挑む・遊ぶ", "はじめの道を進んだら。ボスに挑み、深層に潜り、カジノで遊びます。")]
 
 _SEC = {m.group(1): m.group(0) for m in _re.finditer(r'<section class="stratum[^"]*" id="(\w+)">.*?\n</section>', _guide_src, _re.S)}
 
@@ -1453,6 +1458,8 @@ def _body(k):
         return _boss_sec()
     if c["id"] == "casino":
         return _casino_sec()
+    if c["id"] == "deep":
+        return deep_sec() + '\n<script src="assets/deep.js" defer></script>'
     if c["id"] == "naoshi":
         return _naoshi_sec()
     return "\n".join(_clean(_SEC[s]) for s in c["sec"])
@@ -1474,6 +1481,7 @@ _CH_SAY = {
     "ichiba": "ほしい物は、だれかが持ってる。お礼は灯銭で、ありがとうは★で。",
     "boss": "赤い輪が見えたら、まず離れろ。技はかならず、先に知らせてくる。",
     "naoshi": "ぜんぶ書きとめてあるから、大丈夫。消えるのは育てた数字だけ。あなたの歩みは残るよ。",
+    "deep": "床に赤い輪が出たら、まず離れて。灯りが細くなったら、青い火の灯皿を探してね。",
     "casino": "迷ったら大輪の赤か青！ 灯魚レースは、みんなで応援するのがいちばん楽しいよ。",
 }
 
