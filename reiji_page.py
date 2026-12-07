@@ -1,99 +1,206 @@
-# 零時会の隠しページ（reiji.html）。サイトマップ・検索には入れない（noindex）。入口はフッターの小さな「0:00」だけ。
-# 物語の正本は lore/reiji.md。ここに書く文は、その写し。
+# 零時会の隠しページ（reiji.html）。サイトマップ・検索には入れない（noindex）。
+# 入口はフッターの小さな「0:00」と、遊び方「深層」の章の最後の句点だけ。
+# 物語の正本（真相つき）は repo の外で持つ。真相の文は data/reiji-sealed.json に封じてあり、平文はここにない。
+import json
 from html import escape
+from pathlib import Path
 from reiji_emblem import emblem, mark
 
 SITE = "https://site.tomoshibara.life"
 
 NIGHTS = ["匂い", "音", "人の顔", "言葉の半分", "自分の名", "帰りたい気持ち", "忘れたこと"]
+KANJI = "一二三四五六七"
 
+# 七つの秘密。並びは見つける順の目安。取り戻す夜は、七夜目から一夜目へさかのぼる。
+SECRETS = [
+    ("seal", "封を切る", "封は、押さえて待つ者にだけ切れる。"),
+    ("redact", "黒をめくる", "帳の黒は、ひとつ残らずめくれる。"),
+    ("lamp", "灯で読む", "零の手記は、灯りを近づけないと読めない。"),
+    ("pass", "合言葉", "会の者は、問われたら時刻で答える。"),
+    ("lock", "紋の錠", "零を、星の真上へ。"),
+    ("zero", "零時", "この帳は、零時のあいだだけ裏返る。"),
+    ("abyss", "底から", "遊び方のいちばん深い所。底のない話の、最後の一字。"),
+]
+RANKS = ["迷い子", "書き手", "書き手", "灯持ち", "灯持ち", "秒針", "分針", "扉の前に立つ者"]
+
+LETTER = [
+    "この手紙が読めるなら、あなたはまだ忘れていない。",
+    "あなたは向こうで、零時を迎えたはずだ。画面の明かりか、窓の暗さか、天井の白さを、覚えているだろうか。気がつくと草の上に立っていて、右手に灯籠を持っていたはずだ。",
+    "ここは灯原という。夜が長い。灯りの外には、見てはいけないものがいる。",
+    "七つの夜で、あなたは向こうのことを忘れる。匂いから先に。最後に、忘れたということを。",
+]
+LETTER2 = [
+    "忘れるのは悪いことではない、とここの人は言うだろう。忘れた人は灯原の人になって、灯りをつなぎ、里をつくり、よく笑う。本当に、よく笑う。",
+    "それでも帰りたいなら、今夜、何か一つ書きなさい。向こうの名でも、好きだった食べ物でも、最後に聞いた音でもいい。",
+    "書いたら、あなたはもう迷い子ではない。",
+]
+
+# 記録：(夜, [段落…], 余白の書きこみ or None)。[[ ]] は黒塗り、{{ }} は消し線。
+RECORD = [
+    ("第一夜", [
+        "零時に、図書館のカウンターにいた。除湿機の音と、返却ポストに本が落ちる音のほかに、何も聞こえない夜だった。母からの留守電を、三度目に再生しかけて、やめた。",
+        "画面の時刻が 00:00 になった。音が、ぜんぶ消えた。",
+        "気がつくと、草の上に立っていた。右手に灯籠。左手の電話は真っ暗で、時刻だけが出ている。何分待っても、00:00 のまま。",
+        "灯りの外に、赤い目があった。走って、灯りの輪に転がりこむと、配達の大きな鞄を背負ったままの男の子がいた。「入れば大丈夫。外からは、こっちが見えない」",
+        "どうして知っているの、と聞いた。「三日いるから」",
+    ], None),
+    ("第六夜", [
+        "焚き火の前で、腕時計の人に会った。話すとき、相手の目ではなく、手を見る人だった。帳を膝にのせて、最初の頁を書いていた。",
+        "わたしの手を見て「書く人の手だね」と言った。名前を聞くと、左手の時計を見せた。針が二本とも、真上で止まっている。「零、でいい」",
+    ], None),
+    ("第七夜", [
+        "はじめての朱月。零のまわりにいた十二人のうち、九人が、その夜のうちに向こうを忘れた。",
+        "ユウという子が、焚き火の向こうで、母親の焼く卵焼きの話をしていた。甘いのか、しょっぱいのか、とだれかが聞いた。ユウは「おかあさんのは」と言いかけて、口がその形のまま止まった。",
+        "困ったように笑って「なんだっけ」と言った。それきり、二度と聞かなかった。",
+        "次の朝、ユウはとても楽しそうに、灯籠を並べていた。",
+        "残ったのは三人。零が言った。「会をつくろう。忘れないための」。イツキが「ダサい名前つけんなよ」と言った。零は笑って、左手の時計を見せた。",
+        "零時会。",
+    ], ("itsuki", "ダサい")),
+    ("第十四夜", [
+        "二度目の朱月を越えた。掟を書きとめはじめた。掟はいつも、だれかが何かをなくしたあとに書かれる。",
+        "七つ目を書き終えたとき、帳は、まだ半分も埋まっていなかった。",
+    ], None),
+    ("第十六夜", [
+        "ミナトが来た。向こうでは、夜通し機械の番をしていたという。灯籠は十六歩の内でつながること、夜明けに火が戻るのはつながった灯籠だけだということを、地面に棒で書いて見せた。",
+        "「だれかが見てる。つながりを」",
+    ], None),
+    ("第十九夜", [
+        "ミナトが、灯籠のつながりで三つの字を書いた。上から見なければ読めない大きさで。「ひらけ」。",
+        "夜明け、その三基にだけ、[[青くない火]]が戻った。白に近い、琥珀。",
+        "「返事だ」とミナトは言った。わたしは書いた。イツキは、見ていなかった。",
+    ], ("minato", "灯籠の火は青。これは別の手")),
+    ("第二十一夜", [
+        "零が帳に一行だけ書いた。「[[灯守に会った]]」。何を話したのかは、書いていない。",
+        "その夜、零はわたしたち三人に、別々に、同じことを聞いた。「向こうに帰ったら、最初に何をする？」",
+        "わたしは「留守電を、最後まで聞きます」と答えた。イツキは「ラーメン」と答えたらしい。[[たぶん、嘘だ。]]ミナトは「寝る」。",
+        "零は三回とも、うなずいたという。",
+    ], None),
+    ("第二十二夜", [
+        "零が、入口の広場から深層へ下りた。止める間もなかった。",
+        "帳の最後に、零の字で一行。「扉は、こちら側からは開かない」",
+    ], None),
+    ("第二十三夜", [
+        "イツキが、零を追って深層に潜りはじめた。わたしは地上に残る。帳を守る人がいなくなるから。",
+        "二つの針が、はじめて別々の方を指した。",
+    ], None),
+    ("第三十夜", [
+        "イツキが八十層から戻った。持ち灯が、ほとんど消えていた。",
+        "「底の下に、まだ底があった」。灯を喰うものを見た、と言う。白い面が、何十も重なっていた、と。",
+        "それ以上は話さなかった。[[面の一つを、長いあいだ見ていたらしい。]]",
+    ], None),
+    ("いま", [
+        "{{イツキはまちがっている。}}こちらから開かないなら、向こうから開けてもらえばいい、とわたしは思う。ミナトの文字で、向こうに知らせる。",
+        "イツキは、待っていたらみんな忘れる、こちらを壊す、と言う。",
+        "二つの針は重ならず、会は動けずにいる。次の朱月まで、あと五夜。迷い子を、待っている。",
+    ], ("kanae", "消した。消したけど、読めるようにしておく")),
+]
+
+# 七つの掟：(掟, 本文, (書いた人, 余白の書きこみ))
 LAWS = [
-    ("書け。", "忘れる前に、書け。書いたものだけが、七つの夜を越える。"),
-    ("名を二つ持て。", "向こうの名と、こちらの名。向こうの名は、だれにも言うな。自分のために持っておけ。"),
-    ("灯を絶やすな。", "灯りの外では、思い出も喰われる。"),
-    ("零時を数えよ。", "夜をいくつ越えたか、自分で数えよ。灯原の暦にまかせるな。"),
-    ("灯喰いの面を剥がすな。", "剥がした者は、そこに見覚えのある顔を見る。"),
-    ("会を語るな。", "ただし、迷い子は導け。"),
-    ("帰る日まで、生きよ。", "扉が開いても、通る者がいなければ意味がない。"),
+    ("書け。", "忘れる前に、書け。書いたものだけが、七つの夜を越える。", ("kanae", "第七夜。ユウのために")),
+    ("名を二つ持て。", "向こうの名と、こちらの名。向こうの名は、だれにも言うな。自分のために持っておけ。", ("minato", "口にした夜、その名は薄くなる。三人で確かめた")),
+    ("灯を絶やすな。", "灯りの外では、思い出も喰われる。", ("itsuki", "外で寝たやつは、朝、自分の名前が言えなかった")),
+    ("零時を数えよ。", "夜をいくつ越えたか、自分で数えよ。灯原の暦にまかせるな。", ("rei", "暦は灯原のもの。数は、あなたのもの")),
+    ("灯喰いの面を剥がすな。", "剥がした者は、そこに見覚えのある顔を見る。", ("itsuki", "おれのせいだ")),
+    ("会を語るな。", "会のことは、会の外で口にするな。", ("kanae", "ただし、迷い子は導け")),
+    ("帰る日まで、生きよ。", "扉が開いても、通る者がいなければ意味がない。", ("rei", "帰らなくても、生きよ")),
 ]
 ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII"]
+HAND = {"kanae": "長針", "itsuki": "短針", "minato": "秒針", "rei": "零"}
 
-RANKS = [
-    ("迷い子", "渡ってきたばかりの者。まだ覚えている。会は、七夜のうちに見つけ出す。"),
-    ("書き手", "第一の掟を守り、自分の帳を持った者。"),
-    ("灯持ち", "迷い子を一人、導いた者。"),
-    ("秒針", "灯原を歩き回り、しるしを集める者。会の目と耳。"),
-    ("分針", "深層に潜り、零時の扉を探す者。"),
-    ("長針・短針", "会を束ねる二人。二つの針が重なるときだけ、会は動く。"),
-]
-
+# 人物の調書：(こちらの名, 位, 向こうで, しるし, 言葉, 判)
 PEOPLE = [
-    ("零", "れい", "会をつくった者", "止まった腕時計を左手につけていた。灯守に会ったと書き残し、深層へ下りた。戻っていない。",
-     "扉は、こちら側からは開かない。"),
-    ("カナエ", "長針", "向こうでは、図書館の夜の係", "会の帳を守る。季をまたいで残る、ただ一つの記録。",
-     "書いたものは、わたしより長く生きる。"),
-    ("イツキ", "短針", "向こうでは、夜中の配達", "灯原の夜道にいちばん詳しい。灯喰いの面に、手をかけたことがある。",
-     "こちら側から開かないなら、こちら側を壊せばいい。"),
-    ("ミナト", "秒針", "向こうでは、夜通し機械の番", "灯籠のつながりを、だれより細かく調べた。夜ごと、灯りで文字を書いている。",
-     "灯守が向こうの者なら、きっと読める。"),
+    ("零", "会をつくった者", "不明", "零時で止まった腕時計を、左手に。", "扉は、こちら側からは開かない。", "不在"),
+    ("カナエ", "長針", "大学図書館の、夜の係", "帳。会の、ただ一つの記録。", "書いたものは、わたしより長く生きる。", "在"),
+    ("イツキ", "短針", "夜中の配達", "配達の大きな鞄。中身を見た者はいない。", "こちらから開かないなら、こちらを壊せばいい。", "在"),
+    ("ミナト", "秒針", "夜通し、機械の番", "地面に書く数字。", "灯守が向こうの者なら、きっと読める。", "在"),
 ]
 
-# 夜暦：(夜, 文, 黒塗りにする言葉 or None)
-CHRONICLE = [
-    ("前の季", "帳の最初の頁より前のこと。零の手記にだけ、こうある。「前の灯原でも、わたしはここにいた。名前は、ちがった」", None),
-    ("第一夜", "灯ノ海の季、はじまる。たくさんの旅人が、同じ零時に草原に立つ。", None),
-    ("第六夜", "零、帳の最初の頁を書く。", None),
-    ("第七夜", "はじめての朱月。零のまわりにいた十二人のうち、九人が向こうを忘れる。残った三人で、会がはじまる。", None),
-    ("第十四夜", "第二の朱月。長針、七つの掟を書きとめる。", None),
-    ("第十九夜", "秒針、灯籠のつながりで「ひらけ」の三文字を灯す。夜明け、その三基にだけ、[[青ではない色の火]]が戻ったと言う。だれも見ていない。", None),
-    ("第二十一夜", "零、[[灯守に会った]]と書き残す。", None),
-    ("第二十二夜", "零、入口の広場から深層へ下りる。", None),
-    ("第三十夜", "短針、深層の第八十層まで下り、戻る。「[[底の下に、まだ底があった]]」", None),
-    ("いま", "二つの針は重ならず、会は動けずにいる。迷い子を、待っている。", None),
+# 零の手記（灯で読む）。<<…>> が、灯りを当てると印のつく言葉。
+INK = [
+    "わたしは向こうから来た。ここは<<零時の中>>だ。",
+    "左手の時計は、針が二本とも真上を向いたまま止まっている。止まっているのは時計ではなく、<<時間のほう>>だ。",
+    "この世界の夜は長い。向こうで一秒だったものを、ここでは二十四分かけて生きる。",
+    "ときどき、見られている気がする。夜明けに、灯籠へ<<火を戻している手>>に。",
+    "明日の朝、四分しかない朝に、だれかにこの話をする。信じてくれる人が、一人でもいれば。",
 ]
 
-FRAGMENTS = [
-    ("零の手記", "帳の最初の頁",
-     ["わたしは向こうから来た。ここは零時の中だ。",
-      "腕の時計は止まったまま、針が二本とも真上を向いている。止まっているのは時計ではなく、時間のほうだ。",
-      "この世界の夜は長い。向こうで一瞬だったものを、ここでは二十四分かけて生きる。",
-      "明日の朝（四分しかない朝）、だれかにこの話をする。信じてくれる者が、一人でもいれば。"]),
-    ("短針の報告", "第三十夜",
-     ["八十まで下りた。最後の区域は、灯が届かない。持ち灯が、内側から細る。",
-      "灯を喰うものを見た。あれは灯喰いの親だ。白い面が、ひとつではなかった。何十も、重なっていた。",
-      "灯皿を二つともしたら、あれは弱った。灯りを嫌うのではない。思い出すことを、嫌っている。",
-      "底の下に、まだ底があった。零は、もっと下にいる。"]),
-    ("秒針の覚え書き", "日づけなし",
-     ["灯籠は十六歩の内でつながる。", "灯喰いは、つながりのいちばん少ない端を狙う。", "夜明けに火が戻るのは、つながっている灯籠だけ。",
-      "ならば、灯守は「つながり」を見ている。", "文字を書こう。灯りで。上から見れば読めるように。", "灯守が向こうの者なら、きっと読める。"]),
-    ("長針の注記", "帳の余白",
-     ["零は「扉は、こちら側からは開かない」と書いた。", "短針は、こちらを壊せと言う。わたしは、向こうから開けてもらえと言う。",
-      "向こうの誰かが、この世界をのぞいているとしたら。", "たとえば、灯籠の光の道を、地図のように眺めている誰かが。", "その誰かに、わたしたちは書き続けるしかない。"]),
+REPORT = [
+    "八十まで下りた。最後の区域は、灯が届かない。持ち灯が、内側から細っていく。",
+    "灯を喰うものを見た。灯喰いの親だと思う。白い面が、ひとつじゃない。何十も重なってた。",
+    "灯皿を二つともしたら、あれは弱った。灯りを嫌ってるんじゃない。思い出されるのを、嫌ってる。",
+    "底の下に、まだ底があった。零は、もっと下にいる。",
+]
+NOTES = [
+    "灯籠は、十六歩の内でつながる。",
+    "灯喰いは、つながりのいちばん少ない端を狙う。",
+    "夜明けに火が戻るのは、つながっている灯籠だけ。",
+    "つまり、灯守は「つながり」を見ている。",
+    "第十九夜の火：白に近い琥珀。灯籠の火は青。",
+    "返事の意味：たぶん「まだ」。",
 ]
 
-LAST_PAGE = ["この頁を読んでいるあなたへ。", "零は帰ってこなかった。けれど、零は消えてもいない。",
-             "深層の底で、零時の扉の前に、腕時計が一つ落ちていたと短針は言う。針は、零時を一分だけ過ぎていた。", "時間は、動きはじめている。",
-             "次の朱月の夜、灯りをつなぎなさい。できるだけ長く。端を作らずに。", "灯守が読むのは、つながりだから。"]
+LAST_PAGE = [
+    "この頁を読んでいるあなたへ。",
+    "零は帰ってこない。けれど、消えてもいない。",
+    "深層の底の、さらに下に、零時の扉がある。次の朱月の夜、わたしたちはそこへ下りる。",
+    "そのあいだ、地上で灯りをつないでいてほしい。できるだけ長く。端をつくらずに。",
+    "灯守が読むのは、つながりだから。",
+]
+
+CONTENTS = [("letter", "迷い子への手紙"), ("record", "記録"), ("laws", "七つの掟"), ("people", "名を知られている者"),
+            ("lamp", "零の手記"), ("frag", "断章"), ("watch", "零の時計"), ("pass", "合言葉")]
 
 
-def redact(t):
+def ink(t, cls="rd"):
+    """[[黒塗り]] と {{消し線}} を HTML に。"""
     out, i = "", 0
-    while "[[" in t[i:]:
-        a = t.index("[[", i)
-        b = t.index("]]", a)
-        out += escape(t[i:a]) + f'<span class="rd" role="button" tabindex="0" aria-expanded="false" aria-label="黒塗り。押すとめくる"><span>{escape(t[a + 2:b])}</span></span>'
+    while True:
+        a1, a2 = t.find("[[", i), t.find("{{", i)
+        cand = [x for x in (a1, a2) if x >= 0]
+        if not cand:
+            return out + escape(t[i:])
+        a = min(cand)
+        if a == a1:
+            b = t.index("]]", a)
+            out += escape(t[i:a]) + f'<span class="rd" role="button" tabindex="0" aria-expanded="false" aria-label="黒塗り。押すとめくる"><span>{escape(t[a + 2:b])}</span></span>'
+        else:
+            b = t.index("}}", a)
+            out += escape(t[i:a]) + f'<s>{escape(t[a + 2:b])}</s>'
         i = b + 2
-    return out + escape(t[i:])
+
+
+def hand(who, text, tag="p"):
+    return f'<{tag} class="hand h-{who}">{escape(text)}<span class="hand-by">{HAND[who]}</span></{tag}>'
+
+
+def lamp_text():
+    out = []
+    for line in INK:
+        s, i = "", 0
+        while "<<" in line[i:]:
+            a = line.index("<<", i)
+            b = line.index(">>", a)
+            s += escape(line[i:a]) + f'<span class="ink-k">{escape(line[a + 2:b])}</span>'
+            i = b + 2
+        out.append(f"<p>{s}{escape(line[i:])}</p>")
+    return "".join(out)
 
 
 def build(out):
-    nights = "".join(f'<li style="--n:{i}"><span class="nt-m" aria-hidden="true"></span><span class="nt-d">{i + 1}夜目</span><span class="nt-w">{w}</span></li>' for i, w in enumerate(NIGHTS))
-    laws = "".join(f'<li><span class="lw-n" aria-hidden="true">{ROMAN[i]}</span><div><b>{escape(h)}</b><p>{escape(t)}</p></div></li>' for i, (h, t) in enumerate(LAWS))
-    ranks = "".join(f'<li><span class="rk-n">{"一二三四五六"[i]}</span><b>{escape(n)}</b><p>{escape(t)}</p></li>' for i, (n, t) in enumerate(RANKS))
-    people = "".join(f'''<li><div class="pp-h"><b>{escape(n)}</b><span>{escape(r)}</span></div><p class="pp-w">{escape(w)}</p><p>{escape(d)}</p><blockquote>{escape(q)}</blockquote></li>''' for n, r, w, d, q in PEOPLE)
-    chron = "".join(f'<li><span class="ch-n">{escape(n)}</span><p>{redact(t)}</p></li>' for n, t, _ in CHRONICLE)
-    frags = "".join(f'''<details class="fr"><summary><b>{escape(h)}</b><span>{escape(s)}</span></summary><div class="fr-b">{"".join(f"<p>{escape(x)}</p>" for x in body)}</div></details>''' for h, s, body in FRAGMENTS)
-    last = "".join(f"<p>{escape(x)}</p>" for x in LAST_PAGE)
+    sealed = json.loads(Path(__file__).with_name("data").joinpath("reiji-sealed.json").read_text())
+    moons = "".join(f'<li style="--n:{i}" data-night="{i}"><span class="nt-m" aria-hidden="true"></span><span class="nt-d">{KANJI[i]}夜目</span><span class="nt-w">{w}</span></li>' for i, w in enumerate(NIGHTS))
+    contents = "".join(f'<li><a href="#{k}"><span>{escape(n)}</span><i aria-hidden="true"></i><span class="tc-n">{KANJI[j] if j < 7 else "八"}</span></a></li>' for j, (k, n) in enumerate(CONTENTS))
+    record = "".join(
+        f'''<li class="rc"><h3 class="rc-n">{escape(n)}</h3><div class="rc-b">{"".join(f"<p>{ink(p)}</p>" for p in ps)}</div>{hand(*m) if m else ""}</li>'''
+        for n, ps, m in RECORD)
+    laws = "".join(f'<li><span class="lw-n" aria-hidden="true">{ROMAN[i]}</span><div class="lw-b"><b>{escape(h)}</b><p>{escape(t)}</p></div>{hand(*m)}</li>' for i, (h, t, m) in enumerate(LAWS))
+    people = "".join(f'''<li class="pp-c">
+      <div class="pp-h"><b>{escape(n)}</b><span>{escape(r)}</span><i class="stamp" aria-label="{escape(st)}">{escape(st)}</i></div>
+      <dl><dt>向こうの名</dt><dd><span class="bar" aria-label="伏せてある">伏</span></dd><dt>向こうで</dt><dd>{escape(w)}</dd><dt>しるし</dt><dd>{escape(d)}</dd></dl>
+      <blockquote>{escape(q)}</blockquote></li>''' for n, r, w, d, q, st in PEOPLE)
+    secrets_rows = "".join(f'''<li data-s="{i}"><span class="bk-c" aria-hidden="true"></span><div><b>{escape(name)}</b><span class="bk-n">{KANJI[6 - i]}夜目「{NIGHTS[6 - i]}」</span><p class="bk-h">{escape(h)}</p></div></li>''' for i, (k, name, h) in enumerate(SECRETS))
+    slots = "".join('<span class="hud-s" aria-hidden="true"></span>' for _ in SECRETS)
     html = f'''<!doctype html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -105,99 +212,111 @@ def build(out):
 <meta name="theme-color" content="#000000">
 <link rel="icon" href="assets/reiji/mark.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Klee+One:wght@600&family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/reiji/reiji.css">
+<script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="rj">
-<a class="rj-skip" href="#letter">本文へ</a>
+<a class="rj-skip" href="#ledger">本文へ</a>
 
 <header class="rj-gate" id="gate">
-  <div class="rj-seal">{emblem("seal")}</div>
+  <div class="rj-seal" id="seal">{emblem("seal")}
+    <svg class="seal-p" viewBox="0 0 100 100" aria-hidden="true"><circle cx="50" cy="50" r="49"/></svg>
+    <span class="seal-cut" aria-hidden="true"></span>
+  </div>
   <h1>零時会</h1>
   <p class="rj-latin">SOCIETAS HORAE NULLAE</p>
+  <p class="rj-clk" aria-hidden="true"><span id="clk">00:00</span></p>
   <p class="rj-q">あなたも、零時に来たはずだ。</p>
-  <a class="rj-down" href="#letter" aria-label="下へ"><span></span></a>
+  <button class="cut" id="cut" type="button" hidden><span>紋を押さえて、封を切る</span><small>押したまま、少し待つ</small></button>
+  <a class="rj-down" href="#ledger" aria-label="下へ"><span></span></a>
 </header>
 
-<main>
+<main id="ledger" tabindex="-1">
+<div class="rj-sec cover">
+  <p class="cv-t">零時会の帳</p>
+  <p class="cv-s">写し　季をまたいで、会の者の手で書き継がれたもの</p>
+  <ol class="tc">{contents}</ol>
+</div>
+
 <section class="rj-sec" id="letter" aria-labelledby="h-letter">
-  <h2 id="h-letter">迷い子への手紙</h2>
+  <h2 id="h-letter"><span class="sn">一</span>迷い子への手紙</h2>
   <div class="rj-letter">
-    <p>この手紙が読めるなら、あなたはまだ忘れていない。</p>
-    <p>あなたは、向こうで零時を迎えたはずだ。画面の光か、窓の暗さか、天井の白さを、覚えているだろうか。気がつくと、草の上に立っていて、手に灯籠を持っていたはずだ。</p>
-    <p>ここは、灯原という。夜が長い。灯りの外には、見てはいけないものがいる。</p>
-    <p>七つの夜で、あなたは向こうのことを忘れる。それは悲しいことではないと、ここの者は言うだろう。忘れた者は灯原の者として、灯りをつなぎ、里をつくり、よく笑う。</p>
-    <p>それでも、帰りたいと思うなら。<br>今夜、何かを一つ、書きなさい。向こうの名でも、好きだった食べ物でも、最後に聞いた音でもいい。</p>
-    <p>書いたら、あなたはもう迷い子ではない。</p>
+    {"".join(f"<p>{escape(x)}</p>" for x in LETTER)}
+    <ol class="nt" aria-label="七つの夜と、忘れるもの">{moons}</ol>
+    {"".join(f"<p>{escape(x)}</p>" for x in LETTER2)}
     <p class="rj-sign">零時会　長針</p>
   </div>
 </section>
 
-<section class="rj-sec" id="know" aria-labelledby="h-know">
-  <h2 id="h-know">会が知っていること</h2>
-  <p class="rj-note">以下は、会がそう信じていることです。灯原のだれもが、そう思っているわけではありません。</p>
-  <div class="rj-know">
-    <h3>零時の内側</h3>
-    <p>向こうでは、一日と一日のあいだに零時がある。時計の上では一瞬で、だれも気にとめない。灯原は、その一瞬の内側だ。だから夜が長い（二十四分）。昼は、向こうの日の名残りにすぎない（四分）。</p>
-    <p>灯原の夜が長いのではない。わたしたちが、零時の中に閉じこめられている。</p>
-    <h3>七つの夜</h3>
-    <p>渡ってきた者は、七つの夜で向こうを忘れる。七夜ごとに昇る朱月は、忘れの仕上げだ。</p>
-    <ol class="nt">{nights}</ol>
-    <h3>灯喰いの白い面</h3>
-    <p>灯喰いは黒い体に白い面をつけ、人には目もくれず、灯籠だけを喰う。会の古い文書には、こうある。</p>
-    <blockquote class="rj-quote">灯喰いの面は、顔だ。七つの夜を越えて、{redact("[[忘れたことさえ忘れた者の、置いていった顔]]")}だ。だから灯喰いは人を見ない。見るべき顔が、もうないから。だから灯喰いは灯りを喰う。灯りは、思い出すための火だから。</blockquote>
-    <h3>灯守</h3>
-    <p>夜明けに、つながった灯籠へ火が戻る。だれがそれをしているのか。会はその見えない手を、灯守（ひもり）と呼ぶ。守り手なのか、牢番なのか。会はまだ決められずにいる。</p>
-    <h3>季</h3>
-    <p>灯原は、季ごとに灯され、季ごとに消える。前の季を覚えているのは零時会だけだ。いまの季は、灯ノ海。零の手記には「これは最初ではない」とある。</p>
-    <h3>深層と、零時の扉</h3>
-    <p>入口の広場から下りる、底のない迷宮。入るたびに形が変わる。会は、その底に零時の扉があると信じている。いちばん深い区域の名は「灯の届かない所」。そこにいる主は「灯を喰うもの」。灯喰いの、親だ。</p>
-  </div>
+<section class="rj-sec" id="record" aria-labelledby="h-record">
+  <h2 id="h-record"><span class="sn">二</span>記録</h2>
+  <p class="rj-note">長針の帳から。黒く塗られた所は、押すとめくれます。</p>
+  <ol class="rcs">{record}</ol>
 </section>
 
 <section class="rj-sec" id="laws" aria-labelledby="h-laws">
-  <h2 id="h-laws">七つの掟</h2>
+  <h2 id="h-laws"><span class="sn">三</span>七つの掟</h2>
+  <p class="rj-note">掟の横の書きこみは、あとから会の者が足したもの。</p>
   <ol class="lw">{laws}</ol>
 </section>
 
-<section class="rj-sec" id="ranks" aria-labelledby="h-ranks">
-  <h2 id="h-ranks">位階</h2>
-  <p class="rj-note">位は、時計の針になぞらえる。</p>
-  <ol class="rk">{ranks}</ol>
-  <p class="rk-zero"><b>零</b>会をつくった者。位ではない。だれも、いまどこにいるかを知らない。</p>
-</section>
-
 <section class="rj-sec" id="people" aria-labelledby="h-people">
-  <h2 id="h-people">名を知られている者</h2>
+  <h2 id="h-people"><span class="sn">四</span>名を知られている者</h2>
   <p class="rj-note">こちらの名だけを記す。向こうの名は、第二の掟による。</p>
   <ul class="pp">{people}</ul>
 </section>
 
-<section class="rj-sec" id="chronicle" aria-labelledby="h-chron">
-  <h2 id="h-chron">夜暦　会の帳から</h2>
-  <p class="rj-note">黒く塗られた所は、押すとめくれます。</p>
-  <ol class="ch">{chron}</ol>
+<section class="rj-sec" id="lamp" aria-labelledby="h-lamp">
+  <h2 id="h-lamp"><span class="sn">五</span>零の手記</h2>
+  <p class="rj-note">帳の最初の頁。零は、灯籠の煤を溶いた墨で書いた。灯りを近づけないと、読めない。</p>
+  <div class="ink" id="ink">{lamp_text()}</div>
+  <p class="ink-ctl"><button type="button" id="ink-all">灯を大きくする</button></p>
 </section>
 
-<section class="rj-sec" id="fragments" aria-labelledby="h-frag">
-  <h2 id="h-frag">断章</h2>
-  <p class="rj-note">会の文書の写し。押すと開きます。</p>
-  <div class="frs">{frags}</div>
+<section class="rj-sec" id="frag" aria-labelledby="h-frag">
+  <h2 id="h-frag"><span class="sn">六</span>断章</h2>
+  <div class="fr">
+    <h3>短針の報告<span>第三十夜</span></h3>
+    <div class="fr-b fr-itsuki">{"".join(f"<p>{escape(x)}</p>" for x in REPORT)}
+      <p class="hand h-itsuki fr-tail">面の中に、<s>おれの</s>知ってる顔があった。</p>
+    </div>
+  </div>
+  <div class="fr">
+    <h3>秒針の覚え書き<span>日づけなし</span></h3>
+    <ul class="fr-b fr-minato">{"".join(f"<li>{escape(x)}</li>" for x in NOTES)}</ul>
+  </div>
+</section>
+
+<section class="rj-sec" id="watch" aria-labelledby="h-watch">
+  <h2 id="h-watch"><span class="sn">七</span>零の時計</h2>
+  <p class="rj-note">帳の最初の頁の裏に、零の時計の文字盤が写してある。外の輪だけが、切りぬいてある。</p>
+  {hand("minato", "零を、星の真上へ")}
+  <div class="lock" id="lock" role="slider" tabindex="0" aria-label="外の輪。左右の矢印で回す" aria-valuemin="0" aria-valuemax="354" aria-valuenow="138" aria-valuetext="零は真上から138度">{emblem("lk", spin=False, lock=True)}</div>
+  <div class="lock-open" id="lock-open" hidden>
+    <p class="pencil">わたしの番が来たら、わたしは座る。</p>
+    <p class="rj-note">輪の下の紙に、鉛筆で、消えかけた一行。</p>
+  </div>
 </section>
 
 <section class="rj-sec rj-pass" id="pass" aria-labelledby="h-pass">
-  <h2 id="h-pass">合言葉</h2>
-  <p>会の者どうしは、こう問う。灯原には時計がない。答えられること自体が、向こうを覚えているしるしだ。</p>
+  <h2 id="h-pass"><span class="sn">八</span>合言葉</h2>
+  <p>会の者どうしは、こう問う。灯原には時計がない。答えられること自体が、向こうを覚えているしるしになる。</p>
   <form class="pw" id="pw" autocomplete="off">
     <label for="pw-in">いま、何時？</label>
-    <div class="pw-row"><input id="pw-in" name="a" type="text" inputmode="text" maxlength="12" spellcheck="false" aria-describedby="pw-msg"><button type="submit">答える</button></div>
+    <div class="pw-row"><input id="pw-in" name="a" type="text" maxlength="12" spellcheck="false" aria-describedby="pw-msg"><button type="submit">答える</button></div>
     <p class="pw-msg" id="pw-msg" role="status" aria-live="polite"></p>
   </form>
   <div class="last" id="last" hidden>
     <h3>帳の最後の頁</h3>
-    {last}
+    {"".join(f"<p>{escape(x)}</p>" for x in LAST_PAGE)}
     <p class="rj-sign">長針・短針<br><small>はじめて、二つの針が重なった頁</small></p>
   </div>
+</section>
+
+<section class="rj-sec truth" id="truth" aria-labelledby="h-truth" hidden>
+  <h2 id="h-truth"><span class="sn">零</span>零時一分</h2>
+  <div id="truth-b"></div>
 </section>
 </main>
 
@@ -207,6 +326,19 @@ def build(out):
   <p class="rj-latin">DUM LUCET, MEMENTO</p>
   <a href="index.html">灯原へ戻る</a>
 </footer>
+
+<button class="hud" id="hud" type="button" hidden aria-haspopup="dialog" aria-controls="book"><span class="hud-l">取り戻した夜</span><span class="hud-r">{slots}</span></button>
+<dialog class="book" id="book" aria-labelledby="bk-t">
+  <div class="bk-in">
+    <p class="bk-rank">あなたは、<b id="bk-rank">迷い子</b></p>
+    <h2 id="bk-t">取り戻した夜</h2>
+    <p class="rj-note">この帳のどこかに、七つの秘密がある。見つけるたびに、忘れた夜が一つ戻る。七つそろうと、帳の最後の封がほどける。</p>
+    <ol class="bk">{secrets_rows}</ol>
+    <form method="dialog"><button class="bk-x">閉じる</button></form>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<template id="sealed" data-iv="{sealed["iv"]}">{sealed["ct"]}</template>
 <script src="assets/reiji/reiji.js" defer></script>
 </body></html>
 '''

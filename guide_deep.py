@@ -37,7 +37,7 @@ def _shaft():
       <ol class="dp-zones" aria-label="区域（10層ずつ・80層で一巡り）">{zones}</ol>
       <ol class="dp-pins" aria-label="どこまで潜れるかの目安">{pins}</ol>
     </div>
-    <p class="dp-abyss"><span class="dot">81層〜</span><b class="disp">二周目</b><span>同じ8つの区域が、もっと暗い色で。よその区域の敵が混ざり、主の技が速くなる。底はありません。</span></p>
+    <p class="dp-abyss"><span class="dot">81層〜</span><b class="disp">二周目</b><span>同じ8つの区域が、もっと暗い色で。よその区域の敵が混ざり、主の技が速くなる。底はありません<a class="dp-end" href="reiji.html?from=abyss" rel="nofollow">。</a></span></p>
   </div>'''
 
 

@@ -5,7 +5,7 @@ import math
 TEXT = "SOCIETAS · HORAE · NULLAE  ✦  DUM · LUCET · MEMENTO  ✦  "
 
 
-def emblem(uid="rj", spin=True, size=None, font="Cinzel, 'Times New Roman', serif"):
+def emblem(uid="rj", spin=True, size=None, font="Cinzel, 'Times New Roman', serif", lock=False):
     c = 256
     ticks = []
     for i in range(60):
@@ -34,20 +34,26 @@ def emblem(uid="rj", spin=True, size=None, font="Cinzel, 'Times New Roman', seri
       <circle cx="{c}" cy="{c}" r="15"/>
       <circle cx="{c}" cy="{c}" r="5" fill="#000"/>'''
     sp = ' class="rj-spin"' if spin else ""
+    if lock:  # 紋の錠：外の輪だけ回せる。輪の外に「零」の印
+        sp = ' class="lk-ring"'
+    marker = (f'<g stroke="none"><path d="M{c} 12 l-6 -10 h12 z"/>'
+              f'<text x="{c}" y="-5" text-anchor="middle" font-family="\'Shippori Mincho B1\', serif" font-weight="800" font-size="22">零</text></g>') if lock else ""
+    hcls = "lk-hands" if lock else "rj-hands"
+    vb = "-40 -40 592 592" if lock else "0 0 512 512"
     spr = ' class="rj-spin-r"' if spin else ""
     sz = f' width="{size}" height="{size}"' if size else ""
-    return f'''<svg viewBox="0 0 512 512"{sz} xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="{uid}-t">
+    return f'''<svg viewBox="{vb}"{sz} xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="{uid}-t">
   <title id="{uid}-t">零時会の紋　SOCIETAS HORAE NULLAE ― DUM LUCET, MEMENTO（灯るあいだに、思い出せ）</title>
   <defs><path id="{uid}-ring" d="M {c} {c} m -214 0 a 214 214 0 1 1 428 0 a 214 214 0 1 1 -428 0"/></defs>
   <g fill="currentColor" stroke="currentColor">
     <g{sp} style="transform-origin:256px 256px">
-      <text font-family="{font}" font-weight="700" font-size="31" stroke="none" letter-spacing="1"><textPath href="#{uid}-ring" textLength="1335" lengthAdjust="spacing">{TEXT}</textPath></text>
+      <text font-family="{font}" font-weight="700" font-size="31" stroke="none" letter-spacing="1"><textPath href="#{uid}-ring" textLength="1335" lengthAdjust="spacing">{TEXT}</textPath></text>{marker}
     </g>
     <circle cx="{c}" cy="{c}" r="185" fill="none" stroke-width="2"/>
     <g fill="none">{"".join(ticks)}</g>
     <polygon points="{" ".join(star)}" stroke="none"/>
     <circle cx="{c}" cy="{c}" r="112" fill="none" stroke-width="22"/>
-    <g stroke="none" class="rj-hands" style="transform-origin:256px 256px">{hands}</g>
+    <g stroke="none" class="{hcls}" style="transform-origin:256px 256px">{hands}</g>
     <circle cx="{c}" cy="{c}" r="92" fill="none" stroke-width="1.5" stroke-dasharray="1.5 7"/>
   </g>
 </svg>'''
