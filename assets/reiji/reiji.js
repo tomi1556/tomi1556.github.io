@@ -44,6 +44,7 @@
       toast.classList.add('show');
       clearTimeout(tTimer); tTimer = setTimeout(function () { toast.classList.remove('show'); }, 3600);
     }
+    copyCheck();
     if (count() === 7) setTimeout(unseal, quiet ? 0 : 1800);
   }
 
@@ -67,7 +68,9 @@
     function start(e) { if (done) return; if (e && e.preventDefault) e.preventDefault(); cancelAnimationFrame(raf); t0 = 0; seal.classList.add('hold'); raf = requestAnimationFrame(step); }
     function stop() { if (done) return; cancelAnimationFrame(raf); seal.classList.remove('hold'); seal.style.setProperty('--p', '0'); }
     function finish() {
-      done = true; seal.classList.remove('hold'); gate.classList.add('is-cut'); cut.hidden = true;
+      done = true; cancelAnimationFrame(raf); seal.classList.remove('hold'); seal.style.setProperty('--p', '1'); gate.classList.add('is-cut'); cut.hidden = true;
+      var trace = D.createElement('p'); trace.className = 'zero-b trace'; trace.textContent = '封の下に、前にも破って、糊で戻した跡があった。';
+      D.querySelector('.rj-q').after(trace);
       found(0, true);
       setTimeout(function () {
         opened();
@@ -83,7 +86,13 @@
       el.addEventListener('pointercancel', stop);
       el.addEventListener('contextmenu', function (e) { e.preventDefault(); });
     });
-    cut.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat) start(e); });
+    var armed = false, lbl = cut.querySelector('span');
+    cut.addEventListener('click', function () {
+      if (done) return;
+      if (armed) { finish(); return; }
+      armed = true; lbl.textContent = '封を切る';
+    });
+    cut.addEventListener('keydown', function (e) { if ((e.key === 'Enter' || e.key === ' ') && !e.repeat && !armed) start(e); });
     cut.addEventListener('keyup', function (e) { if (e.key === 'Enter' || e.key === ' ') stop(); });
     cut.addEventListener('blur', stop);
   } else {
@@ -112,7 +121,7 @@
     function inkDone() { if (keys.every(function (k) { return k.classList.contains('got'); })) found(2); }
     function move(e) {
       var r = ink.getBoundingClientRect();
-      px = e.clientX; py = e.clientY; on = true;
+      px = e.clientX; py = e.clientY - (e.pointerType === 'touch' ? 56 : 0); on = true;
       ink.style.setProperty('--x', (px - r.left) + 'px');
       ink.style.setProperty('--y', (py - r.top) + 'px');
       ink.classList.add('lit');
@@ -132,8 +141,7 @@
     requestAnimationFrame(tick);
     ink.addEventListener('pointermove', move);
     ink.addEventListener('pointerdown', move);
-    ink.addEventListener('pointerleave', function () { on = false; ink.classList.remove('lit'); });
-    ink.addEventListener('pointerup', function (e) { if (e.pointerType !== 'mouse') { on = false; ink.classList.remove('lit'); } });
+    ink.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { on = false; ink.classList.remove('lit'); } });
     inkAll && inkAll.addEventListener('click', function () {
       ink.classList.add('all'); keys.forEach(function (k) { k.classList.add('got'); });
       inkAll.disabled = true; inkAll.textContent = '灯をともした'; inkDone();
@@ -158,7 +166,7 @@
       if (!a) { msg.textContent = '答えてください。'; return; }
       if (OK.indexOf(a) >= 0) { found(3); openLast(true); return; }
       miss++;
-      msg.textContent = miss < 3 ? 'ちがう。向こうの時計を、思い出して。' : 'ちがう。あなたが渡ってきた、その時刻を。';
+      msg.textContent = miss < 3 ? 'ちがう。向こうの時計を、思い出して。' : 'ちがう。時計の針は、まだ重なっている。';
     });
   }
 
@@ -213,12 +221,24 @@
     var q = new URLSearchParams(location.search);
     if (q.get('from') === 'abyss') {
       var ab = D.createElement('p'); ab.className = 'zero-b abyss-b';
-      ab.textContent = '底から来たのですね。そこは、底ではありません。';
+      ab.textContent = '雨の日の、かぶとの内側のにおいがした。';
       D.querySelector('.rj-q').after(ab);
       found(6, D.body.classList.contains('sealed'));
       history.replaceState(null, '', location.pathname + location.hash);
     }
   } catch (e) { /* 古い表示 */ }
+
+  // 昼の人へ：ほかの六つのあと、昨夜の写しを裏返すと「音」が戻る
+  var copy = D.getElementById('copy'), copyB = D.getElementById('copy-b');
+  function copyCheck() {
+    if (!copy) return;
+    var six = st.f.every(function (v, i) { return i === 5 || v; });
+    copy.hidden = !(six || st.f[5]);
+    if (st.f[5]) { copyB.setAttribute('aria-expanded', 'true'); copy.querySelector('.copy-back').hidden = false; copy.classList.add('flip'); }
+  }
+  copyB && copyB.addEventListener('click', function () {
+    copy.classList.add('flip'); copyB.setAttribute('aria-expanded', 'true'); copy.querySelector('.copy-back').hidden = false; found(5);
+  });
 
   // 帳を開く
   if (hud && book) {
@@ -243,6 +263,7 @@
       .then(function (key) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(tpl.dataset.iv) }, key, b64(tpl.innerHTML.trim())); })
       .then(function (pt) {
         body.innerHTML = new TextDecoder().decode(pt);
+        if (st.t) H.classList.add('again'); else { st.t = 1; save(); }
         sec.hidden = false;
         var hr = D.createElement('a'); hr.href = '#truth'; hr.className = 'hud-t'; hr.textContent = '零時一分';
         if (hud) hud.after(hr);
@@ -250,6 +271,6 @@
       .catch(function () { body.innerHTML = '<p class="rj-note">封がほどけませんでした。</p>'; sec.hidden = false; });
   }
 
-  paint();
+  paint(); copyCheck();
   if (count() === 7) unseal();
 })();

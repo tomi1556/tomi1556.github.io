@@ -48,7 +48,7 @@ s{color:var(--mu2);text-decoration-thickness:1.5px}
 .rj-gate .rj-latin{opacity:0;animation:rj-in 1.6s 3.2s ease-out forwards}
 .rj-clk{margin:18px 0 0;font-family:var(--cap);font-size:13px;letter-spacing:.3em;color:var(--mu2);opacity:0;animation:rj-in 1.6s 3.4s ease-out forwards;font-variant-numeric:tabular-nums}
 .rj-q{margin:30px 0 0;font-size:17px;color:var(--mu);opacity:0;animation:rj-in 1.8s 3.8s ease-out forwards}
-.cut{margin:34px 0 0;background:none;border:1px solid var(--wh);padding:12px 26px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;animation:rj-in 1.4s 4.4s ease-out forwards;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.cut{margin:34px 0 0;background:none;border:1px solid var(--wh);padding:12px 26px 10px;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;opacity:0;animation:rj-in 1.2s 3.2s ease-out forwards;touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .cut span{font-weight:700;letter-spacing:.14em}
 .cut small{font-size:12px;color:var(--mu);letter-spacing:.1em}
 .cut:hover{background:var(--wh);color:var(--bk)}
@@ -192,10 +192,21 @@ html:not(.js) .ink-ctl{display:none}
 .tr-lead{color:var(--mu);font-size:16px}
 .tr-letter{margin:26px 0 30px;padding:34px clamp(20px,5vw,40px);border:1px solid var(--wh);font-size:18px;animation:rj-in 2.4s ease-out}
 .tr-letter p{margin:0 0 1.2em}
-.tr-last{font-size:clamp(22px,3.6vw,28px);font-weight:800;text-align:center;margin:1.8em 0 .6em!important;letter-spacing:.12em}
+.tr-last{font-size:clamp(18px,5vw,28px);font-weight:800;text-align:center;margin:1.8em 0 .6em!important;letter-spacing:.08em;white-space:nowrap}
 .tr-sign{text-align:right;font-weight:800;font-size:22px}
 .tr-ps{font-size:15px;color:var(--mu);border-top:1px solid var(--ln);padding-top:12px;margin:0!important}
-.tr-k span{display:block;font-size:12px;color:var(--mu2);font-family:var(--serif)}
+.tr-again{display:none}
+.again .tr-again{display:block;animation:rj-in 2s ease-out}
+.tr-again span{display:block;font-size:12px;color:var(--mu2);font-family:var(--serif)}
+.trace{animation-delay:1.4s}
+.copy{margin:34px 0 0;perspective:900px}
+.copy button{width:100%;background:none;border:1px dashed var(--mu2);padding:16px 18px;cursor:pointer;text-align:left;font-weight:700;display:flex;flex-direction:column;gap:2px}
+.copy button small{font-weight:500;font-size:13px;color:var(--mu)}
+.copy button:hover{border-color:var(--wh)}
+.copy.flip button{display:none}
+.copy-back{border:1px solid var(--wh);padding:18px;margin:0!important;animation:rj-flip .7s ease-out}
+.copy-back b{font-size:22px}
+@keyframes rj-flip{from{transform:rotateY(90deg);opacity:0}to{transform:none;opacity:1}}
 
 /* 帳の状態（右下） */
 .hud{position:fixed;right:14px;bottom:14px;z-index:20;display:flex;align-items:center;gap:10px;background:var(--bk);border:1px solid var(--mu2);padding:7px 10px 7px 12px;cursor:pointer;font-size:12px;color:var(--mu);line-height:1}
