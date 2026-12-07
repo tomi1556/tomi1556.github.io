@@ -100,7 +100,7 @@ def footer():
   <div class="camp" aria-hidden="true"><div class="camp-in">{camp}</div><div class="camp-g"></div></div>
   <div style="background:#101215">
   <nav class="wrap foot-map" aria-label="サイトの地図">{cm}</nav>
-  <div class="wrap foot-end"><a href="index.html" class="logo">{LOGO}<span>灯原</span></a><p class="legal">灯原は非公式のファンサーバーです。Mojang Studios および Microsoft とは関係ありません。Minecraft は Mojang Synergies AB の商標です。</p></div>
+  <div class="wrap foot-end"><a href="index.html" class="logo">{LOGO}<span>灯原</span></a><p class="legal">灯原は非公式のファンサーバーです。Mojang Studios および Microsoft とは関係ありません。Minecraft は Mojang Synergies AB の商標です。<a class="zero" href="reiji.html" aria-label="0:00">0:00</a></p></div>
   </div>
 </footer>
 <div class="gauge" aria-hidden="true"><i></i></div>'''
@@ -3812,6 +3812,8 @@ for _gi, g in enumerate(_WORDS):
         _idx.append({"k": "ことば", "t": w, "s": yomi + "・" + d[:44], "u": f"words.html#w{_gi}-{_k}", "c": g[1], "a": yomi})
 (out / "assets" / "search.json").write_text(_wj.dumps(_idx, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
 today = datetime.date.today().isoformat()
+import reiji_page
+reiji_page.build(out)
 (out / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{SITE}/{'' if f == 'index.html' else f}</loc><lastmod>{today}</lastmod></url>\n" for f, *_ in PAGES if f != "404.html") + "</urlset>\n", encoding="utf-8")
 (out / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {SITE}/sitemap.xml\n", encoding="utf-8")
 # 独自ドメインを使うときは、GitHub の Settings → Pages の Custom domain に入れる（CNAME はそこで自動で作られる）

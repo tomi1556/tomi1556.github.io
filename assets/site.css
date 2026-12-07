@@ -2466,3 +2466,7 @@ body.mk-open{overflow:hidden}
   .dp-cmd dd{margin-bottom:10px}
 }
 @media (prefers-reduced-motion:reduce){.dmap-r,.dmap-leg li{transition:none}.dmap-r[aria-pressed="true"]{transform:none}}
+
+/* フッターの小さな 0:00（零時会への入口。わざと目立たせない） */
+.legal .zero{margin-left:.8em;color:var(--mu-4);text-decoration:none;font-family:var(--dot);font-size:11px;opacity:.55}
+.legal .zero:hover,.legal .zero:focus-visible{color:var(--paper);opacity:1}
