@@ -8,6 +8,17 @@
   if (RM) { if (document.body.classList.contains('spined') && 'IntersectionObserver' in window) spine(); return; }
   var fine = window.matchMedia('(pointer: fine)').matches;
 
+  // ── 0. ともす：data-ignite の箱は、画面の3割まで入ったら一度だけ .lit（中の灯の順と速さは CSS の --i） ──
+  (function () {
+    var els = $$('[data-ignite]');
+    if (!els.length) return;
+    if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('lit'); }); return; }
+    var ob = new IntersectionObserver(function (es) {
+      es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lit'); ob.unobserve(e.target); } });
+    }, { rootMargin: '0px 0px -30% 0px', threshold: 0 });
+    els.forEach(function (el) { ob.observe(el); });
+  })();
+
   // ── 1. 現れる：画面に入ったものから、順に灯る ──
   var GROUPS = '.chs,.three,.two,.facts,.perks,.flow,.paths,.wpcs,.akcs,.acs,.ncs,.castrow,.tts,.rks,.pager,.fcs,.tks,.rars,.conds,.cmdg,.ladder,.rules,.night,.steps,.gtiles,.lvsteps,.bd-sum,.foot-map,.wall';
   var items = [];
