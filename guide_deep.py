@@ -1,4 +1,4 @@
-# 遊び方の章「深層」（Fukami 1.4.1）。数はプラグインの config.yml・skills.yml と合わせる。
+# 遊び方の章「深層」（Fukami 1.7.1）。数はプラグインの config.yml・skills.yml・growth.yml と合わせる。
 from viz import ic, more, cards, steps, stats
 
 # 深層を、だれでも入れるようにしたら True に（config.yml の open: true と同じ日に）。
@@ -13,10 +13,16 @@ ZONES = [
     ("氷の井戸", "#9FE6FF", "凍える母", "氷柱", "凍った井戸の底。氷の弓と、白い熊"),
     ("きのこの森", "#C98BFF", "胞子の大王", "胞子の噴き出し", "胞子の舞う森。分かれるスライムと、魔女の毒"),
     ("黒い寺", "#C04A5A", "黒の僧", "回る刃", "鐘の鳴る寺。斧の兵と、風の使い"),
-    ("灯の届かない所", "#8E7CF0", "灯を喰うもの", "影の手", "いちばん深い所。主は、部屋の灯皿を2つ以上ともすと弱る"),
+    ("灯の届かない所", "#8E7CF0", "灯を喰うもの", "影の手", "灯の届かない闇。主は、部屋の灯皿を2つ以上ともすと弱る"),
+    # 1.6.0：81〜120層の深い4区域
+    ("水晶の洞", "#7FE0D2", "水晶の巨人", "晶の槍", "光を割る水晶の洞。水晶の小人・晶の射手・鏡の亡霊"),
+    ("大樹の根", "#B98A5A", "根の母", "絡む根", "大きな木の根の下。根の絞め手と樹皮の甲虫、樹液の塊"),
+    ("忘れられた都", "#E8C25A", "忘れられた帝", "落ちる金", "金に埋もれた古い都。金の衛士・獅子の像・銭の擬き"),
+    ("星の淵", "#5C7CFF", "星を呑むもの", "流れ星", "いちばん深い所。星の子・堕ちた星・星を喰う口"),
 ]
+FLOORS = len(ZONES) * 10  # 一巡りの層の数（120）
 
-# 着く層の目安（tools/balance_sim.py の中央値。1.4.1）
+# 着く層の目安（tools/balance_sim.py の中央値。1.4.1 の試算・灯の樹と防具を育てる前。1.6.0 で 120層までの強さは変えていない）
 REACH = [("はじめて", 12, "#F2B544"), ("なれた人", 24, "#6FD39A"), ("強い人", 40, "#5AAAFF"), ("極めた人", 73, "#F29BB8")]
 
 
@@ -31,13 +37,13 @@ def _shaft():
       </div>
     </li>'''
     pins = "".join(
-        f'<li class="dp-pin" style="--y:{(f - 0.5) / 80 * 100:.2f}%;--c:{c}"><span class="dot">{f}層</span><b>{who}</b></li>' for who, f, c in REACH)
+        f'<li class="dp-pin" style="--y:{(f - 0.5) / FLOORS * 100:.2f}%;--c:{c}"><span class="dot">{f}層</span><b>{who}</b></li>' for who, f, c in REACH)
     return f'''<div class="dp-shaft">
     <div class="dp-col">
-      <ol class="dp-zones" aria-label="区域（10層ずつ・80層で一巡り）">{zones}</ol>
+      <ol class="dp-zones" aria-label="区域（10層ずつ・{FLOORS}層で一巡り）">{zones}</ol>
       <ol class="dp-pins" aria-label="どこまで潜れるかの目安">{pins}</ol>
     </div>
-    <p class="dp-abyss"><span class="dot">81層〜</span><b class="disp">二周目</b><span>同じ8つの区域が、もっと暗い色で。よその区域の敵が混ざり、主の技が速くなる。底はありません<a class="dp-end" href="reiji.html?from=abyss" rel="nofollow">。</a></span></p>
+    <p class="dp-abyss"><span class="dot">{FLOORS + 1}層〜</span><b class="disp">二周目</b><span>同じ{len(ZONES)}の区域が、もっと暗い色で。よその区域の敵が混ざり、主の技が速くなる。底はありません<a class="dp-end" href="reiji.html?from=abyss" rel="nofollow">。</a></span></p>
   </div>'''
 
 
@@ -150,19 +156,35 @@ def _schools():
     return f'<ul class="scs">{out}</ul>'
 
 
+TREE = [
+    # (道, 色, ひとこと, 要の実)
+    ("刃の道", "#E0453A", "剣と会心。打つ強さを上げる", "刃の極み"),
+    ("盾の道", "#5AAAFF", "体力と守り。倒れにくくする", "不屈"),
+    ("命の道", "#6FD39A", "癒しと薬。長く潜れるようにする", "命の極み"),
+    ("灯の道", "#F2B544", "灯りと火の粉。暗い所に強くなる", "夜明けの灯"),
+    ("風の道", "#7FE0D2", "速さと技。待ち時間を短くする", "風の極み"),
+    ("運の道", "#C98BFF", "運と始まり。はじめから少し強い", "灯の申し子"),
+]
+
+
+def _tree():
+    lis = "".join(f'<li class="sc" style="--c:{c}"><b class="disp">{n}</b><span class="sc-s">{d}</span><ul><li><span>実</span><span class="dot">20</span></li><li><span>要の実「{k}」</span><span class="dot">奥</span></li></ul></li>' for n, c, d, k in TREE)
+    return f'<ul class="scs">{lis}</ul>'
+
+
 def deep_sec():
     status = "" if DEEP_OPEN else '<p class="note dp-soon"><b>準備中。</b>いまは運営が試しています。だれでも入れるようになったら、お知らせとDiscordで知らせます。</p>'
     return f'''<section class="stratum s-deep dp-top" id="deep">
   <div class="edge"></div>
   <div class="wrap">
     <h2 class="disp h2">灯りを持って、底へ。</h2>
-    <p class="lead">入るたびに形が変わる、底のないダンジョン。10層ごとに区域と主が変わり、80層で一巡りします。入口の広場で <span class="kbd">/shinsou</span>。</p>
+    <p class="lead">入るたびに形が変わる、底のないダンジョン。10層ごとに区域と主が変わり、{FLOORS}層で一巡りします。入口の広場で <span class="kbd">/shinsou</span>。</p>
     {status}
     <div class="dp-two">
       {_shaft()}
       <div class="dp-side">
-        {stats([("map", "#6E8BFF", "8", "区域", "10層ずつ。色も敵も罠も変わる"), ("warn", "#FF6B6B", "10", "層ごと", "主。体力が減ると本気になる"), ("house", "#6FD39A", "5", "層ごと", "休み場。全快・行商人・帰り口")])}
-        <p class="note cold"><b>右の印は、どこまで潜れるかの目安。</b>はじめての人は10層の主の前後、深層の位を上げて慣れるほど、深く行けます。試算の中央値です。</p>
+        {stats([("map", "#6E8BFF", str(len(ZONES)), "区域", "10層ずつ。色も敵も罠も変わる"), ("warn", "#FF6B6B", "10", "層ごと", "主。体力が減ると本気になる"), ("house", "#6FD39A", "5", "層ごと", "休み場。全快・行商人・帰り口")])}
+        <p class="note cold"><b>右の印は、どこまで潜れるかの目安。</b>はじめての人は10層の主の前後、深層の位と灯の樹・防具を育てるほど、深く行けます（育てる前の試算の中央値）。</p>
         <p class="note"><b>持ち物は消えません。</b>入るときに入口で預かり、出るとき（倒れても・帰っても・接続が切れても）に戻ります。中では深層の品だけを使います。</p>
       </div>
     </div>
@@ -222,6 +244,18 @@ def deep_sec():
   </div>
 </section>
 
+<section class="stratum s-dusk" id="deep-tree">
+  <div class="edge"></div>
+  <div class="wrap">
+    <h2 class="disp h2">灯の樹と、防具。</h2>
+    <p class="lead">潜って集めた「かけら」と「灯の芽」で、次の潜りを強くします。入口の「灯の樹」「防具」から（<span class="kbd">/shinsou ki</span>・<span class="kbd">/shinsou bougu</span>）。</p>
+    {stats([("seed", "#6FD39A", "120", "の実", "6つの道 × 20。灯の芽で取る"), ("shield", "#5AAAFF", "100", "Lv", "兜・胴・すね当て・靴。かけらで上げる"), ("star", "#F2B544", "11", "段", "10 Lv ごとに進化。錆びた → 星の")])}
+    {_tree()}
+    {cards([("gift", "#F2B544", "かけら", "敵を倒す（深い層ほど多い）・層を抜ける・主を倒すと入る。防具を上げるのに使う"), ("star", "#6FD39A", "灯の芽", "主を倒す・深層の位が上がる・いちばん深い層を10層ぶん更新すると入る。灯の樹の実を取るのに使う"), ("clock", "#C9D0DC", "取り直しは1日1回ただ", "灯の樹は全部返して取り直せる（しゃがみながら押す）。潜っているあいだは、木も防具も変えられない")])}
+    <p class="note cold"><b>進化には、深さも要ります。</b>防具を Lv10・20…と次の段に上げるときは、かけらが多めに要り、その段に合ういちばん深い層（段2なら10層、段3なら20層…）まで行っている必要があります。上がるのは深層の中で渡す防具だけ。地上の持ち物は変わりません。</p>
+  </div>
+</section>
+
 <section class="stratum s-soil tex" id="deep-party">
   <div class="edge"></div>
   <div class="wrap">
@@ -251,6 +285,8 @@ def deep_sec():
         <dt><span class="kbd">/shinsou go</span></dt><dd>入口の広場へ</dd>
         <dt><span class="kbd">/shinsou yes</span> ／ <span class="kbd">no</span></dt><dd>誘いに答える</dd>
         <dt><span class="kbd">/shinsou claim</span></dt><dd>持ち帰りの受け取り待ちを受け取る（持ち物がいっぱいだったとき）</dd>
+        <dt><span class="kbd">/shinsou ki</span></dt><dd>灯の樹（実を取る・取り直す）</dd>
+        <dt><span class="kbd">/shinsou bougu</span></dt><dd>防具（Lv を上げる・進化）</dd>
         <dt><span class="kbd">/shinsou top</span></dt><dd>番付をチャットに</dd>
       </dl>
     </div>
