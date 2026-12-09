@@ -416,6 +416,12 @@ def news_band():
 
 
 # ───────────────────────── 灯原だけのもの（トップ：自作であること・くらべる） ─────────────────────────
+# トップの数（プラグインの数・ボスの数・夜祭の競技の数）。作業場のリポジトリ（src/）で変わったら、ここを直す
+PLUGINS = 21
+BOSSES = 29
+MATSURI = 6
+
+
 def original():
     """トップの「ぜんぶ自作」欄。数字は data/*.json から（プラグインを変えると build で追従する）。"""
     import json as _j
@@ -424,7 +430,9 @@ def original():
     ak = _j.loads((d / "akashi.json").read_text(encoding="utf-8"))
     hm = _j.loads((d / "himon.json").read_text(encoding="utf-8"))
     nodes = sum(len(p["nodes"]) for p in hw["paths"])
-    stats = [("20", "自作プラグイン"), (str(nodes), "技"), (str(len(ak["defs"])), "実績"), (str(len(hm["defs"])), "紋"), (str(len(hw["fish"])), "灯魚")]
+    # 数はプラグインから（ボス・夜祭・夜の長さは Boss の bosses.yml・Yomatsuri の GAMES・Tokoyo の設定。変えたらここも）
+    stats = [(str(PLUGINS), "自作プラグイン"), ("24", "分の夜"), (str(len(hw["paths"])), "技の道"), (str(nodes), "技"), (str(len(ak["defs"])), "実績"),
+             (str(len(ak["emaki"])), "絵巻"), (str(len(hm["defs"])), "紋"), (str(len(hw["fish"])), "灯魚"), (str(BOSSES), "ボス"), (str(MATSURI), "夜祭の競技")]
     st = "".join(f'<div class="og-st rv" style="--d:{i * 90}ms"><b class="dot" data-count="{n}">{n}</b><span>{t}</span></div>' for i, (n, t) in enumerate(stats))
     # つながりの図：まん中の灯籠から、6つの遊びへ光の道
     import math
@@ -443,8 +451,26 @@ def original():
         ("お金", "なし", "増えつづけがち", "<b>灯銭</b>は出る数が決まっている。買えるのは見た目だけ"),
         ("統合版", "別の世界", "Java 向けの画面が多い", "<b>全画面をフォームで</b>。押せない案内なし"),
         ("困ったとき", "—", "運営が来るまで待つ", "通報は <b>AI がすぐ受ける</b>。相談は運営と直接"),
-        ("作り", "—", "公開プラグインの組み合わせ", f"<b>20個すべて、灯原のために自作</b>"),
+        ("ボス", "エンダードラゴンとウィザー", "ふつうの敵を強くしたもの", f"<b>{BOSSES}体・6章</b>。1体ずつ技と動きがちがう"),
+        ("仲間と暮らす", "—", "土地を分けあう", "<b>里</b>。職・依頼・蔵、朱月の夜は夜襲から里を守る"),
+        ("催し", "—", "運営が手で開くとき", f"<b>夜祭</b>。週替わりの{MATSURI}つの競技が、決まった時刻に自動で始まる"),
+        ("ダンジョン", "要塞・古代都市", "配られた地図を回る", "<b>深層</b>。入るたびに形が変わる、120層より深い迷宮（準備中）"),
+        ("作り", "—", "公開プラグインの組み合わせ", f"<b>{PLUGINS}個すべて、灯原のために自作</b>"),
     ]
+    # お金で買えるもの（○ 買える・✕ 買えない）
+    fair = [
+        ("強い武器・防具", "買えることがある", "✕", "作る・釣る・ボスから。遊んだぶんだけ"),
+        ("レベル・技", "買えることがある", "✕", "毎日の務めと遊びでだけ上がる"),
+        ("ゲームのお金", "買えることがある", "✕", "灯銭は遊んで得るだけ。出る数も決まっている"),
+        ("寄付のお礼", "強い特典がつくことも", "○", "<b>❤・ロール・サイトの支え手の壁</b>。見た目だけ"),
+    ]
+    fh = '<div class="cmp-r cmp-h" role="row"><span role="columnheader"></span><span role="columnheader">よくある課金サーバー</span><span role="columnheader" class="og-us">灯原</span></div>'
+    fb = "".join(f'<div class="cmp-r rv" role="row" style="--d:{i * 60}ms"><span role="rowheader" class="og-k">{k}</span><span role="cell" data-l="よくある課金サーバー">{a}</span><span role="cell" class="og-us" data-l="灯原"><i class="cmp-m {"ok" if m == "○" else "no"}" aria-label="{"見た目だけ" if m == "○" else "買えない"}">{"見た目だけ" if m == "○" else "買えない"}</i>{c}</span></div>' for i, (k, a, m, c) in enumerate(fair))
+    # 機種ごとに、同じことができるか
+    feats = ["灯籠と光の道", "技・紋・加護", "釣りと灯魚", "里と仲間", "市場と灯銭", "夜祭", "ボス", "実績と見た目", "カジノ", "困ったときの相談"]
+    kinds = [("Java版", "リソースパックあり"), ("Java版", "パックなし"), ("統合版", "スマホ・Switch・PS・Xbox")]
+    ph = '<div class="kz-r kz-h" role="row"><span role="columnheader"></span>' + "".join(f'<span role="columnheader"><b>{a}</b><small>{b}</small></span>' for a, b in kinds) + '</div>'
+    pb = "".join(f'<div class="kz-r rv" role="row" style="--d:{i * 40}ms"><span role="rowheader">{f}</span>' + "".join(f'<span role="cell" data-l="{a}（{b}）"><i class="kz-ok" aria-label="できる"></i></span>' for a, b in kinds) + '</div>' for i, f in enumerate(feats))
     head = '<div class="og-r og-h" role="row"><span role="columnheader"></span><span role="columnheader">バニラ</span><span role="columnheader">よくあるサーバー</span><span role="columnheader" class="og-us">灯原</span></div>'
     body = "".join(f'<div class="og-r rv" role="row" style="--d:{i * 60}ms"><span role="rowheader" class="og-k">{k}</span><span role="cell" data-l="バニラ">{a}</span><span role="cell" data-l="よくあるサーバー">{b}</span><span role="cell" class="og-us" data-l="灯原">{c}</span></div>' for i, (k, a, b, c) in enumerate(rows))
     return f'''
@@ -453,7 +479,7 @@ def original():
   <div class="wrap">
     <p class="og-kick dot rv">HANDMADE ── 灯原のために、一から</p>
     <h2 class="disp og-h2 rv" style="--d:80ms">ほかにない遊びは、<br>ほかにないプラグインから。</h2>
-    <p class="lead rv" style="--d:160ms">灯原のプラグインは、<b>20個すべて自作</b>です。よそのプラグインの寄せ集めではないので、灯り・夜・技・里・市場が、ひとつの決まりでつながっています。</p>
+    <p class="lead rv" style="--d:160ms">灯原のプラグインは、<b>{PLUGINS}個すべて自作</b>です。よそのプラグインの寄せ集めではないので、灯り・夜・技・里・市場が、ひとつの決まりでつながっています。</p>
     <div class="og-stats">{st}</div>
 
     <div class="og-web rv" aria-hidden="true">
@@ -465,6 +491,14 @@ def original():
 
     <h3 class="disp og-h3 rv">くらべると、こう違う。</h3>
     <div class="og-tbl" role="table" aria-label="バニラ・よくあるサーバー・灯原のくらべ">{head}{body}</div>
+
+    <h3 class="disp og-h3 rv">お金で、強さは買えない。</h3>
+    <p class="lead rv">灯原で強くなる道は、遊ぶことだけ。寄付してくれた人へのお礼も、見た目だけです。</p>
+    <div class="og-tbl cmp" role="table" aria-label="お金で買えるもの：よくある課金サーバーと灯原のくらべ">{fh}{fb}</div>
+
+    <h3 class="disp og-h3 rv">どの機種でも、同じ遊び。</h3>
+    <p class="lead rv">Java版と統合版が、同じ世界で同じことをできます。統合版は、押せる画面（フォーム）で。リソースパックを入れなくても、全部の遊びに入れます。</p>
+    <div class="og-tbl kz" role="table" aria-label="機種ごとにできること">{ph}{pb}</div>
     <div class="btns og-btns"><a href="start.html" class="pbtn">はじめての方へ</a><a href="guide.html" class="gbtn">遊び方を見る</a></div>
   </div>
 </section>'''

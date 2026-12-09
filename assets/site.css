@@ -2472,3 +2472,40 @@ body.mk-open{overflow:hidden}
 /* フッターの小さな 0:00（零時会への入口。わざと目立たせない） */
 .legal .zero{margin-left:.8em;color:var(--mu-4);text-decoration:none;font-family:var(--dot);font-size:11px;opacity:.55}
 .legal .zero:hover,.legal .zero:focus-visible{color:var(--paper);opacity:1}
+/* トップ「ぜんぶ自作」：数は10個（5×2段）、お金のくらべ・機種のくらべ */
+.og-st:nth-child(6)::before{display:none}
+.og-st:nth-child(n+6){border-top:1px dashed rgba(242,181,68,.3)}
+.cmp-r{display:grid;grid-template-columns:150px 1fr 1.6fr;align-items:stretch}
+.cmp-r>span{padding:16px 18px;border-top:1px solid rgba(255,255,255,.07);font-size:15px;line-height:1.7;color:#9AA2B0}
+.cmp-h>span{border-top:0;font-family:var(--dot);font-size:15px;color:var(--mu);letter-spacing:.06em;padding-top:18px;padding-bottom:14px}
+.cmp-r .og-us{position:relative;color:#F6EBD3;background:linear-gradient(90deg,rgba(242,181,68,.13),rgba(242,181,68,.05));border-left:3px solid var(--amber)}
+.cmp-r .og-us b{color:var(--amber-hi)}
+.cmp-h .og-us{color:var(--amber);font-family:var(--disp);font-size:20px;background:rgba(242,181,68,.16);text-shadow:0 0 12px rgba(242,181,68,.6)}
+.cmp-m{display:inline-block;margin-right:10px;padding:1px 10px;font-style:normal;font-family:var(--dot);font-size:13px;letter-spacing:.04em;vertical-align:1px}
+.cmp-m.no{color:#FF8A80;border:1px solid rgba(255,107,107,.6);background:rgba(255,107,107,.1)}
+.cmp-m.ok{color:#6FD39A;border:1px solid rgba(111,211,154,.6);background:rgba(111,211,154,.1)}
+.kz-r{display:grid;grid-template-columns:1.4fr repeat(3,1fr);align-items:center}
+.kz-r>span{padding:12px 18px;border-top:1px solid rgba(255,255,255,.07);font-size:15px;color:var(--paper);text-align:center}
+.kz-r>span:first-child{text-align:left;font-weight:700}
+.kz-h>span{border-top:0;padding-top:18px;padding-bottom:14px;font-family:var(--dot);color:var(--mu)}
+.kz-h b{display:block;font-family:var(--disp);font-weight:400;font-size:18px;color:var(--amber)}
+.kz-h small{display:block;font-size:12px;color:#6F7787;margin-top:2px}
+.kz-ok{display:inline-block;width:26px;height:26px;background:rgba(111,211,154,.14);border:2px solid #6FD39A;box-shadow:0 0 12px rgba(111,211,154,.35);position:relative;vertical-align:middle}
+.kz-ok::after{content:"";position:absolute;left:7px;top:2px;width:7px;height:13px;border:solid #6FD39A;border-width:0 3px 3px 0;transform:rotate(45deg)}
+@media (max-width:760px){
+  .og-stats{grid-template-columns:repeat(2,1fr)}
+  .og-st:nth-child(n)::before{display:none}
+  .og-st:nth-child(odd)+.og-st::before{display:block}
+  .og-st:nth-child(n+3){border-top:1px dashed rgba(242,181,68,.3)}
+  .cmp-h{display:none}
+  .cmp{background:none;border:0;gap:14px}
+  .cmp-r{grid-template-columns:1fr;background:#121418;border:2px solid rgba(255,255,255,.08)}
+  .cmp-r>span{border-top:0}
+  .cmp-r>span[data-l]::before{content:attr(data-l);display:block;font-family:var(--dot);font-size:12px;color:#6F7787;margin-bottom:2px}
+  .cmp-r .og-us{border-left:0;border-top:3px solid var(--amber)}
+  .kz-r{grid-template-columns:1.3fr repeat(3,52px)}
+  .kz-r>span{padding:10px 6px;font-size:14px}
+  .kz-r>span:first-child{padding-left:12px}
+  .kz-h b{font-size:13px}.kz-h small{display:none}
+  .kz-ok{width:22px;height:22px}.kz-ok::after{left:5px;top:1px}
+}
