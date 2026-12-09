@@ -416,6 +416,12 @@ def news_band():
 
 
 # ───────────────────────── 灯原だけのもの（トップ：自作であること・くらべる） ─────────────────────────
+# トップの数（プラグインの数・ボスの数・夜祭の競技の数）。作業場のリポジトリ（src/）で変わったら、ここを直す
+PLUGINS = 21
+BOSSES = 29
+MATSURI = 6
+
+
 def original():
     """トップの「ぜんぶ自作」欄。数字は data/*.json から（プラグインを変えると build で追従する）。"""
     import json as _j
@@ -424,8 +430,11 @@ def original():
     ak = _j.loads((d / "akashi.json").read_text(encoding="utf-8"))
     hm = _j.loads((d / "himon.json").read_text(encoding="utf-8"))
     nodes = sum(len(p["nodes"]) for p in hw["paths"])
-    stats = [("20", "自作プラグイン"), (str(nodes), "技"), (str(len(ak["defs"])), "実績"), (str(len(hm["defs"])), "紋"), (str(len(hw["fish"])), "灯魚")]
-    st = "".join(f'<div class="og-st rv" style="--d:{i * 90}ms"><b class="dot" data-count="{n}">{n}</b><span>{t}</span></div>' for i, (n, t) in enumerate(stats))
+    # 数はプラグインから（ボス・夜祭・夜の長さは Boss の bosses.yml・Yomatsuri の GAMES・Tokoyo の設定。変えたらここも）
+    stats = [(str(PLUGINS), "自作プラグイン"), ("24", "分の夜"), (str(len(hw["paths"])), "技の道"), (str(nodes), "技"), (str(len(ak["defs"])), "実績"),
+             (str(len(ak["emaki"])), "絵巻"), (str(len(hm["defs"])), "紋"), (str(len(hw["fish"])), "灯魚"), (str(BOSSES), "ボス"), (str(MATSURI), "夜祭の競技")]
+    # 夜祭の吊り灯籠のように、紐に下がった10の灯が、左から順にともる（data-ignite）
+    st = "".join(f'<li class="lt" style="--i:{i}"><i class="lt-lamp" aria-hidden="true"></i><b class="dot">{n}</b><span>{t}</span></li>' for i, (n, t) in enumerate(stats))
     # つながりの図：まん中の灯籠から、6つの遊びへ光の道
     import math
     hubs = [("moon", "夜", "#9C8CFF"), ("star", "技", "#5AAAFF"), ("house", "里", "#86C96F"), ("coin", "市", "#F2B544"), ("fish", "釣り", "#5AC8E0"), ("sword", "ボス", "#E0453A")]
@@ -443,18 +452,30 @@ def original():
         ("お金", "なし", "増えつづけがち", "<b>灯銭</b>は出る数が決まっている。買えるのは見た目だけ"),
         ("統合版", "別の世界", "Java 向けの画面が多い", "<b>全画面をフォームで</b>。押せない案内なし"),
         ("困ったとき", "—", "運営が来るまで待つ", "通報は <b>AI がすぐ受ける</b>。相談は運営と直接"),
-        ("作り", "—", "公開プラグインの組み合わせ", f"<b>20個すべて、灯原のために自作</b>"),
+        ("ボス", "エンダードラゴンとウィザー", "ふつうの敵を強くしたもの", f"<b>{BOSSES}体・6章</b>。1体ずつ技と動きがちがう"),
+        ("仲間と暮らす", "—", "土地を分けあう", "<b>里</b>。職・依頼・蔵、朱月の夜は夜襲から里を守る"),
+        ("催し", "—", "運営が手で開くとき", f"<b>夜祭</b>。週替わりの{MATSURI}つの競技が、決まった時刻に自動で始まる"),
+        ("ダンジョン", "要塞・古代都市", "配られた地図を回る", "<b>深層</b>。入るたびに形が変わる、120層より深い迷宮（準備中）"),
+        ("作り", "—", "公開プラグインの組み合わせ", f"<b>{PLUGINS}個すべて、灯原のために自作</b>"),
     ]
-    head = '<div class="og-r og-h" role="row"><span role="columnheader"></span><span role="columnheader">バニラ</span><span role="columnheader">よくあるサーバー</span><span role="columnheader" class="og-us">灯原</span></div>'
-    body = "".join(f'<div class="og-r rv" role="row" style="--d:{i * 60}ms"><span role="rowheader" class="og-k">{k}</span><span role="cell" data-l="バニラ">{a}</span><span role="cell" data-l="よくあるサーバー">{b}</span><span role="cell" class="og-us" data-l="灯原">{c}</span></div>' for i, (k, a, b, c) in enumerate(rows))
+    # お金で買えるもの：どれも「買えない」の判が押される
+    fair = [("強い武器・防具", "作る・釣る・ボスから"), ("レベルと技", "毎日の務めと遊びでだけ"), ("灯銭", "遊んで得るだけ。出る数も決まっている")]
+    fb = "".join(f'<li class="nb" style="--i:{i}"><b class="disp">{k}</b><span class="nb-stamp" aria-label="お金では買えない">買えない</span><span class="nb-how">{h}</span></li>' for i, (k, h) in enumerate(fair))
+    # 機種ごとに、同じことができるか：灯が斜めの波でともる
+    feats = ["灯籠と光の道", "技・紋・加護", "釣りと灯魚", "里と仲間", "市場と灯銭", "夜祭", "ボス", "実績と見た目", "カジノ", "困ったときの相談"]
+    kinds = [("Java版", "パックあり"), ("Java版", "パックなし"), ("統合版", "スマホ・Switch・PS・Xbox")]
+    ph = '<div class="kz-r kz-h" role="row"><span role="columnheader"><span class="sr">遊び</span></span>' + "".join(f'<span role="columnheader"><b class="disp">{a}</b><small>{b}</small></span>' for a, b in kinds) + '</div>'
+    pb = "".join(f'<div class="kz-r" role="row"><span role="rowheader">{f}</span>' + "".join(f'<span role="cell"><i class="kz-ok" style="--i:{r + c}" aria-label="できる"></i></span>' for c in range(len(kinds))) + '</div>' for r, f in enumerate(feats))
+    head = '<div class="og-r og-h" role="row"><span role="columnheader"></span><span role="columnheader">バニラ</span><span role="columnheader">よくあるサーバー</span><span role="columnheader" class="og-us"><i class="og-flame" aria-hidden="true"></i>灯原</span></div>'
+    body = "".join(f'<div class="og-r" role="row" style="--i:{i}"><span role="rowheader" class="og-k">{k}</span><span role="cell" data-l="バニラ">{a}</span><span role="cell" data-l="よくあるサーバー">{b}</span><span role="cell" class="og-us" data-l="灯原">{c}</span></div>' for i, (k, a, b, c) in enumerate(rows))
     return f'''
 <section class="stratum s-rock og" id="original" aria-label="灯原だけのもの">
   <div class="og-glow" aria-hidden="true"></div>
   <div class="wrap">
     <p class="og-kick dot rv">HANDMADE ── 灯原のために、一から</p>
     <h2 class="disp og-h2 rv" style="--d:80ms">ほかにない遊びは、<br>ほかにないプラグインから。</h2>
-    <p class="lead rv" style="--d:160ms">灯原のプラグインは、<b>20個すべて自作</b>です。よそのプラグインの寄せ集めではないので、灯り・夜・技・里・市場が、ひとつの決まりでつながっています。</p>
-    <div class="og-stats">{st}</div>
+    <p class="lead rv" style="--d:160ms">灯原のプラグインは、<b>{PLUGINS}個すべて自作</b>です。よそのプラグインの寄せ集めではないので、灯り・夜・技・里・市場が、ひとつの決まりでつながっています。</p>
+    <ol class="lts" data-ignite aria-label="灯原の数">{st}</ol>
 
     <div class="og-web rv" aria-hidden="true">
       <svg viewBox="0 0 600 420" preserveAspectRatio="none" class="og-lines">{"".join(lines)}</svg>
@@ -463,8 +484,16 @@ def original():
     </div>
     <p class="og-cap mu">ぜんぶ灯籠につながる。灯りの中で技を育て、光の道で里へ通い、釣った灯魚を市で売る。</p>
 
-    <h3 class="disp og-h3 rv">くらべると、こう違う。</h3>
-    <div class="og-tbl" role="table" aria-label="バニラ・よくあるサーバー・灯原のくらべ">{head}{body}</div>
+    <h3 class="disp og-h3">くらべると、こう違う。</h3>
+    <div class="og-tbl" data-ignite role="table" aria-label="バニラ・よくあるサーバー・灯原のくらべ" style="--n:{len(rows)}">{head}{body}</div>
+
+    <h3 class="disp og-h3">お金で、強さは買えない。</h3>
+    <p class="lead">強くなる道は、遊ぶことだけです。</p>
+    <ul class="nbs" data-ignite>{fb}</ul>
+
+    <h3 class="disp og-h3">どの機種でも、同じ遊び。</h3>
+    <p class="lead">Java版と統合版が、同じ世界で同じことをできます。統合版は押せる画面（フォーム）で。リソースパックがなくても、全部の遊びに入れます。</p>
+    <div class="kz" data-ignite role="table" aria-label="機種ごとにできること">{ph}{pb}</div>
     <div class="btns og-btns"><a href="start.html" class="pbtn">はじめての方へ</a><a href="guide.html" class="gbtn">遊び方を見る</a></div>
   </div>
 </section>'''
