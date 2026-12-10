@@ -11,11 +11,15 @@
     "@astryxdesign/core": "0.7.19",
     "@astryxdesign/theme-neutral": "0.7.19",
     "@stylexjs/stylex": "^0.19.2",
+    "@ui-sdk/core": "0.1.0-beta.13",
+    "@ui-sdk/react": "0.1.0-beta.13",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
     "@astryxdesign/cli": "0.7.19",
-    "esbuild": "^0.25.0"
+    "@tailwindcss/cli": "4.3.5",
+    "esbuild": "^0.25.0",
+    "tailwindcss": "4.3.5"
   }
 }
