@@ -2527,3 +2527,7 @@ body.mk-open{overflow:hidden}
 .kz-h{align-items:stretch}
 .kz-h>span{display:flex;flex-direction:column;justify-content:flex-end}
 @media (max-width:760px){.kz-h b{font-size:12px;white-space:nowrap;letter-spacing:-.02em}}
+/* 支え手の印（ゲームと同じドット） */
+.supm{display:inline-block;vertical-align:-2px;image-rendering:pixelated}
+.nametag i .supm{vertical-align:-3px;filter:drop-shadow(0 0 6px rgba(242,181,68,.8))}
+.vtiers .supm.vi{width:64px;height:64px}
