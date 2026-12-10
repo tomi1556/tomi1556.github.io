@@ -160,6 +160,25 @@ def _with_ridge(file, body):
 SPINED = {"index.html", "start.html", "rules.html", "events.html", "support.html", "playstyle.html"}
 
 
+
+# 支え手の印（ゲームと同じ 9×9 の絵。Tomoshibara-Project の src/Akashi/tools/pack_supporter.py と同じ形）
+SUP_TIERS = [
+    ("灯の芽", 500, "#78E678", [".........", "..ll.....", ".lwwl.ll.", "..lwlwwl.", "....mll..", "....m....", "...omo...", "..ommmo..", "..ooooo.."]),
+    ("灯明", 1000, "#FFAA00", ["....w....", "...wwl...", "...lwl...", "....m....", "...omo...", "...oll...", "...oll...", "...oll...", "..ooooo.."]),
+    ("大灯籠", 3000, "#FFFF55", ["....o....", "..ooooo..", ".olwwwlo.", ".olwwwlo.", ".ommmmmo.", ".olwwwlo.", ".olwwwlo.", "..ooooo..", "....o...."]),
+    ("常夜灯", 5000, "#FFAA00", ["....w....", "..mmmmm..", ".mmmmmmm.", "..lwwwl..", "..lwwwl..", "..mmmmm..", "...olo...", "...olo...", ".mmmmmmm."]),
+]
+_SUP_SHADE = {"o": .38, "m": .63, "l": .84, "w": 1.0}
+
+
+def sup_mark(i, size=18, cls="supm"):
+    name, yen, col, rows = SUP_TIERS[i]
+    r, g, b = int(col[1:3], 16), int(col[3:5], 16), int(col[5:7], 16)
+    rects = "".join(f'<rect x="{x}" y="{y}" width="1" height="1" fill="rgb({int(r * _SUP_SHADE[c])},{int(g * _SUP_SHADE[c])},{int(b * _SUP_SHADE[c])})"/>'
+                    for y, row in enumerate(rows) for x, c in enumerate(row.ljust(9, ".")) if c in _SUP_SHADE)
+    return f'<svg class="{cls}" viewBox="0 0 9 9" width="{size}" height="{size}" shape-rendering="crispEdges" aria-hidden="true">{rects}</svg>'
+
+
 def page(file, title, desc, body, hero_min=""):
     cur = file if file in dict(NAV) else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
     body = _with_ridge(file, body)
@@ -294,7 +313,7 @@ _CMDS = [
         ("/akashi track", "<id|off>", "実績を追跡する（画面の上に進み具合が出る）"),
         ("/akashi title", "<id|off>", "称号を選ぶ"),
         ("/akashi trail", "<id|off>", "足跡を選ぶ"),
-        ("/akashi supporter", "[hide|show]", "支え手の ❤ と、サイトの「支え手の壁」に載せるかどうか"),
+        ("/akashi supporter", "[hide|show]", "支え手の印と、サイトの「支え手の壁」に載せるかどうか"),
     ]),
     ("技", "#5AAAFF", "技", "Hiwaza", "<span class=\"kbd\">/waza</span> は <span class=\"kbd\">/hiwaza</span> でも同じ。便利な技は、覚えたあとで使えます。", [
         ("/waza", "", "技の画面を開く（技の木・使う技・今日の務め・灯魚図鑑）"),
@@ -614,7 +633,7 @@ index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
             ("book", "#5AAAFF", "遊び方", "灯籠・夜・技・里・市…13の章", "guide.html"),
             ("star", "#F29BB8", "夜祭", "毎週土曜21時、週替わりのゲーム", "events.html"),
             ("shield", "#6FD39A", "きまり", "してはいけないこと・困ったとき", "rules.html"),
-            ("heart", "#F29BB8", "支える", "寄付。お礼は見た目だけ（❤ と壁）", "support.html")], cols=5)}
+            ("heart", "#F29BB8", "支える", "寄付。お礼は見た目だけ（名前の印と壁）", "support.html")], cols=5)}
   </div>
 </section>
 
@@ -3259,7 +3278,7 @@ def _pay_panel():
         <div class="pay-body">
           <p class="pay-k dot">PayPay</p>
           <h3 class="disp">PayPay で、ひとことと一緒に。</h3>
-          <p class="mu">金額は自由です（100円から）。<b>メッセージ欄に、あなたの MCID（マインクラフトの名前）</b>を書いてください。統合版の人は、名前の前の「.」もそのまま。</p>
+          <p class="mu">金額は自由です（500円から）。<b>メッセージ欄に、あなたの MCID（マインクラフトの名前）</b>を書いてください。統合版の人は、名前の前の「.」もそのまま。</p>
           <div class="btns">{btn}</div>
           {idrow}
         </div>
@@ -3283,17 +3302,17 @@ support = f'''<div class="hero sp-hero">
     <div class="perks">
       <div class="perk">
         <div class="tagscene" aria-hidden="true">
-          <div class="nametag"><i>❤</i> Tomi</div>
+          <div class="nametag">Tomi <i>{sup_mark(2, 22)}</i></div>
           <div class="pc"><span class="pc-h"></span><span class="pc-b"></span><span class="pc-l"></span><span class="pc-lan"></span></div>
           <div class="ground"></div>
         </div>
         <div class="perk-body">
           
-          <h3 class="disp h3">名前に <span class="hrt">❤</span> がつく</h3>
-          <p class="mu">頭の上の名前、タブの一覧、チャットに、灯色の ❤ がつきます。灯籠のそばに立つあなたが、遠くからでもわかります。</p>
+          <h3 class="disp h3">名前に、灯の印がつく</h3>
+          <p class="mu">頭の上の名前、タブの一覧、チャットで、名前のうしろに段ごとの灯の印がつきます。称号は名前の前のまま、ずれません。</p>
           <div class="mock">
-            <p class="mock-row tab"><span class="mk-l">タブ</span><span><i class="hrt">❤</i> <s>[灯の大家]</s> Tomi</span></p>
-            <p class="mock-row chat"><span class="mk-l">チャット</span><span><i class="hrt">❤</i> <s>[灯の大家]</s> &lt;Tomi&gt; こんばんは、今夜も灯しにきた</span></p>
+            <p class="mock-row tab"><span class="mk-l">タブ</span><span><s>[灯の大家]</s> Tomi {sup_mark(2, 16)}</span></p>
+            <p class="mock-row chat"><span class="mk-l">チャット</span><span><s>[灯の大家]</s> &lt;Tomi {sup_mark(2, 16)}&gt; こんばんは、今夜も灯しにきた</span></p>
           </div>
         </div>
       </div>
@@ -3304,7 +3323,7 @@ support = f'''<div class="hero sp-hero">
         <div class="perk-body">
           
           <h3 class="disp h3">支え手の壁に、顔と名前が載る</h3>
-          <p class="mu">このページのいちばん下の「支え手の壁」に、スキンの顔と MCID が並びます。載りたくなければ、ゲームの中で <span class="kbd">/akashi supporter hide</span> と打つだけ。名前の ❤ はそのまま残ります。</p>
+          <p class="mu">このページのいちばん下の「支え手の壁」に、スキンの顔と MCID が並びます。載りたくなければ、ゲームの中で <span class="kbd">/akashi supporter hide</span> と打つだけ。名前の印はそのまま残ります。</p>
         </div>
       </div>
     </div>
@@ -3318,12 +3337,10 @@ support = f'''<div class="hero sp-hero">
     <h2 class="disp h2">支え方は、Discord で。</h2>
     <p class="lead">Discord の「はじめての方へ」→「支える」→「寄付する」から。<b>連携（<span class="kbd">/link</span>）した人だけ</b>使えます。</p>
     <ul class="vtiers">
-      <li style="--c:#FFFFFF">{ic("heart", "#FFFFFF", 64)}<b class="disp">灯の芽</b><span class="dot">100円から</span><small>名前に白い ❤</small></li>
-      <li style="--c:#F2B544">{ic("heart", "#F2B544", 64)}<b class="disp">灯明</b><span class="dot">500円から</span><small>名前に灯色の ❤</small></li>
-      <li style="--c:#FFE178">{ic("heart", "#FFE178", 64)}<b class="disp">大灯籠</b><span class="dot">1000円から</span><small>名前に太い金の ❤</small></li>
+      {"".join(f'<li style="--c:{c}">{sup_mark(i, 64, "vi supm")}<b class="disp">{n}</b><span class="dot">{y:,}円から</span><small>名前に{n}の印</small></li>' for i, (n, y, c, _) in enumerate(SUP_TIERS))}
     </ul>
     <p class="mu" style="margin-top:12px;font-size:15px">どの段も：支え手ロール・支え手の壁。<b>シーズンの終わりまで</b>（壁の名前はずっと残る）。</p>
-    {steps([("phone", "#F29BB8", "PayPay で送金リンクを作る", "「送る」→ 金額 → リンクをコピー"), ("chat", "#8EA2FF", "Discord の「寄付する」に貼る", "MCID・金額・リンク"), ("heart", "#F2B544", "運営が受け取って ❤", "たいてい1日以内・DM でお知らせ")])}
+    {steps([("phone", "#F29BB8", "PayPay で送金リンクを作る", "「送る」→ 金額 → リンクをコピー"), ("chat", "#8EA2FF", "Discord の「寄付する」に貼る", "MCID・金額・リンク"), ("heart", "#F2B544", "運営が受け取って、印がつく", "たいてい1日以内・DM でお知らせ")])}
     <div class="btns" style="margin-top:20px"><a href="{DISCORD}" class="pbtn dbtn" target="_blank" rel="noopener">Discord で支える</a></div>
   </div>
 </section>
@@ -3343,17 +3360,17 @@ support = f'''<div class="hero sp-hero">
   <div class="wrap narrow">
     <h2 class="disp h2">よくある質問</h2>
     <div class="faq">
-      <details><summary>いくらから送れますか？</summary><p>100円からです。上限はありません。金額で ❤ の色が変わります（100円から白・500円から灯色・1000円から金）。</p></details>
+      <details><summary>いくらから送れますか？</summary><p>500円からです。上限はありません。金額で印が変わります（500円から灯の芽・1000円から灯明・3000円から大灯籠・5000円から常夜灯）。前に100円で支えてくれた人の印は、そのままです。</p></details>
       <details><summary>送金リンクは、だれかに見られませんか？</summary><p>リンクが届くのは、運営だけが見えるチャンネルです。運営が受け取ったら、リンクはそこからも消えます。</p></details>
-      <details><summary>❤ はいつまでつきますか？</summary><p>寄付したシーズンの終わりまでです。❤ が外れても、支え手の壁の名前は残ります。</p></details>
-      <details><summary>名前を変えたら、❤ は消えますか？</summary><p>消えません。一度入ったあとは、マインクラフトのアカウントでつながっているので、名前を変えてもそのままです。支え手の壁の名前も、次の更新で新しい名前になります。</p></details>
+      <details><summary>印はいつまでつきますか？</summary><p>寄付したシーズンの終わりまでです。印が外れても、支え手の壁の名前は残ります。</p></details>
+      <details><summary>名前を変えたら、印は消えますか？</summary><p>消えません。一度入ったあとは、マインクラフトのアカウントでつながっているので、名前を変えてもそのままです。支え手の壁の名前も、次の更新で新しい名前になります。</p></details>
       <details><summary>統合版（スマホ・Switch など）でもつきますか？</summary><p>つきます。MCID は、名前の前の「.」も含めて書いてください。統合版の人は、支え手の壁ではスキンの代わりに灯原の顔が出ることがあります。</p></details>
       <details><summary>名前を出さずに支えたいです。</summary><p>できます。ゲームの中で <span class="kbd">/akashi supporter hide</span> と打つと、支え手の壁に載りません。Discord で知らせるときに「壁には載せないで」と書いてもらっても大丈夫です。</p></details>
       <details><summary>返金はできますか？</summary><p>寄付なので、お返しはできません。送る前に、金額をよく確かめてください。まちがえて送ったときは、Discord で運営に相談してください。</p></details>
       <details><summary>子どもでも送れますか？</summary><p>18歳より下の人は、かならずおうちの人に相談して、いいよと言ってもらってから送ってください。おうちの人の PayPay で送るときも同じです。</p></details>
       <details><summary>送ったお金は、何に使われますか？</summary><p>灯原を続けるための費用（サーバーの借り代・ドメイン・バックアップなど）に使います。</p></details>
     </div>
-    <p class="mu legal-n">寄付は見返りを目的としない、任意のものです。お礼の ❤ と支え手の壁は、感謝のしるしとしてお渡しするもので、ゲームの中の有利さはありません。PayPay は PayPay株式会社の商標です。灯原は Mojang Studios・Microsoft とは関係ありません。</p>
+    <p class="mu legal-n">寄付は見返りを目的としない、任意のものです。お礼の名前の印と支え手の壁は、感謝のしるしとしてお渡しするもので、ゲームの中の有利さはありません。PayPay は PayPay株式会社の商標です。灯原は Mojang Studios・Microsoft とは関係ありません。</p>
   </div>
 </section>
 '''
@@ -3712,7 +3729,7 @@ PAGES = [
     ("playstyle.html", "遊び方を選ぶ｜灯原", "みんなで・身内で・ひとりで。3つの遊び方ごとのマニュアル。はじめの5つ、よく使うコマンド、コツ、気をつけること。", playstyle()),
     ("rules.html", "きまり｜灯原", "灯原のきまり。してはいけないこと、しくみで守られていること、困ったときの連絡先、保護者の方へ。", rules),
 ] + WIKI_PAGES + AK_PAGES + HM_PAGES + HS_PAGES + [
-    ("support.html", "支える｜灯原", "灯原を支える（寄付）。Discord から PayPay で、100円から（500円・1000円で ❤ の色が変わる）。お礼は名前につく ❤ と「支え手の壁」への掲載だけで、強さには関わりません。", support),
+    ("support.html", "支える｜灯原", "灯原を支える（寄付）。Discord から PayPay で、500円から（1000円・3000円・5000円で名前の印が変わる）。お礼は名前につく灯の印と「支え手の壁」への掲載だけで、強さには関わりません。", support),
     ("characters.html", "ひとびと｜灯原", "灯原の案内役、6人の旅人（ヒノ・モモ・ソラ・ワカ・シノ・ユキ）と、灯りを喰う灯喰い、夜の敵。予告編に出てくるドット絵の登場人物たち。", characters),
     ("words.html", "ことばの辞典｜灯原", "灯原だけのことばを、ひとことで。灯籠・光の道・格・細る灯・加護のかけら・技の種・紋のかけら・灯銭・鱗・鱗とり場・里・夜祭など。", words),
     ("patch.html", "更新のお知らせ｜灯原", "灯原の新しいこと・直したこと（パッチノート）。", patch),

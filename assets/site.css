@@ -2480,10 +2480,17 @@ body.mk-open{overflow:hidden}
 .js:not(.rm) .og-tbl:not(.lit) .og-us::before{transform:scaleY(0)}
 .js:not(.rm) .og-tbl:not(.lit) .og-flame{opacity:.15;animation:none;box-shadow:none}
 
-.og-stamp{font-family:var(--disp);font-size:28px;line-height:1;letter-spacing:.08em;color:#E5544A;padding:8px 14px 9px;border:3px solid #E5544A;box-shadow:inset 0 0 0 2px rgba(18,20,24,1),inset 0 0 0 4px rgba(229,84,74,.55);transform:rotate(-7deg);opacity:.92}
-.js:not(.rm) .og-fair:not(.lit) .og-stamp{opacity:0;transform:rotate(-7deg) scale(1.9)}
-.js:not(.rm) .og-fair.lit .og-stamp{animation:og-stamp .42s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:200ms}
-@keyframes og-stamp{0%{opacity:0;transform:rotate(-7deg) scale(1.9)}62%{opacity:.95;transform:rotate(-7deg) scale(.94)}100%{opacity:.92;transform:rotate(-7deg) scale(1)}}
+/* お金で買えない：3つの品に、順に判が押される */
+.nbs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.nb{position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:14px;min-height:200px;padding:26px 24px 24px;background:#121418;border:2px solid rgba(255,255,255,.07)}
+.nb b{font-size:24px;line-height:1.3;color:var(--paper)}
+.nb-stamp{font-family:var(--disp);font-size:28px;line-height:1;letter-spacing:.08em;color:#E5544A;padding:8px 14px 9px;border:3px solid #E5544A;box-shadow:inset 0 0 0 2px rgba(18,20,24,1),inset 0 0 0 4px rgba(229,84,74,.55);transform:rotate(-7deg);opacity:.92}
+.nb-how{margin-top:auto;font-size:15px;line-height:1.7;color:var(--mu)}
+.js:not(.rm) .nbs:not(.lit) .nb-stamp{opacity:0;transform:rotate(-7deg) scale(1.9)}
+.js:not(.rm) .nbs.lit .nb-stamp{animation:nb-stamp .42s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*280ms + 200ms)}
+.js:not(.rm) .nbs.lit .nb{animation:nb-thud .3s ease-out both;animation-delay:calc(var(--i)*280ms + 380ms)}
+@keyframes nb-stamp{0%{opacity:0;transform:rotate(-7deg) scale(1.9)}62%{opacity:.95;transform:rotate(-7deg) scale(.94)}100%{opacity:.92;transform:rotate(-7deg) scale(1)}}
+@keyframes nb-thud{0%{transform:none;border-color:rgba(255,255,255,.07)}30%{transform:translateY(3px);border-color:rgba(229,84,74,.5)}100%{transform:none;border-color:rgba(255,255,255,.07)}}
 
 /* 機種の表：できる所に灯がともる。斜めの波で */
 .kz{display:grid}
@@ -2509,6 +2516,8 @@ body.mk-open{overflow:hidden}
   .og-r .og-us::before{right:0;bottom:auto;width:auto;height:3px;transform-origin:left}
   .og-r .og-us[data-l]::before{content:"";display:block;margin:0}
   .js:not(.rm) .og-tbl:not(.lit) .og-us::before{transform:scaleX(0)}
+  .nbs{grid-template-columns:1fr}
+  .nb{min-height:0}
   .kz-r{grid-template-columns:minmax(0,1fr) repeat(3,56px)}
   .kz-r>span{padding:11px 4px}
   .kz-r>span:first-child{padding-left:4px;font-size:14px}
@@ -2518,7 +2527,7 @@ body.mk-open{overflow:hidden}
 .kz-h{align-items:stretch}
 .kz-h>span{display:flex;flex-direction:column;justify-content:flex-end}
 @media (max-width:760px){.kz-h b{font-size:12px;white-space:nowrap;letter-spacing:-.02em}}
-
-/* くらべの表の下の1行：お金では買えない（小さな判） */
-.og-fair{display:flex;align-items:center;gap:16px;margin:18px 0 0;padding:14px 18px;border:1px dashed rgba(229,84,74,.35);font-size:15px;line-height:1.7;color:#C9CED8}
-.og-fair .og-stamp{flex:none;font-size:16px;padding:5px 9px 6px;border-width:2px;box-shadow:inset 0 0 0 1px rgba(18,20,24,1),inset 0 0 0 2px rgba(229,84,74,.55)}
+/* 支え手の印（ゲームと同じドット） */
+.supm{display:inline-block;vertical-align:-2px;image-rendering:pixelated}
+.nametag i .supm{vertical-align:-3px;filter:drop-shadow(0 0 6px rgba(242,181,68,.8))}
+.vtiers .supm.vi{width:64px;height:64px}
