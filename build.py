@@ -477,9 +477,6 @@ def original():
         ("ダンジョン", "要塞・古代都市", "配られた地図を回る", "<b>深層</b>。入るたびに形が変わる、120層より深い迷宮（準備中）"),
         ("作り", "—", "公開プラグインの組み合わせ", f"<b>{PLUGINS}個すべて、灯原のために自作</b>"),
     ]
-    # お金で買えるもの：どれも「買えない」の判が押される
-    fair = [("強い武器・防具", "作る・釣る・ボスから"), ("レベルと技", "毎日の務めと遊びでだけ"), ("灯銭", "遊んで得るだけ。出る数も決まっている")]
-    fb = "".join(f'<li class="nb" style="--i:{i}"><b class="disp">{k}</b><span class="nb-stamp" aria-label="お金では買えない">買えない</span><span class="nb-how">{h}</span></li>' for i, (k, h) in enumerate(fair))
     # 機種ごとに、同じことができるか：灯が斜めの波でともる
     feats = ["灯籠と光の道", "技・紋・加護", "釣りと灯魚", "里と仲間", "市場と灯銭", "夜祭", "ボス", "実績と見た目", "カジノ", "困ったときの相談"]
     kinds = [("Java版", "パックあり"), ("Java版", "パックなし"), ("統合版", "スマホ・Switch・PS・Xbox")]
@@ -505,10 +502,7 @@ def original():
 
     <h3 class="disp og-h3">くらべると、こう違う。</h3>
     <div class="og-tbl" data-ignite role="table" aria-label="バニラ・よくあるサーバー・灯原のくらべ" style="--n:{len(rows)}">{head}{body}</div>
-
-    <h3 class="disp og-h3">お金で、強さは買えない。</h3>
-    <p class="lead">強くなる道は、遊ぶことだけです。</p>
-    <ul class="nbs" data-ignite>{fb}</ul>
+    <p class="og-fair" data-ignite><span class="og-stamp" aria-hidden="true">買えない</span><span>強い武器も、技も、灯銭も、お金では買えません。遊んだぶんだけ強くなります。</span></p>
 
     <h3 class="disp og-h3">どの機種でも、同じ遊び。</h3>
     <p class="lead">Java版と統合版が、同じ世界で同じことをできます。統合版は押せる画面（フォーム）で。リソースパックがなくても、全部の遊びに入れます。</p>
