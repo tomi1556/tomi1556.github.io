@@ -3836,15 +3836,39 @@ def _word_rows(rows, gi):
 _PN_TAG = {"新": ("新しく", "pt-new"), "改": ("変えた", "pt-chg"), "直": ("直した", "pt-fix")}
 
 
+def _pm_items(items):
+    return "".join(f'<li class="{_PN_TAG[t][1]}"><span class="pt-k">{_PN_TAG[t][0]}</span><span>{_E(i)}</span></li>' for t, i in items)
+
+
+def _patch_mega(x):
+    """超大型の更新（"mega": true）：大きな見出し・数・目次・機能ごとの区切り（灯原の絵つき）。"""
+    ic = lambda n, c="": f'<img class="pm-ic{c}" src="assets/patch/{n}.png" alt="" width="32" height="32" loading="lazy">'
+    stats = "".join(f'<li><b class="dot">{_E(n)}</b><span>{_E(t)}</span></li>' for n, t in x.get("stats", []))
+    toc = "".join(f'<a href="#pm-{s["id"]}" style="--c:{s["color"]}">{ic(s["icon"])}<span>{_E(s["name"])}</span></a>' for s in x["sections"])
+    secs = []
+    for s in x["sections"]:
+        hl = "".join(f'<div class="pm-hl">{ic(n)}<div><b>{_E(t)}</b><p>{_E(d)}</p></div></div>' for n, t, d in s.get("hl", []))
+        lead = f'<p class="pm-lead">{_E(s["lead"])}</p>' if s.get("lead") else ""
+        link = f'<a class="pm-go" href="{s["link"][0]}">{_E(s["link"][1])} →</a>' if s.get("link") else ""
+        secs.append(f'''<section class="pm-s{"" if hl else " pm-s-small"}" id="pm-{s["id"]}" style="--c:{s["color"]}"><header class="pm-sh"><span class="pm-sic">{ic(s["icon"])}</span><div><span class="pm-name dot">{_E(s["name"])}</span><h3 class="disp">{_E(s["title"])}</h3></div></header>
+{lead}{f'<div class="pm-hls">{hl}</div>' if hl else ""}<ul class="pt-l pm-l">{_pm_items(s["items"])}</ul>{link}</section>''')
+    return f'''<article class="pt big pm" id="v{_E(x["ver"])}"><div class="pm-hero"><p class="pm-badge dot">超大型アップデート</p><div class="pm-top"><b class="dot pm-v">{_E(x["ver"])}</b><div><h2 class="disp">{_E(x["title"])}</h2><time class="dot">{_E(x["date"])}</time></div></div>
+<p class="pm-lead0">{_E(x["lead"])}</p><ul class="pm-stats">{stats}</ul><nav class="pm-toc" aria-label="この更新の中身">{toc}</nav></div>
+{"".join(secs)}</article>'''
+
+
 def _patch_body():
     rows = []
     for x in PATCHES:
+        if x.get("mega"):
+            rows.append(_patch_mega(x))
+            continue
         items = "".join(f'<li class="{_PN_TAG[t][1]}"><span class="pt-k">{_PN_TAG[t][0]}</span><span>{_E(i)}</span></li>' for t, i in x["items"])
         lead = f'<p class="pt-lead">{_E(x["lead"])}</p>' if x.get("lead") else ""
         rows.append(f'''<article class="pt{" big" if x.get("big") else ""}" id="v{_E(x["ver"])}"><header class="pt-h"><b class="dot pt-v">{_E(x["ver"])}</b><h2 class="disp">{_E(x["title"])}</h2><time class="dot">{_E(x["date"])}</time></header>
 {lead}<ul class="pt-l">{items}</ul></article>''')
     legend = "".join(f'<span class="{c}"><i></i>{t}</span>' for t, c in _PN_TAG.values())
-    return f'''<section class="stratum s-rock" id="patch"><div class="edge"></div><div class="wrap narrow"><p class="pt-legend">{legend}<span class="mu">大きな更新は 1.x、手直しは 1.x.y</span></p>{"".join(rows)}</div></section>'''
+    return f'''<section class="stratum s-rock" id="patch"><div class="edge"></div><div class="wrap narrow"><p class="pt-legend">{legend}<span class="mu">とても大きな更新は 2.0、大きな更新は 1.x、手直しは 1.x.y</span></p>{"".join(rows)}</div></section>'''
 
 
 patch = sub_hero("patch.html", "更新のお知らせ", "灯原の新しいこと・変えたこと・直したこと。新しい順です。", []) + _patch_body()
