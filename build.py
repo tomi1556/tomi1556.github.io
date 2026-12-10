@@ -50,7 +50,7 @@ def mokuji():
     groups = [
         ("よく使う", [("start.html", "はじめての方へ"), ("words.html", "ことばの辞典"), ("commands.html", "コマンド一覧"), ("patch.html", "更新のお知らせ"), ("start.html#faq", "よくある質問")]),
         ("遊び方", [("guide.html", "遊び方のはじめ")] + [(f"guide-{c['id']}.html", c["t"]) for c in CH]),
-        ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚図鑑"), ("wiki-build.html", "技の組み立て")]),
+        ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚図鑑"), ("wiki-build.html", "技の組み立て"), ("wiki-combo.html", "合わせ技と熟練"), ("wiki-hiden.html", "秘伝"), ("wiki-ude.html", "腕試し")]),
         ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("characters.html", "ひとびと"), ("playstyle.html", "遊び方を選ぶ"), ("rules.html", "きまり"), ("support.html", "支える")]),
     ]
     cols = "".join(f'<div class="mk-g"><h2>{h}</h2><ul>' + "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in items) + "</ul></div>" for h, items in groups)
@@ -322,6 +322,9 @@ _CMDS = [
         ("/waza main", "<技>", "主技を決める（しゃがみ2回で使う）"),
         ("/waza sub", "<技>", "副技を決める（しゃがんで F で使う）"),
         ("/waza tasks", "", "今日の務め"),
+        ("/waza combo", "", "合わせ技の一覧（目覚めたもの・手がかり・★で段を上げる）"),
+        ("/waza hiden", "", "秘伝の一覧（書を読む・元の形と化けた形の切りかえ・かけら）"),
+        ("/waza trial", "[道|stop]", "腕試しを始める／やめる（道の名前を付ける）"),
         ("/isaribi", "", "釣り：次にやること・灯魚図鑑・釣り場帳・鱗とり場・釣り具"),
         ("/isaribi dex", "", "灯魚図鑑"),
         ("/waza top", "", "番付"),
@@ -1006,7 +1009,16 @@ def _hiwaza_sec():
     <h2 class="disp h2">遊ぶほど、技が身につく。</h2>
     <p class="lead"><span class="kbd">/waza</span> で開きます。掘る、切る、耕す、釣る、作る、旅をする、動物と暮らす、付呪する、灯籠を守る、夜を越える。遊んだ道の Lv が上がり（最大50）、Lv が1上がるごとに技の種が1。技の種で技を覚えます。数字を少し上げるだけの38の技は「自動で身につく技」で、道の Lv に合わせて自動で身につきます（技の種は要りません）。極めたい道を3つ「型」に選ぶと、その道は育ちが1.5倍・使う技の待ち −10%・★の伸び ×1.25（7日に1回変えられる・ほかの道は弱くなりません）。戦うための技は少しだけで、ほとんどは暮らしと夜を越えるための技です。</p>
     <div class="paths">{cards}</div>
-    <a href="wiki.html" class="wiki-band"><span class="wb-k dot">WIKI</span><span class="wb-b"><b class="disp">130の技を、ひとつずつ</b><span>効き目・要る Lv・技の種・気力・待ち時間。技の名前で探せます。</span></span><span class="wb-go">技 Wiki へ<i></i></span></a>
+    <h3 class="disp vh3" id="five">技 5.0：合わせ技・熟練・秘伝・腕試し</h3>
+    <div class="three">
+      <div><h3 class="h3 disp">合わせ技</h3><p class="mu">ちがう道の決まった2つの技を覚えると目覚める20種。はじめは「？？？」と手がかりだけ。★で3段まで育ちます。<span class="kbd">/waza combo</span></p></div>
+      <div><h3 class="h3 disp">熟練</h3><p class="mu">使う技を使うほど、粒・音・名前の色・輪・◆と、見た目が5段で育ちます。強さは変わりません。</p></div>
+      <div><h3 class="h3 disp">秘伝</h3><p class="mu">技を別の形に化けさせる書、20種。深層・ボス・釣り・夜祭・腕試しで手に入り、元の形にも戻せます。<span class="kbd">/waza hiden</span></p></div>
+      <div><h3 class="h3 disp">腕試し</h3><p class="mu">道ごとの10の挑戦で腕を点で測ります。並・上・達人・名人。名人には称号と秘伝書。<span class="kbd">/waza trial</span></p></div>
+    </div>
+    <div class="wk-bands"><a href="wiki-combo.html" class="wiki-band"><span class="wb-k dot">5.0</span><span class="wb-b"><b class="disp">合わせ技と熟練</b><span>20種の組み合わせと3段の効き目、熟練の5段。</span></span><span class="wb-go">見る<i></i></span></a><a href="wiki-hiden.html" class="wiki-band"><span class="wb-k dot">5.1</span><span class="wb-b"><b class="disp">秘伝</b><span>20種の化けた形、読み方、かけら、手に入る所。</span></span><span class="wb-go">見る<i></i></span></a></div>
+    <a href="wiki-ude.html" class="wiki-band" style="margin-top:16px"><span class="wb-k dot">5.2</span><span class="wb-b"><b class="disp">腕試し</b><span>道ごとの10の挑戦。並・上・達人・名人と、ごほうび。</span></span><span class="wb-go">見る<i></i></span></a>
+    <a href="wiki.html" class="wiki-band" style="margin-top:16px"><span class="wb-k dot">WIKI</span><span class="wb-b"><b class="disp">130の技を、ひとつずつ</b><span>効き目・要る Lv・技の種・気力・待ち時間。技の名前で探せます。</span></span><span class="wb-go">技 Wiki へ<i></i></span></a>
   </div>
 </section>
 
@@ -1890,6 +1902,7 @@ def _wiki_side(cur):
     for i, p in enumerate(HW["paths"]):
         items += f'<a href="wiki-{p["id"]}.html" style="--c:{_PCOL[i]}"{" aria-current=\"page\"" if cur == p["id"] else ""}><span class="ws-k">{p["k"]}</span>{p["name"]}</a>'
     items += f'<a href="wiki-build.html" style="--c:var(--amber)"{" aria-current=\"page\"" if cur == "build" else ""}><span class="ws-k">組</span>技の組み立て</a>'
+    items += '<a href="wiki-combo.html" style="--c:var(--amber)"><span class="ws-k">合</span>合わせ技と熟練</a><a href="wiki-hiden.html" style="--c:var(--amber)"><span class="ws-k">秘</span>秘伝</a><a href="wiki-ude.html" style="--c:var(--amber)"><span class="ws-k">腕</span>腕試し</a>'
     items += _wiki_others("waza")
     return f'<nav class="wside" aria-label="Wiki の目次"><p class="dot wside-h">技 Wiki</p>{items}</nav>'
 
@@ -2081,7 +2094,9 @@ def wiki_index():
       <h2 class="disp h2 wk-h" id="paths">10の道</h2>
       <div class="wpcs">{cards}</div>
 
-      <a href="wiki-build.html" class="wiki-band cmd-band" style="margin-top:28px"><span class="wb-k dot">BUILD</span><span class="wb-b"><b class="disp">技の組み立て</b><span>道の Lv を決めて技を選ぶと、技の種と条件をその場で計算。組み立てはリンクで共有できます。</span></span><span class="wb-go">組み立てる<i></i></span></a>
+      <div class="wk-bands" style="margin-top:28px"><a href="wiki-combo.html" class="wiki-band"><span class="wb-k dot">5.0</span><span class="wb-b"><b class="disp">合わせ技と熟練</b><span>ちがう道の2つの技で目覚める20種。使うほど育つ技の見た目。</span></span><span class="wb-go">見る<i></i></span></a><a href="wiki-hiden.html" class="wiki-band"><span class="wb-k dot">5.1</span><span class="wb-b"><b class="disp">秘伝</b><span>技を別の形に化けさせる書、20種。読み方・かけら・手に入る所。</span></span><span class="wb-go">見る<i></i></span></a></div>
+      <a href="wiki-ude.html" class="wiki-band" style="margin-top:16px"><span class="wb-k dot">5.2</span><span class="wb-b"><b class="disp">腕試し</b><span>道ごとの10の挑戦。並・上・達人・名人と、ごほうび。</span></span><span class="wb-go">見る<i></i></span></a>
+      <a href="wiki-build.html" class="wiki-band cmd-band" style="margin-top:16px"><span class="wb-k dot">BUILD</span><span class="wb-b"><b class="disp">技の組み立て</b><span>道の Lv を決めて技を選ぶと、技の種と条件をその場で計算。組み立てはリンクで共有できます。</span></span><span class="wb-go">組み立てる<i></i></span></a>
 
       <h2 class="disp h2 wk-h" id="all">すべての技を探す</h2>
       <div class="finder">
@@ -3188,6 +3203,234 @@ def wiki_build():
 WIKI_PAGES += [("wiki-build.html", "技の組み立て｜技 Wiki｜灯原", "技の組み立てシミュレーター。道の Lv と技を選ぶと、技の種と覚える条件を計算。組み立てはリンクで共有できます。", wiki_build())]
 
 
+# ───────────────────────── 合わせ技・熟練・秘伝（技 5.0／5.1） ─────────────────────────
+# data/hiwaza5.json は Hiwaza の Combos.java・Hiden.java から書き出したもの。数字は手で書かない。
+H5 = _wj.loads((pathlib.Path(__file__).parent / "data" / "hiwaza5.json").read_text(encoding="utf-8"))
+_NODE = {n["id"]: (i, n) for i, p in enumerate(HW["paths"]) for n in p["nodes"]}
+_PLAIN = lambda s: s.split("（")[0]
+
+
+def _skill_chip(sid):
+    i, n = _NODE[sid]
+    return f'<a href="wiki-{HW["paths"][i]["id"]}.html#{sid}" class="h5-sk" style="--c:{_PCOL[i]}"><small>{HW["paths"][i]["k"]}</small>{_E(_PLAIN(n["name"]))}</a>'
+
+
+def _h5_side(cur):
+    items = f'<a href="wiki.html"><span class="ws-k" style="--c:var(--amber)">≡</span>Wiki のはじめ</a>'
+    items += f'<a href="wiki-combo.html" style="--c:var(--amber)"{" aria-current=\"page\"" if cur == "combo" else ""}><span class="ws-k">合</span>合わせ技と熟練</a>'
+    items += f'<a href="wiki-hiden.html" style="--c:var(--amber)"{" aria-current=\"page\"" if cur == "hiden" else ""}><span class="ws-k">秘</span>秘伝</a>'
+    items += f'<a href="wiki-ude.html" style="--c:var(--amber)"{" aria-current=\"page\"" if cur == "ude" else ""}><span class="ws-k">腕</span>腕試し</a>'
+    items += _wiki_others("waza")
+    return f'<nav class="wside" aria-label="Wiki の目次"><p class="dot wside-h">技 Wiki ・ 技 5.0</p>{items}</nav>'
+
+
+def _combo_card(c, n):
+    ia, na = _NODE[c["a"]]
+    rows = "".join(f'<tr><th class="n">{_ROMAN[r + 1]}</th><td>{_E(c["effect"][r])}</td><td class="n">{"目覚めたとき" if r == 0 else "★" + str(H5["combo_cost"][r])}</td></tr>' for r in range(3))
+    return f'''<article class="nc t3" id="{c["id"]}" style="--c:{_PCOL[ia]}" data-name="{_E(c["name"])}">
+      <header><span class="nc-tag" style="color:var(--amber)">〔合わせ技〕</span><h3 class="disp">{_E(c["name"])}</h3><span class="nc-place dot">{n:02d} ／ {len(H5["combos"])}</span></header>
+      <p class="h5-pair">{_skill_chip(c["a"])}<span class="h5-plus" aria-hidden="true">＋</span>{_skill_chip(c["b"])}</p>
+      <div class="tbl-wrap"><table class="nc-t"><thead><tr><th>段</th><th>効き目</th><th>段を上げるのに要る</th></tr></thead><tbody>{rows}</tbody></table></div>
+      <p class="nc-need"><span>はじめの手がかり</span>{_E(c["hint"])}</p>
+      <p class="nc-foot mu"><span class="dot">id: {c["id"]}</span></p>
+    </article>'''
+
+
+def wiki_combo():
+    CB = H5["combos"]
+    hero = _wiki_hero("合わせ技と熟練", "ちがう道の2つの技がひとつに響き合う「合わせ技」20種と、使うほど技の見た目が育つ「熟練」。技 5.0 で足されたものです。強さの数字は、元の技のままです。", "#F2B544",
+                      '<span aria-hidden="true">›</span><span>合わせ技と熟練</span>', CH_ICONS["hiwaza"], "COMBO ・ MASTERY")
+    tbl = "".join(f'<tr><th><a href="#{c["id"]}" style="color:{_PCOL[_NODE[c["a"]][0]]}">{_E(c["name"])}</a></th><td>{_skill_chip(c["a"])}</td><td>{_skill_chip(c["b"])}</td></tr>' for c in CB)
+    cards = "".join(_combo_card(c, k + 1) for k, c in enumerate(CB))
+    flow = steps([("book", "#5AAAFF", "2つの技を覚える", "ちがう道の決まった2つを、どちらも一の段以上"),
+                  ("star", "#F2B544", "目覚める", "画面とチャットで知らせます"),
+                  ("bolt", "#6FD39A", "★で段を上げる", "2段目 ★3・3段目 ★5")])
+    st = H5["stage"]
+    look = ["粒がふえる", "音が変わる", "名前が道の色になる", "足もとに輪がうかぶ", "名前に ◆ がつき、称号「〇の使い手」がもらえる"]
+    srows = "".join(f'<tr><th class="n">{s + 1}</th><td><b>{H5["stageName"][s + 1]}</b></td><td class="n">{_num(st[s])} 回</td><td>{look[s]}</td></tr>' for s in range(5))
+    acts = sum(1 for i, n in _NODE.values() if n["kind"] == 2)
+    return hero + f'''
+<section class="stratum s-deep wk">
+  <div class="edge"></div>
+  <div class="wrap wk-in">
+    {_h5_side("combo")}
+    <div class="wk-main">
+      <div class="wk-stats big"><div><b class="dot">{len(CB)}</b><span>合わせ技</span></div><div><b class="dot">3</b><span>段まで育つ</span></div><div><b class="dot">★{H5["combo_cost"][2]}</b><span>3段目に要る★</span></div><div><b class="dot">5</b><span>熟練の段</span></div></div>
+      <nav class="wk-jump" aria-label="ページの中"><a href="#awake">目覚めと育て方 →</a><a href="#list">20の合わせ技 →</a><a href="#mastery">熟練 →</a><a href="wiki-hiden.html">秘伝 →</a></nav>
+
+      <h2 class="disp h2 wk-h" id="awake">目覚めと育て方</h2>
+      {flow}
+      <div class="two wk-two">
+        <div><h3 class="disp h3">目覚めさせる</h3><p class="mu">ちがう道の決まった2つの技を、<b>どちらも一の段以上</b>覚えていると、ひとりでに目覚めます（自動の技は、道の Lv で身についていれば数えます）。目覚めると、画面とチャットに知らせが出て、音と光の粒が舞います。統合版では、操作が止まらないように、題とチャットで知らせます。</p>
+          <p class="mu wk-small">はじめは「？？？」と、片方の技だけの手がかりが出ます。全部で何個目覚めたか（例：7／20）も出ます。いまの人も、条件を満たしていれば、すぐ目覚めます。</p></div>
+        <div><h3 class="disp h3">★で育てる</h3><p class="mu">目覚めたてが1段。<b>★{H5["combo_cost"][1]}</b>で2段、<b>★{H5["combo_cost"][2]}</b>で3段になり、効き目が伸びます。★は、2つの道のうち<b>使える★の多い方から自動で</b>はらいます。極意を育てきって余った★の使い道にもなります。</p>
+          <p class="mu wk-small">払った★は、画面の「★を戻す」で、<b>お金も手間もなく全部</b>戻せます（段は1に戻り、目覚めは残ります）。技を灯し直したときも、段は1に戻って★が返ります。</p></div>
+      </div>
+      <div class="two wk-two">
+        <div><h3 class="disp h3">オンとオフ</h3><p class="mu">合わせ技は、ひとつずつオン／オフできます（画面の右クリック）。いらないものは止めておけます。一覧は <span class="kbd">/waza combo</span> か、技の画面の「合わせ技」。</p></div>
+        <div><h3 class="disp h3">元の技が要る</h3><p class="mu">元の2つの技のどちらかを忘れる（灯し直す）と、その合わせ技は働きません。段は残るので、覚え直せばまた効きます。元の技が働かない所（深層・ボスの世界など）では、合わせ技も働きません。</p></div>
+      </div>
+
+      <h2 class="disp h2 wk-h" id="list">20の合わせ技</h2>
+      <p class="mu wk-p">名前をおすと、下のくわしい説明へ飛びます。技の名前をおすと、その技の説明へ飛びます。</p>
+      <div class="tbl-wrap"><table><thead><tr><th>合わせ技</th><th>ひとつめの技</th><th>ふたつめの技</th></tr></thead><tbody>{tbl}</tbody></table></div>
+      <div class="ncs" style="margin-top:24px">{cards}</div>
+
+      <h2 class="disp h2 wk-h" id="mastery">熟練</h2>
+      <p class="mu wk-p">使う技（発動の{acts}の技）は、うまく使うたびに回数が数えられ、5つの段で<b>見た目</b>が育ちます。<b>強さ・待ち時間・気力は変わりません。</b>まわりの人にも見えるので、ちょっとした自慢になります。</p>
+      <div class="tbl-wrap"><table><thead><tr><th>段</th><th>呼び名</th><th>要る回数</th><th>見た目</th></tr></thead><tbody>{srows}</tbody></table></div>
+      <p class="mu wk-small">技の画面の使う技の一覧に、いまの段と、次の段までの回数が出ます。5段（極め）になると、まわりの人にも知らされます。</p>
+      <nav class="pager wk-pager" aria-label="前後のページ"><a href="wiki-build.html" class="pg prev" style="--c:var(--amber)"><small class="dot">← 前</small><b>技の組み立て</b><span class="mu">技を選んで、組み立てを人に見せる。</span></a><a href="wiki-hiden.html" class="pg next" style="--c:var(--amber)"><small class="dot">次 →</small><b>秘伝</b><span class="mu">技を別の形に化けさせる書、20種。</span></a></nav>
+    </div>
+  </div>
+</section>
+<script src="assets/wiki.js" defer></script>'''
+
+
+def _hiden_card(x, n):
+    i, nd = _NODE[x["base"]]
+    top = "最後の段" if len(nd["req"]) == 1 else _ROMAN[len(nd["req"])]
+    return f'''<article class="nc t3" id="{x["id"]}" style="--c:{_PCOL[i]}" data-name="{_E(x["name"])}">
+      <header><span class="nc-tag" style="color:{_PCOL[i]}">〔{HW["paths"][i]["name"]}〕</span><h3 class="disp">{_E(x["name"])}</h3><span class="nc-place dot">{n:02d} ／ {len(H5["hiden"])}</span></header>
+      <p class="h5-pair">{_skill_chip(x["base"])}<span class="h5-plus" aria-hidden="true">→</span><span class="h5-sk h5-to" style="--c:{_PCOL[i]}">{_E(x["name"])}</span></p>
+      <p class="nc-desc">{_E(x["effect"])}</p>
+      <p class="nc-need"><span>読む条件</span>元の技「{_E(_PLAIN(nd["name"]))}」を最上段（{top}）まで覚える</p>
+      <p class="nc-foot mu"><span>待ち時間・気力は元の技と同じ（ちがうものは上に書いたとおり）</span><span class="dot">id: {x["id"]}</span></p>
+    </article>'''
+
+
+def wiki_hiden():
+    HD = H5["hiden"]
+    hero = _wiki_hero("秘伝", f"技を別の形に化けさせる書、{len(HD)}種。深層・ボス・釣り・夜祭・腕試しで手に入ります。元の形にも、いつでも戻せます。", "#F2B544",
+                      '<span aria-hidden="true">›</span><span>秘伝</span>', CH_ICONS["hiwaza"], "HIDEN")
+    cards = "".join(f'<h2 class="disp h3 br-h" style="--c:{_PCOL[k]}"><span class="dot">{p["k"]}</span>{p["name"]}</h2>' + "".join(_hiden_card(x, HD.index(x) + 1) for x in HD if _NODE[x["base"]][0] == k)
+                    for k, p in enumerate(HW["paths"]) if any(_NODE[x["base"]][0] == k for x in HD))
+    flow = steps([("gift", "#F2B544", "手に入れる", "遊んだごほうびと、人どうしの市場から"),
+                  ("lock", "#5AAAFF", "元の技を最上段へ", "最上段まで覚えていないと読めません"),
+                  ("book", "#6FD39A", "読む", "手に持って右クリック。書は消えます"),
+                  ("bolt", "#FF7AE6", "切りかえる", "元の形 ⇄ 化けた形")])
+    drops = [("釣りの主（ぬし）を釣る", "25%", "釣の道の秘伝が出やすい（×4）"), ("大物との掛け合いに勝つ", "2%", "釣の道の秘伝が出やすい（×4）"),
+             ("深層の主：10層", "15%", "使う技（発動）の秘伝が出やすい（×2）"), ("深層の主：20層から", "30%", "同上"), ("深層の主：40層から", "50%", "同上"),
+             ("ボス：章の主・最後のボス（はじめて）", "100%", "どれも同じ見込み"), ("ボス：章の主・最後のボス（2回目から）", "10%", "同上"), ("ボス：ほか", "3%", "同上"),
+             ("夜祭：1位", "30%", "どれも同じ見込み。順位のない種目は、勝者が1位あつかい"), ("夜祭：2〜3位", "10%", "同上"), ("腕試しで名人にはじめて届く", "100%", "その道の秘伝書")]
+    drow = "".join(f'<tr><th>{a}</th><td class="n">{b}</td><td>{c}</td></tr>' for a, b, c in drops)
+    return hero + f'''
+<section class="stratum s-deep wk">
+  <div class="edge"></div>
+  <div class="wrap wk-in">
+    {_h5_side("hiden")}
+    <div class="wk-main">
+      <div class="wk-stats big"><div><b class="dot">{len(HD)}</b><span>秘伝</span></div><div><b class="dot">2</b><span>1つの道につき</span></div><div><b class="dot">{H5["shardsPerBook"]}</b><span>かけら（覚えている書を読むと）</span></div><div><b class="dot">{H5["shardsForBook"]}</b><span>かけらで書1冊</span></div></div>
+      <nav class="wk-jump" aria-label="ページの中"><a href="#how">読み方 →</a><a href="#drop">手に入る所 →</a><a href="#shard">かけら →</a><a href="#list">20の秘伝 →</a></nav>
+
+      <h2 class="disp h2 wk-h" id="how">読み方と切りかえ</h2>
+      {flow}
+      <div class="two wk-two">
+        <div><h3 class="disp h3">書を読む</h3><p class="mu">秘伝の書は、持ち物の本です（知恵の本の形）。<b>手に持って右クリック</b>するか、技の画面の「秘伝」から読みます。<b>元の技を最上段まで覚えていないと読めません</b>（そのときは理由が出て、書は消えません）。読むと秘伝を覚え、書は消えます。</p></div>
+        <div><h3 class="disp h3">元の形 ⇄ 化けた形</h3><p class="mu">覚えた秘伝は、いつでも切りかえられます（どちらかだけが効きます）。技の画面の「秘伝」、<span class="kbd">/waza hiden</span>、統合版のフォームから。損はしません。灯し直しても、秘伝は覚えたままです。</p></div>
+      </div>
+      <p class="mu wk-small">化けた形の数字は、元の技の最上段のものです。書は人に渡せて、市場で売り買いもできます。作業台や金床の材料にはできません。<b>お金で強くはなりません</b>：サーバーの店・カジノ・寄付では出ず、遊んだごほうびと、人どうしの市場だけです。</p>
+
+      <h2 class="disp h2 wk-h" id="drop">手に入る所</h2>
+      <div class="tbl-wrap"><table><thead><tr><th>どこで</th><th>見込み</th><th>出る秘伝</th></tr></thead><tbody>{drow}</tbody></table></div>
+      <p class="mu wk-small">まだ覚えていない秘伝は、×1.5 出やすくなります（かけらばかりにならないように）。遊んでいないあいだに手に入った書は、次に入ったときに渡されます。腕試しの名人のごほうびは、その道の秘伝書です（<a href="wiki-ude.html">腕試し</a>）。</p>
+
+      <h2 class="disp h2 wk-h" id="shard">秘伝のかけら</h2>
+      <div class="two wk-two">
+        <div><h3 class="disp h3">同じ書を読んだら</h3><p class="mu">もう覚えている秘伝の書を読むと、<b>秘伝のかけら {H5["shardsPerBook"]} つ</b>になります。無駄にはなりません。</p></div>
+        <div><h3 class="disp h3">かけらを替える</h3><p class="mu">かけらが <b>{H5["shardsForBook"]} 個</b>たまったら、技の画面の「秘伝」で、まだ覚えていない秘伝の書 1冊（無作為）に替えられます。</p></div>
+      </div>
+
+      <h2 class="disp h2 wk-h" id="list">20の秘伝</h2>
+      <div class="ncs">{cards}</div>
+      <nav class="pager wk-pager" aria-label="前後のページ"><a href="wiki-combo.html" class="pg prev" style="--c:var(--amber)"><small class="dot">← 前</small><b>合わせ技と熟練</b><span class="mu">ちがう道の2つの技が響き合う。</span></a><a href="wiki-ude.html" class="pg next" style="--c:var(--amber)"><small class="dot">次 →</small><b>腕試し</b><span class="mu">道ごとの10の挑戦で、腕を点で測る。</span></a></nav>
+    </div>
+  </div>
+</section>
+<script src="assets/wiki.js" defer></script>'''
+
+
+WIKI_PAGES += [("wiki-combo.html", "合わせ技と熟練｜技 Wiki｜灯原", f"技 5.0 の合わせ技{len(H5['combos'])}種：どの2つの技で目覚めるか、3段の効き目、★での育て方と戻し方。使うほど見た目が育つ熟練の5段。", wiki_combo()),
+               ("wiki-hiden.html", "秘伝｜技 Wiki｜灯原", f"技 5.1 の秘伝{len(H5['hiden'])}種：元の技から化けた形、読み方と切りかえ、秘伝のかけら、手に入る所と見込み。", wiki_hiden())]
+
+
+def _ude_len(s):
+    return "一晩" if s == 0 else _sec(s)
+
+
+def wiki_ude():
+    UD = H5["ude"]
+    hero = _wiki_hero("腕試し", "道ごとに1つ、10種の挑戦。腕を点で測り、段（並・上・達人・名人）と自分の最高を残します。はじめて届いた段で、ごほうびがあります。", "#F2B544",
+                      '<span aria-hidden="true">›</span><span>腕試し</span>', CH_ICONS["hiwaza"], "TRIAL")
+
+    def _line(i, k):
+        v = UD[i]["line"][k]
+        if i == 0:
+            return f'{300 - v}秒以内'
+        return f'{_num(v)} {UD[i]["unit"]}'
+    tbl = "".join(f'<tr><th><a href="#u-{HW["paths"][i]["id"]}" style="color:{_PCOL[i]}">{HW["paths"][i]["k"]}　{_E(u["name"])}</a></th><td class="n">{_ude_len(u["seconds"])}</td><td class="n">{u["perDay"]}回</td>'
+                  + "".join(f'<td class="n">{_line(i, k)}</td>' for k in range(3)) + '</tr>' for i, u in enumerate(UD))
+    cards = ""
+    for i, u in enumerate(UD):
+        p = HW["paths"][i]
+        cards += f'''<article class="nc t3" id="u-{p["id"]}" style="--c:{_PCOL[i]}" data-name="{_E(u["name"])}">
+      <header><span class="nc-tag" style="color:{_PCOL[i]}">〔{p["name"]}〕</span><h3 class="disp">{_E(u["name"])}</h3><span class="nc-place dot">{i + 1:02d} ／ {len(UD)}</span></header>
+      <p class="nc-desc">{_E(u["rule"])}</p>
+      <p class="nc-act"><span>長さ</span><b class="dot">{_ude_len(u["seconds"])}</b><span>1日</span><b class="dot">{u["perDay"]}回</b><span>数える単位</span><b class="dot">{_E(u["unit"])}</b></p>
+      <div class="tbl-wrap"><table class="nc-t"><thead><tr><th>段</th><th>要る点</th><th>はじめて届いたとき</th></tr></thead><tbody>
+        <tr><th>上</th><td class="n">{_line(i, 0)}</td><td>灯銭 {H5["udeReward"]["up"]}</td></tr>
+        <tr><th>達人</th><td class="n">{_line(i, 1)}</td><td>灯銭 {H5["udeReward"]["master"]} ＋ 称号「{p["k"]}の達人」</td></tr>
+        <tr><th>名人</th><td class="n">{_line(i, 2)}</td><td>称号「{p["k"]}の名人」＋ {p["name"]}の秘伝書</td></tr></tbody></table></div>
+      <p class="nc-foot mu"><span class="dot">{p["id"]}</span></p>
+    </article>'''
+    flow = steps([("book", "#5AAAFF", "道を選ぶ", "技の入口の「腕試し」の札から"),
+                  ("flag", "#F2B544", "始める", "決まった長さのあいだ、点をかせぐ"),
+                  ("trophy", "#6FD39A", "段が決まる", "並・上・達人・名人。最高は残る"),
+                  ("gift", "#FF7AE6", "ごほうび", "はじめて届いた段ごとに1回だけ")])
+    return hero + f'''
+<section class="stratum s-deep wk">
+  <div class="edge"></div>
+  <div class="wrap wk-in">
+    {_h5_side("ude")}
+    <div class="wk-main">
+      <div class="wk-stats big"><div><b class="dot">{len(UD)}</b><span>腕試し（道ごとに1つ）</span></div><div><b class="dot">4</b><span>段（並・上・達人・名人）</span></div><div><b class="dot">100%</b><span>名人で秘伝書</span></div></div>
+      <nav class="wk-jump" aria-label="ページの中"><a href="#how">始め方 →</a><a href="#reward">段とごほうび →</a><a href="#list">10の腕試し →</a><a href="#week">今週のこと →</a></nav>
+
+      <h2 class="disp h2 wk-h" id="how">始め方</h2>
+      {flow}
+      <div class="two wk-two">
+        <div><h3 class="disp h3">どこから始める</h3><p class="mu">技の入口の「腕試し」の札から、道を選んで「始める」。コマンドなら <span class="kbd">/waza trial</span> のあとに道の名前、やめるときは <span class="kbd">/waza trial stop</span>。統合版は、技のフォームの「腕試し」から。夜祭のあいだは始められません。</p></div>
+        <div><h3 class="disp h3">1日の回数</h3><p class="mu">道ごとに<b>1日3回</b>（夜の道だけ一晩の挑戦なので<b>1日1回</b>）。毎日0時（日本時間）に戻ります。今週のことの腕比べも、同じ回数を使います。</p></div>
+      </div>
+      <p class="mu wk-small">サバイバルで始めます。灯の腕試しは、灯籠のしくみが動いているときだけできます。夜の腕試しは、夜になってから始めます。</p>
+
+      <h2 class="disp h2 wk-h" id="reward">段とごほうび</h2>
+      <p class="mu wk-p">点が多いほど、上の段です。ごほうびは<b>その段にはじめて届いたときの1回だけ</b>（同じ段でまた届いても、もらえません）。段を飛びこえたときは、その分もまとめてもらえます。</p>
+      <div class="tbl-wrap"><table><thead><tr><th>段</th><th>ごほうび</th></tr></thead><tbody>
+        <tr><th>並</th><td>なし（点がつけば並）</td></tr>
+        <tr><th>上</th><td>灯銭 {H5["udeReward"]["up"]}</td></tr>
+        <tr><th>達人</th><td>灯銭 {H5["udeReward"]["master"]} ＋ 称号「〇の達人」</td></tr>
+        <tr><th>名人</th><td>称号「〇の名人」＋ その道の<a href="wiki-hiden.html">秘伝書</a>（100%）</td></tr></tbody></table></div>
+      <p class="mu wk-small">自分の最高の点と段は記録に残ります。道ごとの番付は、腕試しの画面で道の札を<b>シフト＋クリック</b>（統合版は道を選んで「番付」）で見られます。点のしきい値は目安で、様子を見て変わることがあります。</p>
+
+      <h2 class="disp h2 wk-h" id="week">今週のことの腕比べ</h2>
+      <p class="mu wk-p">今週のことの腕比べが「道の試し」の週は、「5分でどれだけ育てたか」のかわりに、<b>この腕試しの点</b>で競います（画面の「始める」は腕試しを始めます）。数え方は<b>週のはじめに決まり、その週のあいだは変わりません</b>。</p>
+
+      <h2 class="disp h2 wk-h" id="list">10の腕試し</h2>
+      <p class="mu wk-p">段の点は目安で、遊んでみて変わることがあります。</p>
+      <div class="tbl-wrap"><table><thead><tr><th>腕試し</th><th>長さ</th><th>1日</th><th>上</th><th>達人</th><th>名人</th></tr></thead><tbody>{tbl}</tbody></table></div>
+      <p class="mu wk-small">灯の腕試しは、点が「300から、倒すまでにかかった秒を引いた数」。表では、かかった秒で書いてあります。</p>
+      <div class="ncs" style="margin-top:24px">{cards}</div>
+      <nav class="pager wk-pager" aria-label="前後のページ"><a href="wiki-hiden.html" class="pg prev" style="--c:var(--amber)"><small class="dot">← 前</small><b>秘伝</b><span class="mu">技を別の形に化けさせる書、20種。</span></a><a href="wiki.html" class="pg next" style="--c:var(--amber)"><small class="dot">次 →</small><b>Wiki のはじめ</b><span class="mu">すべての技の一覧と、育て方。</span></a></nav>
+    </div>
+  </div>
+</section>
+<script src="assets/wiki.js" defer></script>'''
+
+
+WIKI_PAGES += [("wiki-ude.html", "腕試し｜技 Wiki｜灯原", f"技 5.2 の腕試し{len(H5['ude'])}種：道ごとの挑戦、長さ・1日の回数、並・上・達人・名人の点、ごほうび、始め方、今週のことの腕比べ。", wiki_ude())]
+
+
 # ───────────────────────── 支える（寄付） ─────────────────────────
 import json as _json, html as _html
 
@@ -3812,6 +4055,12 @@ for f, t, d, b in PAGES:
 for i, p in enumerate(HW["paths"]):
     for n in p["nodes"]:
         _idx.append({"k": "技", "t": n["name"], "s": p["name"] + "・" + _desc(n)[:40], "u": f"wiki-{p['id']}.html#{n['id']}", "c": _PCOL[i]})
+for c_ in H5["combos"]:
+    _idx.append({"k": "合わせ技", "t": c_["name"], "s": _PLAIN(_NODE[c_["a"]][1]["name"]) + " ＋ " + _PLAIN(_NODE[c_["b"]][1]["name"]) + "・" + c_["effect"][0][:30], "u": f"wiki-combo.html#{c_['id']}", "c": "#F2B544"})
+for x_ in H5["hiden"]:
+    _idx.append({"k": "秘伝", "t": x_["name"], "s": _PLAIN(_NODE[x_["base"]][1]["name"]) + " が化ける・" + x_["effect"][:30], "u": f"wiki-hiden.html#{x_['id']}", "c": "#F2B544"})
+for i_, u_ in enumerate(H5["ude"]):
+    _idx.append({"k": "腕試し", "t": u_["name"], "s": HW["paths"][i_]["name"] + "・" + u_["rule"][:34], "u": f"wiki-ude.html#u-{HW['paths'][i_]['id']}", "c": "#F2B544"})
 _RN = ["", "並", "良", "珍", "稀", "秘"]
 for fsh in HW["fish"]:
     if fsh.get("name") and fsh["rarity"] <= 4:

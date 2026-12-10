@@ -1,0 +1,562 @@
+{
+ "_from": "Hiwaza 5.0.0/5.1.0 の Combos.java・Hiden.java から書き出し、Ude.java（5.2.0）",
+ "combos": [
+  {
+   "id": "veinrun",
+   "a": "vein",
+   "b": "okuribi",
+   "name": "灯脈走り",
+   "icon": "GLOWSTONE_DUST",
+   "hint": "掘の道の技と、灯りを前へ飛ばす技",
+   "effect": [
+    "しゃがんで鉱石を見ると、つながる鉱石を光でなぞる（5ブロック先まで）",
+    "7ブロック先まで見える",
+    "9ブロック先まで見える"
+   ]
+  },
+  {
+   "id": "charcoal",
+   "a": "feller",
+   "b": "smelt",
+   "name": "炭焼き",
+   "icon": "CHARCOAL",
+   "hint": "樵の道の技と、焼いて落とす技",
+   "effect": [
+    "一本切りで倒した原木の 10% ぶん、木炭も手に入る",
+    "15% ぶん",
+    "20% ぶん"
+   ]
+  },
+  {
+   "id": "kama",
+   "a": "harvest",
+   "b": "smelt",
+   "name": "収穫の釜",
+   "icon": "BREAD",
+   "hint": "耕の道の技と、焼いて落とす技",
+   "effect": [
+    "一斉収穫した小麦・じゃがいもの 10% ぶん、パン・焼きじゃがいもも手に入る",
+    "15% ぶん",
+    "20% ぶん"
+   ]
+  },
+  {
+   "id": "darkore",
+   "a": "sight",
+   "b": "orevision",
+   "name": "闇の鉱視",
+   "icon": "DEEPSLATE_DIAMOND_ORE",
+   "hint": "夜の道の技と、鉱石を光らせる技",
+   "effect": [
+    "夜目を使うと、まわり6ブロックの鉱石も10秒光る",
+    "8ブロック・15秒",
+    "10ブロック・20秒"
+   ]
+  },
+  {
+   "id": "shadowgale",
+   "a": "shadow",
+   "b": "gale",
+   "name": "影疾風",
+   "icon": "PHANTOM_MEMBRANE",
+   "hint": "夜の道の技と、旅の道の奥義",
+   "effect": [
+    "影渡りのあと3秒、速さⅡ",
+    "4秒",
+    "5秒"
+   ]
+  },
+  {
+   "id": "karifold",
+   "a": "kari",
+   "b": "pets",
+   "name": "灯の囲い",
+   "icon": "LEAD",
+   "hint": "灯の道の技と、仲間を癒やす技",
+   "effect": [
+    "仮灯の中で、自分の仲間が2秒ごとに 1 回復",
+    "2 回復",
+    "3 回復"
+   ]
+  },
+  {
+   "id": "ambush",
+   "a": "hide",
+   "b": "bolt",
+   "name": "闇討ち",
+   "icon": "SPECTRAL_ARROW",
+   "hint": "夜の道の技と、灯りを撃つ技",
+   "effect": [
+    "闇に隠れているあいだの灯矢の威力 ×1.4",
+    "×1.6",
+    "×1.8"
+   ]
+  },
+  {
+   "id": "forks",
+   "a": "recall",
+   "b": "mark",
+   "name": "分かれ道",
+   "icon": "COMPASS",
+   "hint": "夜の道の技と、印を置く技",
+   "effect": [
+    "しゃがんで帰り火を使うと、しるべへ帰る",
+    "＋祈りが6秒に",
+    "＋祈りが5秒に"
+   ]
+  },
+  {
+   "id": "glowwater",
+   "a": "lure",
+   "b": "hand",
+   "name": "灯の水面",
+   "icon": "SEA_LANTERN",
+   "hint": "釣の道の技と、手に持つ灯りの技",
+   "effect": [
+    "灯りを手に持って釣ると、まだ釣っていない灯魚 +10%",
+    "+15%",
+    "+20%"
+   ]
+  },
+  {
+   "id": "oldbook",
+   "a": "treasure",
+   "b": "enchref",
+   "name": "古書釣り",
+   "icon": "ENCHANTED_BOOK",
+   "hint": "釣の道の技と、付呪の技",
+   "effect": [
+    "宝釣りの宝が、付呪の本になる見込み 15%",
+    "25%",
+    "35%"
+   ]
+  },
+  {
+   "id": "fullbag",
+   "a": "haul",
+   "b": "bag",
+   "name": "籠いっぱい",
+   "icon": "BUNDLE",
+   "hint": "樵の道の技と、背負う入れ物の技",
+   "effect": [
+    "木の運びで入りきらない原木は、背負い籠へ",
+    "＋つるはしの拾い上げも籠へ",
+    "＋一斉収穫の作物も拾って、籠へ"
+   ]
+  },
+  {
+   "id": "steady",
+   "a": "rhythm",
+   "b": "swap",
+   "name": "途切れぬ勢い",
+   "icon": "CLOCK",
+   "hint": "掘の道の技と、道具を持ち替える技",
+   "effect": [
+    "掘り勢いが、4秒あいても途切れない",
+    "5秒",
+    "6秒"
+   ]
+  },
+  {
+   "id": "glide",
+   "a": "wings",
+   "b": "store",
+   "name": "灯の滑空",
+   "icon": "FEATHER",
+   "hint": "旅の道の技と、気力を蓄える技",
+   "effect": [
+    "灯の翼の加速 +15%・10秒は落ちても傷つかない",
+    "+30%・15秒",
+    "+45%・20秒"
+   ]
+  },
+  {
+   "id": "gallop",
+   "a": "whistle",
+   "b": "rider",
+   "name": "早駆けの笛",
+   "icon": "GOLDEN_HORSE_ARMOR",
+   "hint": "牧の道の技と、馬に乗る技",
+   "effect": [
+    "呼び笛で来た馬が10秒 速さⅠ",
+    "15秒",
+    "20秒・速さⅡ"
+   ]
+  },
+  {
+   "id": "sprout",
+   "a": "grower",
+   "b": "bonemeal",
+   "name": "芽吹きの輪",
+   "icon": "WHEAT_SEEDS",
+   "hint": "樵の道の技と、骨粉の技",
+   "effect": [
+    "森の育て手で、まわり4ブロックの作物も1段育つ",
+    "5ブロック",
+    "6ブロック・2段"
+   ]
+  },
+  {
+   "id": "nightlord",
+   "a": "avatar",
+   "b": "calm",
+   "name": "灯夜の主",
+   "icon": "SHROOMLIGHT",
+   "hint": "灯の道の奥義と、夜の道の奥義",
+   "effect": [
+    "化身のあいだ、まわり8ブロックの敵の攻撃 −20%",
+    "−30%",
+    "−40%"
+   ]
+  },
+  {
+   "id": "tunnelroad",
+   "a": "tunnel",
+   "b": "roadspeed",
+   "name": "坑道の灯路",
+   "icon": "RAIL",
+   "hint": "掘の道の技と、光の道を走る技",
+   "effect": [
+    "坑道掘りのあと4秒、速さⅠ",
+    "6秒",
+    "8秒"
+   ]
+  },
+  {
+   "id": "soulmend",
+   "a": "mend",
+   "b": "soulkeep",
+   "name": "魂の修繕",
+   "icon": "ANVIL",
+   "hint": "匠の道の技と、倒れても残る技",
+   "effect": [
+    "倒れたとき、持ち物の傷んだ道具が 10% 直る",
+    "15%",
+    "20%"
+   ]
+  },
+  {
+   "id": "woolstash",
+   "a": "flock",
+   "b": "stash",
+   "name": "毛のまとめ入れ",
+   "icon": "PINK_WOOL",
+   "hint": "牧の道の技と、箱へ入れる技",
+   "effect": [
+    "群れ刈りの羊毛が、持ち物へ直接入る",
+    "＋入りきらない分は、近くの箱へ",
+    "＋1匹ごとに羊毛 +1"
+   ]
+  },
+  {
+   "id": "eaterread",
+   "a": "sense",
+   "b": "hunter",
+   "name": "灯喰い読み",
+   "icon": "ENDER_EYE",
+   "hint": "夜の道の技と、灯喰いを狩る技",
+   "effect": [
+    "気配読みで、いちばん近い灯喰いの方角と距離を出す",
+    "＋灯喰いが光って見える",
+    "＋読む広さ ×1.5"
+   ]
+  }
+ ],
+ "combo_cost": [
+  0,
+  3,
+  5
+ ],
+ "stage": [
+  20,
+  60,
+  150,
+  400,
+  1000
+ ],
+ "stageName": [
+  "",
+  "慣れ",
+  "手なれ",
+  "腕きき",
+  "達者",
+  "極め"
+ ],
+ "hiden": [
+  {
+   "id": "yashiro",
+   "base": "kari",
+   "name": "灯の社",
+   "icon": "LANTERN",
+   "effect": "結界が自分について動く。半径は −2"
+  },
+  {
+   "id": "ame",
+   "base": "okuribi",
+   "name": "灯の雨",
+   "icon": "END_ROD",
+   "effect": "前へではなく、自分のまわり12ブロックの輪に灯りを置く"
+  },
+  {
+   "id": "fukuro",
+   "base": "sight",
+   "name": "梟の目",
+   "icon": "SPYGLASS",
+   "effect": "暗くても見え、16ブロック内の敵の姿が光る。時間は半分"
+  },
+  {
+   "id": "renwatari",
+   "base": "shadow",
+   "name": "影の連渡り",
+   "icon": "ENDER_PEARL",
+   "effect": "短く（4ブロック）、4秒のうちに3回まで続けて渡れる"
+  },
+  {
+   "id": "issen",
+   "base": "vein",
+   "name": "灯脈の一閃",
+   "icon": "RAW_GOLD",
+   "effect": "まとめて掘った鉱石が、焼いた形で落ちる（数は同じ）"
+  },
+  {
+   "id": "tateana",
+   "base": "tunnel",
+   "name": "竪穴",
+   "icon": "LADDER",
+   "effect": "向きにかかわらず、掘った高さで水平に 3×3"
+  },
+  {
+   "id": "morikuzushi",
+   "base": "feller",
+   "name": "森崩し",
+   "icon": "IRON_AXE",
+   "effect": "となりの同じ木も、もう1本いっしょに倒れる"
+  },
+  {
+   "id": "morinote",
+   "base": "sapling",
+   "name": "森の手",
+   "icon": "OAK_SAPLING",
+   "effect": "植え直す苗木が、まれ（10%）にすぐ育つ"
+  },
+  {
+   "id": "hounen",
+   "base": "harvest",
+   "name": "豊年の輪",
+   "icon": "GOLDEN_HOE",
+   "effect": "範囲が広く（+2）、収穫のたびに灯の粒が舞う"
+  },
+  {
+   "id": "unezukuri",
+   "base": "till",
+   "name": "畝作り",
+   "icon": "WHEAT_SEEDS",
+   "effect": "耕すと同時に、持っている種をまく"
+  },
+  {
+   "id": "uoyose",
+   "base": "bait",
+   "name": "灯魚寄せ",
+   "icon": "GLOW_INK_SAC",
+   "effect": "撒き餌の中で、珍しい灯魚の見込みが ×1.3 → ×1.6"
+  },
+  {
+   "id": "nushizao",
+   "base": "master",
+   "name": "主の竿",
+   "icon": "FISHING_ROD",
+   "effect": "主（ぬし）との勝負で、糸が切れにくい"
+  },
+  {
+   "id": "kajidai",
+   "base": "bench",
+   "name": "携帯の鍛冶台",
+   "icon": "SMITHING_TABLE",
+   "effect": "鍛冶台・砥石・石切台も、どこでも開ける（便利な道具）"
+  },
+  {
+   "id": "uchinaoshi",
+   "base": "mend",
+   "name": "灯の打ち直し",
+   "icon": "ANVIL",
+   "effect": "修繕のかわりに、耐久を全部戻す。待ち時間は倍"
+  },
+  {
+   "id": "ootsubasa",
+   "base": "wings",
+   "name": "灯の大翼",
+   "icon": "ELYTRA",
+   "effect": "高く舞い上がる。気力は1.5倍"
+  },
+  {
+   "id": "mitsushirube",
+   "base": "mark",
+   "name": "三つのしるべ",
+   "icon": "LODESTONE",
+   "effect": "しるべを3か所まで置ける（いちばん近いものを指す）"
+  },
+  {
+   "id": "murefue",
+   "base": "whistle",
+   "name": "群れの笛",
+   "icon": "GOAT_HORN",
+   "effect": "座らせた仲間もふくめ、遠く（300ブロック）からも呼ぶ"
+  },
+  {
+   "id": "megumi",
+   "base": "feed",
+   "name": "恵みの餌",
+   "icon": "GOLDEN_CARROT",
+   "effect": "殖やした子が、倍の早さで育つ"
+  },
+  {
+   "id": "renya",
+   "base": "bolt",
+   "name": "灯の連矢",
+   "icon": "SPECTRAL_ARROW",
+   "effect": "1本が3本に分かれる。1本の威力は半分"
+  },
+  {
+   "id": "mizunohi",
+   "base": "fireward",
+   "name": "水の灯",
+   "icon": "HEART_OF_THE_SEA",
+   "effect": "火のかわりに、水の中で息が続き・ゆっくり落ちる"
+  }
+ ],
+ "shardsPerBook": 3,
+ "shardsForBook": 10,
+ "ude": [
+  {
+   "name": "灯喰い早討ち",
+   "rule": "自分の灯籠のひとつに灯喰いが1体来る。現れてから倒すまでの速さ（5分まで・喰われたら点なし）",
+   "unit": "点",
+   "seconds": 300,
+   "perDay": 3,
+   "line": [
+    120,
+    220,
+    260
+   ]
+  },
+  {
+   "name": "倒れずに",
+   "rule": "一晩、灯りの外で倒した夜の敵の数（スポナーの敵は数えない・倒れたらそこまで）",
+   "unit": "体",
+   "seconds": 0,
+   "perDay": 1,
+   "line": [
+    15,
+    40,
+    80
+   ]
+  },
+  {
+   "name": "途切れぬ勢い",
+   "rule": "3分のうちに、掘り勢いを途切れさせずに掘った石・鉱石の数（いちばん長く続いた勢い）",
+   "unit": "個",
+   "seconds": 180,
+   "perDay": 3,
+   "line": [
+    300,
+    800,
+    1500
+   ]
+  },
+  {
+   "name": "木こりの腕",
+   "rule": "3分で切った丸太の数（自分で置いた丸太は数えない）",
+   "unit": "本",
+   "seconds": 180,
+   "perDay": 3,
+   "line": [
+    64,
+    160,
+    320
+   ]
+  },
+  {
+   "name": "実りの手",
+   "rule": "3分で収穫した、実った作物の数（同じ場所は1回だけ）",
+   "unit": "個",
+   "seconds": 180,
+   "perDay": 3,
+   "line": [
+    64,
+    160,
+    320
+   ]
+  },
+  {
+   "name": "灯魚の形",
+   "rule": "10分のあいだに釣った灯魚の大きさが、その魚の幅のどこまで上か（いちばん形のよい1匹）",
+   "unit": "点",
+   "seconds": 600,
+   "perDay": 3,
+   "line": [
+    70,
+    90,
+    98
+   ]
+  },
+  {
+   "name": "手わざ",
+   "rule": "3分で作った品の種類の数",
+   "unit": "種",
+   "seconds": 180,
+   "perDay": 3,
+   "line": [
+    10,
+    20,
+    32
+   ]
+  },
+  {
+   "name": "走り抜け",
+   "rule": "3分で自分の足で進んだ道のり（乗り物・空を飛ぶ・灯渡りは数えない）",
+   "unit": "ブロック",
+   "seconds": 180,
+   "perDay": 3,
+   "line": [
+    600,
+    900,
+    1150
+   ]
+  },
+  {
+   "name": "殖やし手",
+   "rule": "3分で殖やした動物の 種類 × 数（同じ親は1回だけ）",
+   "unit": "点",
+   "seconds": 180,
+   "perDay": 3,
+   "line": [
+    12,
+    40,
+    90
+   ]
+  },
+  {
+   "name": "調合",
+   "rule": "3分で醸造台から取り出した薬の種類の数（挑戦の中で作ったものだけ）",
+   "unit": "種",
+   "seconds": 180,
+   "perDay": 3,
+   "line": [
+    3,
+    6,
+    9
+   ]
+  }
+ ],
+ "udeGrade": [
+  "—",
+  "並",
+  "上",
+  "達人",
+  "名人"
+ ],
+ "udeReward": {
+  "up": 10,
+  "master": 35
+ }
+}
