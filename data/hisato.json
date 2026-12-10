@@ -572,17 +572,16 @@
   }
  ],
  "foundation": {
-  "鉄ブロック": 64,
-  "金ブロック": 32,
-  "ダイヤモンドブロック": 8,
-  "エメラルドブロック": 16,
-  "ネザライトブロック": 1,
-  "加護のかけら": 60
+  "鉄ブロック": 16,
+  "金ブロック": 8,
+  "ダイヤモンドブロック": 2,
+  "エメラルドブロック": 4,
+  "加護のかけら": 20
  },
  "num": {
-  "founderHours": 30,
-  "cofounderHours": 10,
-  "founderRank": 4,
+  "founderHours": 10,
+  "cofounderHours": 3,
+  "founderRank": 2,
   "founders": 3,
   "gap": 160,
   "provisionalDays": 7,
@@ -600,6 +599,8 @@
   "guestDays": 3,
   "leaveLock": 7,
   "newcomerDays": 3,
-  "thanks": 3
+  "thanks": 3,
+  "ioriMinutes": 30,
+  "ioriPeople": 6
  }
 }

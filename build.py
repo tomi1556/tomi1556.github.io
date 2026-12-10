@@ -2769,14 +2769,13 @@ def _hs_land_demo():
 def _hs_found_steps():
     f = HS["foundation"]
     steps = [
-        ("創設者", f'動いて遊んだ時間 <b class="dot">{HSN["founderHours"]}</b> 時間以上、実績の位 <b class="dot">{HSN["founderRank"]}</b> 以上、どの里にも属していないこと。'),
-        ("発起人", f'創設者を含めて <b class="dot">{HSN["founders"]}</b> 人。それぞれ <b class="dot">{HSN["cofounderHours"]}</b> 時間以上遊んでいて、14日以内に里を抜けていないこと。誘いは画面から送ります。'),
-        ("礎を納める", f'礎の祭壇に、発起人それぞれが<b>2割以上</b>を自分で納めます。誰がどれだけ納めたかは画面に出ます。<span class="hs-mats">{_hs_mat(f)}</span>'),
-        ("里灯を立てる", f'灯籠のつながりの段2以上で、発起人の灯籠10基以上につながっている場所。ほかの里の土地から <b class="dot">{HSN["gap"]}</b> ブロック以上離れていること。'),
-        ("仮の里の7日", f'{HSN["provisionalDays"]}日のうちに礎を納めきり、最初の大事業「里開き」を果たします。発起人3人がそれぞれ日課を3つ、蔵へ木材256・食料128。'),
+        ("組をつくる", f'仲間の画面の「組」から、いま来ている人を誘います（{HSN["partyMax"]}人まで）。ひとりで始めるなら、ここは飛ばして庵へ。'),
+        ("拠点（庵）を持つ", f'組の頭が、自分の灯籠のそばで「<b>拠点を持つ</b>」。遊んだ時間 <b class="dot">{HSN["ioriMinutes"]}</b> 分から・礎なし。里に入っていない仲間に「庵の民になりますか」が届きます。民は <b class="dot">{HSN["ioriPeople"]}</b> 人まで。'),
+        ("民を3人に", f'庵の主は遊んだ時間 <b class="dot">{HSN["founderHours"]}</b> 時間・実績の位 <b class="dot">{HSN["founderRank"]}</b>、ほかの民は <b class="dot">{HSN["cofounderHours"]}</b> 時間。そろったら、主が「里を治める」から<b>里開きへ進む</b>。'),
+        ("里開き（仮の里の7日）", f'{HSN["provisionalDays"]}日のうちに、礎の祭壇へ礎を納め（発起人それぞれが割合以上。3人なら2割、人が多いほど少なく）、日課を3つずつ、蔵へ木材256・食料128。<span class="hs-mats">{_hs_mat(f)}</span>'),
     ]
     lis = "".join(f'<li><span class="hs-st-n dot">{i + 1}</span><b class="disp">{t}</b><p>{d}</p></li>' for i, (t, d) in enumerate(steps))
-    return f'''<ol class="hs-steps">{lis}<li class="end"><span class="hs-st-n dot">✦</span><b class="disp">集落になる</b><p>里の名がサーバー全体に知らされ、掲示板・蔵・日課が動き出します。</p></li></ol>'''
+    return f'''<ol class="hs-steps">{lis}<li class="end"><span class="hs-st-n dot">✦</span><b class="disp">集落になる</b><p>里の名がサーバー全体に知らされ、ここから村・町・都へ育ちます。</p></li></ol>'''
 
 
 def _hs_grades():
@@ -2816,10 +2815,10 @@ def _sato_sec():
 <section class="stratum s-dusk" id="found">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">ひとりの庵から、3人の里へ。</h2>
-    <p class="lead"><b>庵（いおり）</b>は、自分の灯籠のそばで、ひとりで開ける小さな里の芽です（遊んだ時間1時間から・礎なし）。蔵・掲示板・日課・職が使え、土地は灯籠20基まで。民が3人になったら、里開きへ進みます。</p>
-    {cards([("lantern", "#E9C46A", "庵", "ひとりで開く・礎なし・民4人・土地20基"), ("people", "#6FD39A", "里開き", "民3人で進む・7日で礎を納める"), ("house", "#E9824A", "集落", "里のはじまり。ここから村・町・都へ")])}
-    <p class="lead" style="margin-top:28px">里開きには、3人と重い礎と7日が要ります。開くまでの道のりそのものが、最初の共同作業です。</p>
+    <h2 class="disp h2">組が、そのまま里に育つ。</h2>
+    <p class="lead">組をつくって、組の画面の「<b>拠点を持つ</b>」を押すと、みんなの<b>庵（いおり）</b>が開きます。帰る場所・里のチャット・蔵・依頼と職・夜襲が、そのまま組の遊びになります。ひとりでも庵は開けます。</p>
+    {cards([("people", "#6FD39A", "組", "仲間を誘う・方角と体力のバー・組のチャット・組の蔵"), ("lantern", "#E9C46A", "庵", "拠点を持つ・礎なし・民6人・土地20基"), ("house", "#E9824A", "里開き → 集落", "民3人で進む・7日で礎を納める")])}
+    <p class="lead" style="margin-top:28px">迷ったら、里の入口の見出し（または「<b>里の道のり</b>」）を押します。組 → 庵 → 里開き → 集落 → 村 → 町 → 都 のうち、いまの段と、足りないもの、<b>次の一歩</b>が1つ出ます。入ったばかりの人には「職を選ぶ → 日課 → 蔵に納める → 分担か頼み → 週課」の5つが順に出ます。</p>
     {_hs_found_steps()}
     <p class="note"><b>いまの里は</b> <a href="satos.html">里の一覧</a> で見られます（サーバーから自動で届きます）。</p>
     <p class="note warn"><b>7日のうちに果たせなかったときは、解散します（庵から進んだ里は、庵に戻ります）。</b>納めた礎は、納めた人それぞれに半分ずつ手紙で戻ります。正式な里を解散したときは、礎は戻りません。開いて消してをくり返しても、得をしないようにしてあります。</p>
@@ -3790,7 +3789,7 @@ _WORDS = [
         ("助太刀", "すけだち", "ほかの里の夜襲を手伝うこと。/sato sukedachi 里の名前。街道でつないだ里の民と、民のフレンドはすぐ渡れる。", "satos.html"),
         ("里祭", "さとまつり", "町より上の里が、月に1回、夜祭を呼んで開く祭り。里灯の上に花火が上がる。", "satos.html"),
         ("里の番付", "さとのばんづけ", "週ごとの里どうしの番付。月にいちばんの里の民は称号「灯の里」。", "satos.html"),
-        ("庵", "いおり", "ひとりで開ける、小さな里の芽。礎はいらない。民が3人になったら「里開き」へ進めます。", "satos.html"),
+        ("庵", "いおり", "ひとりでも、組の仲間とでも開ける、小さな里の芽。組の画面の「拠点を持つ」から。礎はいらない。民が3人になったら「里開き」へ進めます。", "satos.html"),
         ("里の灯銭箱", "さとのともしぜにばこ", "民が灯銭を入れておく箱。蔵の品が足りない週は、ここから里の維持費を払います。", "guide-sato.html"),
         ("光の柱", "ひかりのはしら", "里灯の上に立つ光。格が上がるほど高くなり、夜に遠くから里が分かります。", "guide-sato.html"),
         ("職", "しょく", "里で選ぶ5つの仕事。働くほど見習いから棟梁へ上がります。", "guide-shoku.html"),
@@ -3890,7 +3889,7 @@ satos_page = sub_hero("satos.html", "里の一覧", "灯原のいまの里。サ
   <div class="wrap">
     <p class="find-n mu" id="sato-meta">{len(_SATOS.get("satos", []))} の里</p>
     <div class="sato-grid" id="sato-grid"><p class="mu">読みこんでいます…</p></div>
-    <p class="note" style="margin-top:32px"><b>里に入りたいときは。</b>ゲームで <span class="kbd">/sato</span> →「里を探す」。ひとりなら「庵（いおり）を開く」から始められます。</p>
+    <p class="note" style="margin-top:32px"><b>里に入りたいときは。</b>ゲームで <span class="kbd">/sato</span> →「里を探す」。ひとりなら「庵（いおり）を開く」、仲間となら組の画面の「拠点を持つ」から始められます。</p>
   </div>
 </section>
 <section class="stratum s-dusk" id="chronicle">
