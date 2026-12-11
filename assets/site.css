@@ -2568,16 +2568,3 @@ a.h5-sk:hover{background:color-mix(in srgb,var(--c) 18%,transparent);color:#fff}
 .pm-go:hover{color:#fff}
 @media (max-width:760px){.pm-stats{grid-template-columns:repeat(3,1fr)}.pm-hls{grid-template-columns:1fr}}
 @media (max-width:640px){.pm-hero{padding:22px 16px 18px}.pm-v{font-size:52px}.pm-top h2{font-size:28px}.pm-s{padding:18px 14px 16px}.pm-sh h3{font-size:22px}.pm-sic{width:56px;height:56px}.pm-sic .pm-ic{width:40px;height:40px}}
-
-/* ── Liquid Glass（押す所のガラス・ax/src/lg-island.jsx）。JS・WebGL2 がないときは今までの見た目 ── */
-.lg-host,.lg-in{display:contents}
-a.pbtn[data-glass-host],a.gbtn[data-glass-host]{border-radius:999px;box-shadow:none;transform:none;filter:none}
-a.pbtn[data-glass-host]:hover,a.pbtn[data-glass-host]:active,a.gbtn[data-glass-host]:hover,a.gbtn[data-glass-host]:active{transform:none;box-shadow:none;filter:none}
-a.gbtn[data-glass-host]{border-color:rgba(233,238,246,.22);background:rgba(10,18,38,.18)}
-.lg-row .lg-opt{position:relative;isolation:isolate;border-radius:999px;border-color:transparent;background:transparent;box-shadow:none;transform:none}
-.lg-row .lg-opt:hover{transform:none}
-.lg-row .lg-opt[aria-selected="true"],.lg-row .lg-opt[aria-current]{background:transparent;border-color:transparent;box-shadow:none}
-.lg-hl{position:absolute;inset:0;z-index:-1;border-radius:999px;background:color-mix(in srgb,var(--c,var(--amber)) 26%,var(--deep));pointer-events:none}
-.tabs.lg-row{display:inline-flex;gap:4px;padding:4px;border-radius:999px;background:rgba(0,0,0,.28)}
-nav.wsw.lg-row{gap:4px;padding:4px;border-radius:28px;background:rgba(10,12,20,.45);width:fit-content;max-width:100%}
-@media (max-width:720px){.tabs.lg-row{border-radius:28px}}

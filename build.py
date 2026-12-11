@@ -24,8 +24,6 @@ def addr_box(extra=""):
 # ナビのアイコン（16×16 のドット絵。# は線、o は灯りの色）
 import hashlib as _hl
 # 見た目と動きのファイルを変えたら URL も変わる（古いものがブラウザに残って、表示が崩れないように）
-# Liquid Glass（押す所のガラス・ax/ で作る）
-_LG_V = _hl.sha1((pathlib.Path(__file__).parent / "assets" / "lg" / "lg.js").read_bytes() + (pathlib.Path(__file__).parent / "assets" / "lg" / "lg.css").read_bytes()).hexdigest()[:8]
 _ASSET_V = _hl.sha1((pathlib.Path(__file__).parent / "assets" / "site.css").read_bytes() + (pathlib.Path(__file__).parent / "assets" / "fx.js").read_bytes()).hexdigest()[:8]
 
 ICONS = {
@@ -209,7 +207,6 @@ def page(file, title, desc, body, hero_min=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/lg/lg.css?v={_LG_V}">
 <link rel="stylesheet" href="assets/site.css?v={_ASSET_V}">
 </head>
 <body{' class="spined"' if file in SPINED else ''}>
@@ -219,8 +216,7 @@ def page(file, title, desc, body, hero_min=""):
 </main>
 {footer()}
 <script src="assets/site.js" defer></script>
-<script src="assets/fx.js?v={_ASSET_V}" defer></script>
-<script type="module" src="assets/lg/lg.js?v={_LG_V}"></script>{"<script src=\"assets/hero.js\" defer></script>" if is_top else ""}
+<script src="assets/fx.js?v={_ASSET_V}" defer></script>{"<script src=\"assets/hero.js\" defer></script>" if is_top else ""}
 </body>
 </html>
 '''
