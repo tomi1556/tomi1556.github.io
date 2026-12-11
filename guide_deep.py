@@ -2,7 +2,7 @@
 from viz import ic, more, cards, steps, stats
 
 # 深層を、だれでも入れるようにしたら True に（config.yml の open: true と同じ日に）。
-DEEP_OPEN = False
+DEEP_OPEN = True
 
 ZONES = [
     # (区域, 色, 主, 罠, ひとこと)
