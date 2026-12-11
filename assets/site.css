@@ -2141,7 +2141,12 @@ a.vc:hover .vc-go,a.vc:focus-visible .vc-go{transform:translateX(3px) rotate(45d
 .chs.n4{grid-template-columns:repeat(4,minmax(0,1fr))}
 @media (max-width:1100px){.chs.n4{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (max-width:1100px) and (min-width:700px){.chs.n3 .ch,.chs.n4 .ch{padding:18px 18px 16px}}
-@media (max-width:700px){.chs.n3,.chs.n4{grid-template-columns:1fr}}
+.chs.n5{grid-template-columns:repeat(6,minmax(0,1fr))}
+.chs.n5 .ch{grid-column:span 2}
+.chs.n5 .ch:nth-child(n+4){grid-column:span 3}
+@media (max-width:1100px){.chs.n5{grid-template-columns:repeat(2,minmax(0,1fr))}.chs.n5 .ch,.chs.n5 .ch:nth-child(n+4){grid-column:auto}.chs.n5 .ch:last-child{grid-column:1/-1}}
+@media (max-width:1100px) and (min-width:700px){.chs.n5 .ch{padding:18px 18px 16px}}
+@media (max-width:700px){.chs.n3,.chs.n4,.chs.n5{grid-template-columns:1fr}}
 
 /* ───── 灯市の章 ───── */
 .ich-shot{margin:28px 0 0;border:3px solid rgba(0,0,0,.35);background:#18161e;box-shadow:6px 6px 0 rgba(0,0,0,.4)}
