@@ -1,7 +1,0 @@
-/* Liquid Glass の部品が使う Tailwind の分だけ。preflight（リセット）は入れない：サイトの字や余白を変えないため。 */
-@import "tailwindcss/theme" layer(theme);
-@import "tailwindcss/utilities" layer(utilities);
-@source "./liquid-glass";
-@source "./lg-island.jsx";
-/* サイトはいつも夜：dark: の形をいつも効かせる */
-@custom-variant dark (&:where(*));
