@@ -7,12 +7,12 @@
 <meta content="width=device-width, initial-scale=1, viewport-fit=cover" name="viewport"/>
 <meta content="#070E20" name="theme-color"/>
 <title>意見の広場｜灯原</title>
-<meta content="灯原のこれからを、いっしょに決める。入れてほしい機能に★を、思いついた案はだれでも（Discord でログイン）。" name="description"/>
+<meta content="いまの機能への★と声、これからの案。灯原をいっしょに育てる場所（Discord でログイン・名前を出さずにも書ける）。" name="description"/>
 <link href="https://site.tomoshibara.life/iken.html" rel="canonical"/>
 <meta content="website" property="og:type"/>
 <meta content="灯原" property="og:site_name"/>
 <meta content="意見の広場｜灯原" property="og:title"/>
-<meta content="灯原のこれからを、いっしょに決める。入れてほしい機能に★を、思いついた案はだれでも（Discord でログイン）。" property="og:description"/>
+<meta content="いまの機能への★と声、これからの案。灯原をいっしょに育てる場所（Discord でログイン・名前を出さずにも書ける）。" property="og:description"/>
 <meta content="https://site.tomoshibara.life/iken.html" property="og:url"/>
 <meta content="https://site.tomoshibara.life/assets/og.png" property="og:image"/>
 <meta content="ja_JP" property="og:locale"/>
@@ -35,14 +35,15 @@
 <main>
 <div class="hero ik-hero">
 <div class="sky"></div><div aria-hidden="true" class="stars"></div><div aria-hidden="true" class="moon"></div>
+<canvas aria-hidden="true" class="ik-embers"></canvas>
 <div class="wrap phead" id="content">
 
 <h1 class="disp h1-sub">意見の広場</h1>
-<p class="lead">灯原の<wbr/>これからを、<wbr/>いっしょに<wbr/>決めてください。<wbr/>入れてほしい<wbr/>機能に<wbr/>★を、<wbr/>思いついた<wbr/>案は<wbr/>だれでも。<wbr/>いい案には<wbr/>「灯す」を。</p>
+<p class="lead">いまの<wbr/>遊びへの<wbr/>声も、<wbr/>これからの<wbr/>案も。<wbr/>灯原を、<wbr/>いっしょに<wbr/>育ててください。<wbr/>どれも<wbr/>名前を<wbr/>出さずに<wbr/>書けます。</p>
 <div aria-live="polite" class="ik-stats">
 <div class="ik-stat"><b data-k="people">–</b><span>参加した人</span></div>
+<div class="ik-stat"><b data-k="voices">–</b><span>いまの機能への声</span></div>
 <div class="ik-stat"><b data-k="ideas">–</b><span>みんなの案</span></div>
-<div class="ik-stat"><b data-k="days">–</b><span>しめきりまで（日）</span></div>
 </div>
 </div>
 <div aria-hidden="true" class="ridge">
@@ -52,42 +53,52 @@
 <svg class="rg-road" preserveaspectratio="none" viewbox="0 0 480 150"><polyline class="rb" pathlength="100" points="55,52.0 145,52.0 255,72.0 345,42.0 455,62.0" vector-effect="non-scaling-stroke"></polyline><polyline class="rf" pathlength="100" points="55,52.0 145,52.0 255,72.0 345,42.0 455,62.0" vector-effect="non-scaling-stroke"></polyline></svg>
 </div>
 </div>
-<link href="assets/iken.css?v=73e02bf7" rel="stylesheet"/>
+<link href="assets/iken.css?v=21670598" rel="stylesheet"/>
 <div data-api="https://tomoshibara-iken.tomoshibara.workers.dev" id="iken">
-<section class="stratum s-deep" id="stars">
-<div class="edge"></div>
-<div class="wrap">
-<div class="ik-bar"></div>
-<h2 class="disp h2">入れてほしい<wbr/>機能に、<wbr/>★を。</h2>
-<p class="lead">★は<wbr/>何度でも<wbr/>付け直せます<wbr/>（同じ★を<wbr/>もう<wbr/>一度<wbr/>押すと<wbr/>取り消し）。<wbr/>上位3つに<wbr/>印が<wbr/>つきます。</p>
+<section aria-label="意見の広場の3つの場所" class="ik-top">
+<div class="edge"></div><div class="wrap">
+<nav aria-label="意見の広場の3つの場所" class="ik-doors">
+<button aria-controls="p-feat" aria-current="false" class="ik-door" data-view="feat" id="tab-feat" type="button"><span aria-hidden="true" class="ik-door-glow"></span><span class="ik-door-n dot">01</span><span aria-hidden="true" class="ik-door-ic" data-ic="star"></span><b>いまの機能</b><small>★と<wbr/>声で、<wbr/>いまの<wbr/>遊びを<wbr/>伝える</small><em data-k="dfeat"> </em><span aria-hidden="true" class="ik-door-go">→</span></button>
+<button aria-controls="p-new" aria-current="false" class="ik-door" data-view="new" id="tab-new" type="button"><span aria-hidden="true" class="ik-door-glow"></span><span class="ik-door-n dot">02</span><span aria-hidden="true" class="ik-door-ic" data-ic="quill"></span><b>案を出す</b><small>思いついた<wbr/>ことを、<wbr/>ひとつの<wbr/>灯りに</small><em data-k="dnew"> </em><span aria-hidden="true" class="ik-door-go">→</span></button>
+<button aria-controls="p-ideas" aria-current="false" class="ik-door" data-view="ideas" id="tab-ideas" type="button"><span aria-hidden="true" class="ik-door-glow"></span><span class="ik-door-n dot">03</span><span aria-hidden="true" class="ik-door-ic" data-ic="lamps"></span><b>みんなの案</b><small>いい案に、<wbr/>灯りを<wbr/>分ける</small><em data-k="dideas"> </em><span aria-hidden="true" class="ik-door-go">→</span></button>
+</nav>
+</div></section>
+<div class="ik-bar"><div class="ik-bar-in">
+<nav aria-label="場所" class="ik-seg"><button aria-controls="p-feat" aria-current="false" data-view="feat" type="button">いまの機能</button><button aria-controls="p-new" aria-current="false" data-view="new" type="button">案を出す</button><button aria-controls="p-ideas" aria-current="false" data-view="ideas" type="button">みんなの案</button><i aria-hidden="true" class="ik-pill"></i></nav>
+<div class="ik-who"></div>
+</div></div>
+<section aria-labelledby="tab-feat" class="ik-panel" data-view="feat" hidden="" id="p-feat"><div class="wrap">
+<header class="ik-ph"><p class="ik-kicker dot">01 ・<wbr/> いまの<wbr/>機能</p><h2 class="disp">遊んで<wbr/>みて、<wbr/>どうですか。</h2>
+<p>★は<wbr/>1つの<wbr/>機能に<wbr/>1人1つ<wbr/>（何度でも<wbr/>付け直せます）。<wbr/>よい所・<wbr/>困った<wbr/>所・こうしてほしい<wbr/>所は、<wbr/>声で。<wbr/>★の<wbr/>割合と<wbr/>声は、<wbr/>だれでも<wbr/>見られます。</p></header>
+<div class="ik-tools"><div aria-label="並べ方" class="ik-chips" data-group="fsort" role="group">
+<button aria-pressed="true" data-v="avg" type="button">★の高い順</button><button aria-pressed="false" data-v="voices" type="button">声の多い順</button><button aria-pressed="false" data-v="count" type="button">★の多い順</button><button aria-pressed="false" data-v="base" type="button">いつもの順</button>
+</div></div>
 <p class="ik-wait">読みこみ中…</p>
-<div class="ik-grid" style="margin-top:22px"></div>
-</div>
-</section>
-<section class="stratum s-soil" id="ideas">
-<div class="wrap">
-<h2 class="disp h2">みんなの案</h2>
-<p class="lead">こんな<wbr/>機能が<wbr/>ほしい、<wbr/>ここを<wbr/>直してほしい。<wbr/>1日<wbr/>3つまで<wbr/>出せます。<wbr/>いいと<wbr/>思った<wbr/>案には<wbr/>「灯す」を。</p>
-<div class="ik-two" style="margin-top:22px">
+<div class="ik-fgrid"></div>
+</div></section>
+<section aria-labelledby="tab-new" class="ik-panel" data-view="new" hidden="" id="p-new"><div class="wrap">
+<header class="ik-ph center"><p class="ik-kicker dot">02 ・ 案を<wbr/>出す</p><h2 class="disp">あったら<wbr/>いいな、を<wbr/>一つ。</h2>
+<p>新しい<wbr/>機能でも、<wbr/>いまの<wbr/>機能の<wbr/>直し方でも。<wbr/>1日<wbr/>3つまで。<wbr/>出した<wbr/>案は<wbr/>「みんなの<wbr/>案」に<wbr/>並びます。</p></header>
 <form autocomplete="off" class="ik-compose">
-<h3>案を出す</h3>
-<label for="ik-t">題（20字まで）</label>
-<input class="ik-in" id="ik-t" maxlength="40" name="title" placeholder="例：雪の日だけの釣り場"/>
-<div class="ik-cnt" data-for="title">0 / 20</div>
-<label for="ik-b">くわしく（200字まで・なくてもよい）</label>
-<textarea class="ik-in" id="ik-b" maxlength="400" name="body" placeholder="どんなときに、何ができたらうれしいか"></textarea>
-<div class="ik-cnt" data-for="body">0 / 200</div>
-<div class="row"><small class="mu">名前は Discord の表示名で出ます</small><button class="ik-go" disabled="" type="submit">案を灯す</button></div>
+<div class="ik-field"><label for="ik-t">題<span>20字まで</span></label>
+<input class="ik-in big" id="ik-t" maxlength="40" name="title" placeholder="例：雪の日だけの釣り場"/><i class="ik-cnt" data-for="title">0 / 20</i></div>
+<div class="ik-field"><label for="ik-b">くわしく<span>200字まで・なくてもよい</span></label>
+<textarea class="ik-in" id="ik-b" maxlength="400" name="body" placeholder="どんなときに、何ができたらうれしいか"></textarea><i class="ik-cnt" data-for="body">0 / 200</i></div>
+<div class="ik-send"><span class="ik-anon-slot"></span><button class="ik-go big" disabled="" type="submit"><span>案を灯す</span></button></div>
+<p class="ik-hint">こつ：<wbr/>「だれが<wbr/>・いつ・何を<wbr/>できると、<wbr/>うれしいか」を<wbr/>書くと<wbr/>伝わりやすくなります。</p>
 </form>
-<div>
-<div aria-label="並べ方" class="ik-tabs" role="group"><button aria-pressed="true" data-sort="lights" type="button">灯りの<wbr/>多い順</button><button aria-pressed="false" data-sort="new" type="button">新しい順</button></div>
+</div></section>
+<section aria-labelledby="tab-ideas" class="ik-panel" data-view="ideas" hidden="" id="p-ideas"><div class="wrap">
+<header class="ik-ph"><p class="ik-kicker dot">03 ・ みんなの案</p><h2 class="disp">いいと<wbr/>思ったら、<wbr/>灯りを。</h2>
+<p>灯りの<wbr/>多い<wbr/>案から、<wbr/>運営が<wbr/>見ていきます。<wbr/>運営が<wbr/>取り上げた<wbr/>案には<wbr/>「公式」の<wbr/>印が<wbr/>つきます。</p></header>
+<div class="ik-tools"><div aria-label="並べ方" class="ik-chips" data-group="isort" role="group">
+<button aria-pressed="true" data-v="lights" type="button">灯りの<wbr/>多い順</button><button aria-pressed="false" data-v="new" type="button">新しい順</button><button aria-pressed="false" data-v="official" type="button">公式だけ</button>
+</div></div>
 <div class="ik-ideas"></div>
+</div></section>
+<dialog aria-labelledby="ik-sheet-t" class="ik-sheet"></dialog>
 </div>
-</div>
-</div>
-</section>
-</div>
-<script defer="" src="assets/iken.js?v=73e02bf7"></script>
+<script defer="" src="assets/iken.js?v=21670598"></script>
 </main>
 <footer class="foot s-rock"><div class="edge"></div>
 <div class="wrap foot-cta">
