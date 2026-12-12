@@ -4082,6 +4082,62 @@ def playstyle():
 </section>'''
 
 
+def iken_page():
+    """意見の広場：★・案・灯す・ひとこと。中身は受け取り役（Cloudflare Workers・Tomoshibara-Project の src/iken）から。"""
+    cfg = _json.loads((pathlib.Path(__file__).parent / "data" / "iken.json").read_text(encoding="utf-8"))
+    return f'''<div class="hero ik-hero">
+  <div class="sky"></div><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div>
+  <div class="wrap phead" id="content">
+    <p class="ch-big dot">VOICE</p>
+    <h1 class="disp h1-sub">意見の広場</h1>
+    <p class="lead">灯原のこれからを、いっしょに決めてください。入れてほしい機能に★を、思いついた案はだれでも。いい案には「灯す」を。</p>
+    <div class="ik-stats" aria-live="polite">
+      <div class="ik-stat"><b data-k="people">–</b><span>参加した人</span></div>
+      <div class="ik-stat"><b data-k="ideas">–</b><span>みんなの案</span></div>
+      <div class="ik-stat"><b data-k="days">–</b><span>しめきりまで（日）</span></div>
+    </div>
+  </div>
+</div>
+
+<link rel="stylesheet" href="assets/iken.css?v={_IKEN_V}">
+<div id="iken" data-api="{_E(cfg.get("api", ""))}">
+<section class="stratum s-deep" id="stars">
+  <div class="wrap">
+    <div class="ik-bar"></div>
+    <h2 class="disp h2">入れてほしい機能に、★を。</h2>
+    <p class="lead">★は何度でも付け直せます（同じ★をもう一度押すと取り消し）。上位3つに印がつきます。</p>
+    <p class="ik-wait">読みこみ中…</p>
+    <div class="ik-grid" style="margin-top:22px"></div>
+  </div>
+</section>
+
+<section class="stratum s-soil" id="ideas">
+  <div class="wrap">
+    <h2 class="disp h2">みんなの案</h2>
+    <p class="lead">こんな機能がほしい、ここを直してほしい。1日3つまで出せます。いいと思った案には「灯す」を。</p>
+    <div class="ik-two" style="margin-top:22px">
+      <form class="ik-compose" autocomplete="off">
+        <h3>案を出す</h3>
+        <label for="ik-t">題（20字まで）</label>
+        <input id="ik-t" class="ik-in" name="title" maxlength="40" placeholder="例：雪の日だけの釣り場">
+        <div class="ik-cnt" data-for="title">0 / 20</div>
+        <label for="ik-b">くわしく（200字まで・なくてもよい）</label>
+        <textarea id="ik-b" class="ik-in" name="body" maxlength="400" placeholder="どんなときに、何ができたらうれしいか"></textarea>
+        <div class="ik-cnt" data-for="body">0 / 200</div>
+        <div class="row"><small class="mu">名前は Discord の表示名で出ます</small><button class="ik-go" type="submit" disabled>案を灯す</button></div>
+      </form>
+      <div>
+        <div class="ik-tabs" role="group" aria-label="並べ方"><button type="button" data-sort="lights" aria-pressed="true">灯りの多い順</button><button type="button" data-sort="new" aria-pressed="false">新しい順</button></div>
+        <div class="ik-ideas"></div>
+      </div>
+    </div>
+  </div>
+</section>
+</div>
+<script src="assets/iken.js?v={_IKEN_V}" defer></script>'''
+
+
+_IKEN_V = _hl.sha1((pathlib.Path(__file__).parent / "assets" / "iken.css").read_bytes() + (pathlib.Path(__file__).parent / "assets" / "iken.js").read_bytes()).hexdigest()[:8]
 guide = _guide_index()
 PAGES = [
     ("index.html", "灯原｜夜が24分つづく、灯りをつなぐマインクラフトサーバー", "灯籠を置いた場所だけが安全。灯りをつないで道をつくり、灯りを喰いに来る夜から守る。Java版・統合版対応、参加無料のサバイバルサーバー「灯原」。シーズン1「灯ノ海」開催中（2026年11月7日開幕）。", index),
@@ -4098,6 +4154,7 @@ PAGES = [
     ("patch.html", "更新のお知らせ｜灯原", "灯原の新しいこと・直したこと（パッチノート）。", patch),
     ("satos.html", "里の一覧｜灯原", "灯原のいまの里。格・民の数・土地・施設・名所・里の年代記。サーバーから自動で届きます。", satos_page),
     ("commands.html", "コマンド一覧｜灯原", "灯原のすべてのコマンド。灯原のメニュー（/menu）、灯籠と光の道（/tomoshibi）、里（/sato）、実績（/akashi）、技（/waza）、夜祭（/yomatsuri）、長い夜（/tokoyo）。", commands),
+    ("iken.html", "意見の広場｜灯原", "灯原のこれからを、いっしょに決める。入れてほしい機能に★を、思いついた案はだれでも（Discord でログイン）。", iken_page()),
     ("404.html", "ページが見つかりません｜灯原", "お探しのページは見つかりませんでした。", notfound),
 ]
 out = pathlib.Path(__file__).parent
