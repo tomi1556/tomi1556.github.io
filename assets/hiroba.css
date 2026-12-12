@@ -324,3 +324,41 @@ textarea.hb-in{min-height:120px;resize:vertical;line-height:1.7}
   .hb-ember{display:none}
 }
 .hb-block + .hb-nums{margin-top:24px}
+
+/* ── 意見の広場の扉：縁をめぐる光・ひと筋の光・ボタンへ流れる灯 ── */
+@property --hb-a{syntax:'<angle>';inherits:false;initial-value:0deg}
+.hb-door.feat{border-color:rgba(242,181,68,.18)}
+.hb-flow{position:absolute;inset:0;z-index:-1;border-radius:inherit;pointer-events:none;padding:2px;
+  background:conic-gradient(from var(--hb-a),transparent 0 10%,rgba(242,181,68,.35) 18%,transparent 26% 48%,rgba(242,181,68,.25) 64%,#FFE3A6 80%,#fff3d6 83%,var(--amber) 86%,transparent 93%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;
+  animation:hbOrbit 6s linear infinite}
+.hb-flow::after{content:'';position:absolute;top:-20%;bottom:-20%;left:0;width:28%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,227,166,.10) 45%,rgba(255,240,205,.16) 50%,rgba(255,227,166,.10) 55%,transparent);
+  transform:translateX(-120%) skewX(-12deg);animation:hbSweep 5.5s var(--hb-ease) infinite 1.2s}
+.hb-door.feat:hover .hb-flow{filter:brightness(1.35) drop-shadow(0 0 6px rgba(242,181,68,.6))}
+@keyframes hbOrbit{to{--hb-a:360deg}}
+@keyframes hbSweep{0%{transform:translateX(-120%) skewX(-12deg)}38%,100%{transform:translateX(480%) skewX(-12deg)}}
+/* ボタンへ流れていく小さな灯 */
+.hb-stream{position:absolute;left:8%;right:150px;top:50%;height:0;z-index:-1;pointer-events:none}
+.hb-stream i{position:absolute;inset:0;animation:hbStream 4.8s linear infinite}
+.hb-stream i::before{content:'';position:absolute;left:0;top:-2px;width:4px;height:4px;border-radius:50%;background:#FFE3A6;
+  box-shadow:0 0 8px 2px rgba(242,181,68,.55);opacity:0;animation:hbMote 4.8s ease-in-out infinite;animation-delay:inherit}
+.hb-stream i:nth-child(1){animation-delay:0s;top:-18px}
+.hb-stream i:nth-child(2){animation-delay:-.8s;top:14px}
+.hb-stream i:nth-child(3){animation-delay:-1.6s;top:-6px}
+.hb-stream i:nth-child(4){animation-delay:-2.4s;top:22px}
+.hb-stream i:nth-child(5){animation-delay:-3.2s;top:-24px}
+.hb-stream i:nth-child(6){animation-delay:-4s;top:4px}
+@keyframes hbStream{from{transform:translateX(0)}to{transform:translateX(100%)}}
+@keyframes hbMote{0%{opacity:0;transform:translateY(0)}20%{opacity:.75}50%{transform:translateY(-6px)}80%{opacity:.6}100%{opacity:0;transform:translateY(2px)}}
+/* ボタン：光が走り、矢印がときどき前へ */
+.hb-door.feat .hb-go{position:relative;overflow:hidden;box-shadow:0 0 0 0 rgba(242,181,68,.45);animation:hbCall 2.8s var(--hb-ease) infinite}
+.hb-door.feat .hb-go::before{content:'';position:absolute;top:0;bottom:0;left:0;width:40%;pointer-events:none;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.55),transparent);transform:translateX(-150%) skewX(-18deg);animation:hbGlint 2.8s var(--hb-ease) infinite}
+.hb-door.feat .hb-go i{animation:hbNudge 2.8s var(--hb-ease) infinite}
+.hb-door.feat:hover .hb-go i{animation:none;transform:translateX(4px)}
+@keyframes hbCall{0%{box-shadow:0 0 0 0 rgba(242,181,68,.45)}60%,100%{box-shadow:0 0 0 14px rgba(242,181,68,0)}}
+@keyframes hbGlint{0%,40%{transform:translateX(-150%) skewX(-18deg)}75%,100%{transform:translateX(320%) skewX(-18deg)}}
+@keyframes hbNudge{0%,55%,100%{transform:none}68%{transform:translateX(5px)}80%{transform:translateX(1px)}}
+@media (max-width:640px){.hb-stream{left:20px;right:20px;top:auto;bottom:74px}}
+@media (prefers-reduced-motion:reduce){.hb-stream,.hb-flow::after,.hb-door.feat .hb-go::before{display:none}.hb-flow{--hb-a:200deg}}
