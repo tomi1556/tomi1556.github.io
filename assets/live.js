@@ -1,10 +1,26 @@
-/* サーバーが自動で書きかえる data/live/*.json を読んで、ページに出す（運営の手はいらない）。
+/* ゲームが受け取り役へ送る中身（なければ data/live/*.json）を読んで、ページに出す（運営の手はいらない）。
    読めなかったときは、ページに最初から書いてある中身のまま。 */
 (function () {
   var bust = '?t=' + Math.floor(Date.now() / 600000); // 10分ごとに新しく読む
   function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  // まず受け取り役（ゲームの Hiroba が数分ごとに送る）から。なければ data/live/*.json（前の送り方）。
+  var me = document.currentScript;
+  var API = (me && me.getAttribute('data-api')) || '';
+  var q = new URLSearchParams(location.search);
+  if (q.get('api') && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(q.get('api'))) API = q.get('api'); // 手元で試すときだけ
+  function load(url) {
+    return fetch(url, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).catch(function () { return null; });
+  }
+  function filled(j) {
+    if (!j) return false;
+    if (Array.isArray(j)) return j.length > 0;
+    return Object.keys(j).some(function (k) { var v = j[k]; return Array.isArray(v) ? v.length > 0 : (v && typeof v === 'object' ? Object.keys(v).length > 0 : !!v); });
+  }
   function get(path, done) {
-    fetch(path + bust, { cache: 'no-cache' }).then(function (r) { return r.ok ? r.json() : null; }).then(function (j) { if (j) done(j); }).catch(function () {});
+    var name = path.replace(/^.*\//, '').replace(/\.json$/, '');
+    var file = function () { return load(path + bust); };
+    (API ? load(API + '/api/live/' + name).then(function (j) { return filled(j) ? j : file(); }) : file())
+      .then(function (j) { if (j) done(j); }).catch(function () {});
   }
 
   // ── 支え手の壁 ──
