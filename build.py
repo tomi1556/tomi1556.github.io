@@ -183,6 +183,13 @@ def sup_mark(i, size=18, cls="supm"):
     return f'<svg class="{cls}" viewBox="0 0 9 9" width="{size}" height="{size}" shape-rendering="crispEdges" aria-hidden="true">{rects}</svg>'
 
 
+# 里の一覧・実績の殿堂・支え手の壁：ゲームの Hiroba → 受け取り役 から読む（読めなければ data/live/*.json）
+import json as _lj
+_LIVE_API = _lj.loads((pathlib.Path(__file__).parent / "data" / "iken.json").read_text(encoding="utf-8")).get("api", "") if (pathlib.Path(__file__).parent / "data" / "iken.json").exists() else ""
+_LIVE_V = _hl.sha1((pathlib.Path(__file__).parent / "assets" / "live.js").read_bytes()).hexdigest()[:8]
+_LIVE_JS = f'<script src="assets/live.js?v={_LIVE_V}" data-api="{_LIVE_API}" defer></script>'
+
+
 def page(file, title, desc, body, hero_min=""):
     cur = file if file in dict(NAV) else "hiroba.html" if file in ("iken.html", "techo.html", "satos.html") else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
     body = _with_ridge(file, body)
@@ -2572,7 +2579,7 @@ def akashi_index():
         <div class="akh-box"><h3 class="disp h3">一番乗り</h3><p class="mu akh-sub">極・伝の実績を、灯原でだれより先に得た人。</p><ul class="akh-first" id="ak-first"><li class="mu">まだいません。</li></ul></div>
         <div class="akh-box"><h3 class="disp h3">珍しい実績</h3><p class="mu akh-sub">持っている人の少ない順。</p><ul class="akh-rare" id="ak-rare"><li class="mu">まだありません。</li></ul></div>
       </div>
-      <script src="assets/live.js" defer></script>
+      {_LIVE_JS}
 
       <h2 class="disp h2 wk-h" id="ranks">10の位</h2>
       <p class="mu wk-p">実績の点がたまると位が上がります。要る実績の点は決まっていて、実績が増えても遠くなりません。灯原の伝説の先は、{AK.get("depthStep", 400)} 実績の点ごとに「伝説の先の段」が深くなります。バーは、いちばん上の位までの道のり。</p>
@@ -3696,7 +3703,7 @@ support = f'''<div class="hero sp-hero">
     <div class="wall-h"><h2 class="disp h2">支え手の壁</h2><p class="wall-n"><b class="dot" id="live-wall-n">{len([s for s in SUPPORTERS if str(s.get("mcid", "")).strip()])}</b><span>人の灯が、この夜を照らしています</span></p></div>
     <p class="lead">灯原を支えてくれた人たちです。ここに並ぶ灯のひとつひとつが、サーバーの明日をつくっています。</p>
     <div id="live-wall" data-face="{_FACE}">{_wall()}</div>
-    <script src="assets/live.js" defer></script>
+    {_LIVE_JS}
   </div>
 </section>
 
@@ -4023,7 +4030,7 @@ satos_page = sub_hero("satos.html", "里の一覧", "灯原のいまの里。サ
     <ul class="chron" id="world-chron"></ul>
   </div>
 </section>
-<script src="assets/live.js" defer></script>'''
+{_LIVE_JS}'''
 
 
 # ───────────────────── 遊び方を選ぶ（みんなで・身内で・ひとりで） ─────────────────────
