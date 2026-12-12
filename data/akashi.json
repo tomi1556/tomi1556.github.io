@@ -105,7 +105,7 @@
    "frag": 6
   }
  ],
- "total": 73260,
+ "total": 74460,
  "defs": [
   {
    "id": "lantern_1",
@@ -6138,7 +6138,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の終わりに、勝者として名前が出ると1回。組の勝ちや同着も数える。",
+   "tip": "祭の夜（遊び3つ）の合計の点で1位になると1回。同点の1位も数える。",
    "tint": null,
    "trail": null,
    "item": null
@@ -6159,7 +6159,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の終わりに、勝者として名前が出ると1回。組の勝ちや同着も数える。",
+   "tip": "祭の夜（遊び3つ）の合計の点で1位になると1回。同点の1位も数える。",
    "tint": null,
    "trail": "桜吹雪",
    "item": null
@@ -6180,7 +6180,7 @@
    "title": "夜祭の覇者",
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の終わりに、勝者として名前が出ると1回。組の勝ちや同着も数える。",
+   "tip": "祭の夜（遊び3つ）の合計の点で1位になると1回。同点の1位も数える。",
    "tint": null,
    "trail": null,
    "item": null
@@ -6201,7 +6201,7 @@
    "title": "祭神",
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の終わりに、勝者として名前が出ると1回。組の勝ちや同着も数える。",
+   "tip": "祭の夜（遊び3つ）の合計の点で1位になると1回。同点の1位も数える。",
    "tint": {
     "name": "花火",
     "rgb": [
@@ -6229,7 +6229,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「灯籠リレー」で勝つ。夜祭は決まった時刻に募集が始まる。",
+   "tip": "夜祭の「灯籠リレー」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
    "tint": null,
    "trail": null,
    "item": null
@@ -6250,7 +6250,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「闇かくれんぼ」で勝つ。",
+   "tip": "夜祭の「闇かくれんぼ」で1位になる。捕まらずに長く隠れるか、鬼になってたくさん捕まえる。",
    "tint": null,
    "trail": null,
    "item": null
@@ -6271,7 +6271,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「建築早押し」で勝つ。",
+   "tip": "夜祭の「建築早押し」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
    "tint": null,
    "trail": null,
    "item": null
@@ -6292,7 +6292,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「夜明けまで」で勝つ。",
+   "tip": "夜祭の「夜明けまで」で1位になる。倒れずに立ち続け、敵と夜の主を倒す。",
    "tint": null,
    "trail": null,
    "item": null
@@ -6313,7 +6313,7 @@
    "title": "四芸",
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の6つの遊びのうち、ちがう種類で勝つと増える。",
+   "tip": "夜祭の遊びのうち、ちがう種類で1位になると増える（前の遊びで勝った分も数える）。",
    "tint": null,
    "trail": null,
    "item": null
@@ -12442,7 +12442,7 @@
    "title": "祭の伝説",
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の終わりに、勝者として名前が出ると1回。組の勝ちや同着も数える。",
+   "tip": "祭の夜（遊び3つ）の合計の点で1位になると1回。同点の1位も数える。",
    "tint": null,
    "trail": null,
    "item": null
@@ -12463,7 +12463,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「釣り大会」で勝つ。珍しく大きい灯魚ほど点が高い。",
+   "tip": "夜祭の「釣り大会」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
    "tint": null,
    "trail": null,
    "item": null
@@ -12484,7 +12484,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「夜狩り」で勝つ。",
+   "tip": "夜祭の「夜狩り」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
    "tint": null,
    "trail": null,
    "item": null
@@ -12505,7 +12505,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「灯籠リレー」で勝つ。夜祭は決まった時刻に募集が始まる。",
+   "tip": "夜祭の「灯籠リレー」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
    "tint": null,
    "trail": null,
    "item": null
@@ -12526,7 +12526,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「闇かくれんぼ」で勝つ。",
+   "tip": "夜祭の「闇かくれんぼ」で1位になる。捕まらずに長く隠れるか、鬼になってたくさん捕まえる。",
    "tint": null,
    "trail": null,
    "item": null
@@ -12547,7 +12547,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「建築早押し」で勝つ。",
+   "tip": "夜祭の「建築早押し」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
    "tint": null,
    "trail": null,
    "item": null
@@ -12568,7 +12568,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「夜明けまで」で勝つ。",
+   "tip": "夜祭の「夜明けまで」で1位になる。倒れずに立ち続け、敵と夜の主を倒す。",
    "tint": null,
    "trail": null,
    "item": null
@@ -12589,7 +12589,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「釣り大会」で勝つ。珍しく大きい灯魚ほど点が高い。",
+   "tip": "夜祭の「釣り大会」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
    "tint": null,
    "trail": null,
    "item": null
@@ -12610,7 +12610,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「夜狩り」で勝つ。",
+   "tip": "夜祭の「夜狩り」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
    "tint": null,
    "trail": null,
    "item": null
@@ -12619,19 +12619,145 @@
    "id": "fest_all6",
    "cat": 6,
    "tier": 4,
-   "name": "六芸に通ず",
+   "name": "五芸に通ず",
    "icon": "FIREWORK_STAR",
    "desc": [
-    "夜祭の6つの遊びすべてで勝つ。"
+    "夜祭の遊びのうち、5種類で1位になる。"
    ],
-   "goal": "6種",
+   "goal": "5種",
    "stage": 2,
    "stages": 2,
    "prev": "fest_all",
-   "title": "六芸",
+   "title": "五芸",
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の6つの遊びのうち、ちがう種類で勝つと増える。",
+   "tip": "夜祭の遊びのうち、ちがう種類で1位になると増える（前の遊びで勝った分も数える）。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "tori_3",
+   "cat": 6,
+   "tier": 3,
+   "name": "灯取りの名手",
+   "icon": "SNOWBALL",
+   "desc": [
+    "「灯取り合戦」で3回1位になる。"
+   ],
+   "goal": "3回",
+   "stage": 1,
+   "stages": 3,
+   "prev": null,
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "夜祭の「灯取り合戦」で1位になる。雪玉で灯の柱を自分の色にして、組で点をためる。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "yuka_3",
+   "cat": 6,
+   "tier": 3,
+   "name": "落ちない足",
+   "icon": "PINK_CONCRETE",
+   "desc": [
+    "「消える床」で3回1位になる。"
+   ],
+   "goal": "3回",
+   "stage": 1,
+   "stages": 3,
+   "prev": null,
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "夜祭の「消える床」で1位になる。踏んだ床は消えるので、止まらずに最後まで残る。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "kake_3",
+   "cat": 6,
+   "tier": 3,
+   "name": "かけっこ上手",
+   "icon": "FEATHER",
+   "desc": [
+    "「灯籠かけっこ」で3回1位になる。"
+   ],
+   "goal": "3回",
+   "stage": 1,
+   "stages": 3,
+   "prev": null,
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "夜祭の「灯籠かけっこ」で1位になる。障害の道を、いちばん先に走りきる。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "tori_10",
+   "cat": 6,
+   "tier": 4,
+   "name": "灯取り合戦の名人",
+   "icon": "SNOWBALL",
+   "desc": [
+    "「灯取り合戦」で10回1位になる。"
+   ],
+   "goal": "10回",
+   "stage": 2,
+   "stages": 3,
+   "prev": "tori_3",
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "夜祭の「灯取り合戦」で1位になる。雪玉で灯の柱を自分の色にして、組で点をためる。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "yuka_10",
+   "cat": 6,
+   "tier": 4,
+   "name": "消える床の名人",
+   "icon": "PINK_CONCRETE",
+   "desc": [
+    "「消える床」で10回1位になる。"
+   ],
+   "goal": "10回",
+   "stage": 2,
+   "stages": 3,
+   "prev": "yuka_3",
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "夜祭の「消える床」で1位になる。踏んだ床は消えるので、止まらずに最後まで残る。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "kake_10",
+   "cat": 6,
+   "tier": 4,
+   "name": "灯籠かけっこの名人",
+   "icon": "FEATHER",
+   "desc": [
+    "「灯籠かけっこ」で10回1位になる。"
+   ],
+   "goal": "10回",
+   "stage": 2,
+   "stages": 3,
+   "prev": "kake_3",
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "夜祭の「灯籠かけっこ」で1位になる。障害の道を、いちばん先に走りきる。",
    "tint": null,
    "trail": null,
    "item": null
@@ -17912,7 +18038,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「建築早押し」で勝つ。",
+   "tip": "夜祭の「建築早押し」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
    "tint": null,
    "trail": null,
    "item": null
@@ -17933,7 +18059,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「夜明けまで」で勝つ。",
+   "tip": "夜祭の「夜明けまで」で1位になる。倒れずに立ち続け、敵と夜の主を倒す。",
    "tint": null,
    "trail": null,
    "item": null
@@ -17954,7 +18080,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「闇かくれんぼ」で勝つ。",
+   "tip": "夜祭の「闇かくれんぼ」で1位になる。捕まらずに長く隠れるか、鬼になってたくさん捕まえる。",
    "tint": null,
    "trail": null,
    "item": null
@@ -17975,7 +18101,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「夜狩り」で勝つ。",
+   "tip": "夜祭の「夜狩り」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
    "tint": null,
    "trail": null,
    "item": null
@@ -17996,7 +18122,7 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「灯籠リレー」で勝つ。夜祭は決まった時刻に募集が始まる。",
+   "tip": "夜祭の「灯籠リレー」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
    "tint": null,
    "trail": null,
    "item": null
@@ -18017,7 +18143,70 @@
    "title": null,
    "hidden": false,
    "hint": null,
-   "tip": "夜祭の「釣り大会」で勝つ。珍しく大きい灯魚ほど点が高い。",
+   "tip": "夜祭の「釣り大会」で勝つ。（夜祭 2.0 でやめた遊び。いまは増えない）",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "tori_30",
+   "cat": 6,
+   "tier": 5,
+   "name": "灯取りの大将",
+   "icon": "SNOWBALL",
+   "desc": [
+    "「灯取り合戦」で30回1位になる。"
+   ],
+   "goal": "30回",
+   "stage": 3,
+   "stages": 3,
+   "prev": "tori_10",
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "夜祭の「灯取り合戦」で1位になる。雪玉で灯の柱を自分の色にして、組で点をためる。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "yuka_30",
+   "cat": 6,
+   "tier": 5,
+   "name": "消える床の大将",
+   "icon": "PINK_CONCRETE",
+   "desc": [
+    "「消える床」で30回1位になる。"
+   ],
+   "goal": "30回",
+   "stage": 3,
+   "stages": 3,
+   "prev": "yuka_10",
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "夜祭の「消える床」で1位になる。踏んだ床は消えるので、止まらずに最後まで残る。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "kake_30",
+   "cat": 6,
+   "tier": 5,
+   "name": "灯籠かけっこの大将",
+   "icon": "FEATHER",
+   "desc": [
+    "「灯籠かけっこ」で30回1位になる。"
+   ],
+   "goal": "30回",
+   "stage": 3,
+   "stages": 3,
+   "prev": "kake_10",
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "夜祭の「灯籠かけっこ」で1位になる。障害の道を、いちばん先に走りきる。",
    "tint": null,
    "trail": null,
    "item": null
@@ -19704,8 +19893,8 @@
   },
   {
    "id": "fest_all6",
-   "t": "六芸",
-   "how": "実績「六芸に通ず」"
+   "t": "五芸",
+   "how": "実績「五芸に通ず」"
   },
   {
    "id": "naoshi_1",

@@ -3,13 +3,13 @@
   'use strict';
   var ADDRESS = 'tomoshibara.life';
   var SEASON_START = Date.parse('2026-11-07T18:00:00+09:00');
+  // 夜祭 2.0「祭の夜」：毎週この順に3つ（Yomatsuri の Rank.night と同じ選び方）
   var GAMES = [
-    { name: '灯籠リレー', desc: '2組に分かれ、出発点から終点まで、自分の組の灯籠だけで先に灯路を通した組の勝ち。' },
-    { name: '闇かくれんぼ', desc: '鬼に触れられたら負け。朝まで隠れきれば勝ち。灯籠を置くと、10秒間 体が光ります。' },
-    { name: '建築早押し', desc: 'お題の建物を15分で建て、最後に参加者全員の投票で決めます。' },
-    { name: '夜明けまで', desc: '朱月の夜を呼び、倒れたら脱落。朝まで生き延びた人の勝ち。' },
-    { name: '釣り大会', desc: '珍しい魚ほど高い点。上位3人に灯銭の賞金。どこの水辺でも参加できます。' },
-    { name: '夜狩り', desc: '夜の敵を倒した数を競います。上位3人に灯銭の賞金。' }
+    { name: '灯取り合戦', desc: '赤と青の組。雪玉で灯の柱を自分の色に。持っている柱の数だけ点が入る。' },
+    { name: '消える床', desc: '踏んだ床は消える。落ちずに最後まで残った人の勝ち。3回戦。' },
+    { name: '闇かくれんぼ', desc: '捕まると鬼になる。最後まで隠れきるか、鬼でたくさん捕まえる。' },
+    { name: '夜明けまで', desc: '敵の波から生き延びる。倒れても仲間が起こせる。最後に夜の主。' },
+    { name: '灯籠かけっこ', desc: '屋台・飛び石・屋根・赤い橋の道を、いちばん先に走りきる。' }
   ];
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
@@ -86,7 +86,9 @@
     var first = Date.UTC(2026, 10, 7, 21, 0, 0); // 最初の夜祭は開幕の夜
     if (f.getTime() < first) f = new Date(first);
     var week = Math.max(0, Math.floor((Date.UTC(f.getUTCFullYear(), f.getUTCMonth(), f.getUTCDate()) - Date.UTC(2026, 0, 5)) / 604800000));
-    return { at: f.getTime() - J, month: f.getUTCMonth() + 1, day: f.getUTCDate(), game: GAMES[week % GAMES.length], week: week };
+    var idx = [], names = [];
+    for (var k = 0; k < 3; k++) { var g = (week * 3 + k) % GAMES.length; idx.push(g); names.push(GAMES[g].name); }
+    return { at: f.getTime() - J, month: f.getUTCMonth() + 1, day: f.getUTCDate(), game: { name: names.join('・'), desc: '遊びを3つ続けて、合計の点で順位。最後は櫓の上で表彰。' }, idx: idx, week: week };
   }
 
   function tick() {
@@ -109,7 +111,7 @@
     $$('[data-fest-game]').forEach(function (el) { el.textContent = f.game.name; });
     $$('[data-fest-desc]').forEach(function (el) { el.textContent = f.game.desc; });
     liveBar(f, now);
-    $$('[data-rot]').forEach(function (el) { el.setAttribute('data-now', String(f.week % 6)); $$('[data-g]', el).forEach(function (r) { r.classList.toggle('cur', r.getAttribute('data-g') === String(f.week % 6)); }); });
+    $$('[data-rot]').forEach(function (el) { el.setAttribute('data-now', f.idx.join(' ')); $$('[data-g]', el).forEach(function (r) { r.classList.toggle('cur', f.idx.indexOf(+r.getAttribute('data-g')) >= 0); }); });
   }
   // ── 夜祭の帯：開始30分前から「まもなく」、開催中は「いま」 ──
   var bar = null, barOff = false;
@@ -130,7 +132,7 @@
     bar.hidden = false;
     bar.classList.toggle('now', live);
     var s = split(left);
-    bar.querySelector('.live-t').innerHTML = live ? '<b>いま夜祭を開催中</b><span>今夜のゲーム「' + f.game.name + '」</span>' : '<b>今夜21時から夜祭</b><span class="dot">あと ' + s.m + ':' + s.s + '</span>';
+    bar.querySelector('.live-t').innerHTML = live ? '<b>いま夜祭を開催中</b><span>今夜は「' + f.game.name + '」</span>' : '<b>今夜21時から夜祭</b><span class="dot">あと ' + s.m + ':' + s.s + '</span>';
   }
 
   tick(); setInterval(tick, 1000);

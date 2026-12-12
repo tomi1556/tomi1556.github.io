@@ -362,11 +362,10 @@ _CMDS = [
         ("/zeni", "", "灯銭の残高と最近の動きをチャットに"),
     ]),
     ("祭", "#C79BFF", "夜祭", "Yomatsuri", "何もしなければ参加です。", [
-        ("/yomatsuri", "", "夜祭の画面：次の夜祭・6つの遊び・参加と不参加・投票・自分の参加回数（<span class=\"kbd\">/matsuri</span> でも同じ）"),
+        ("/yomatsuri", "", "夜祭の画面：今週の3つの遊び・参加と不参加・祭の点と順位・遊びの図鑑・自分の参加回数（<span class=\"kbd\">/matsuri</span> でも同じ）"),
         ("/yomatsuri out", "", "今回は参加しない"),
-        ("/yomatsuri visit", "[plaza|hide|relay]", "夜祭のないときに、会場（広場・夜の村・リレーの野原）を見学する。もう一度打つと戻る。はじめの道「夜祭」も、見学で越えられる"),
-        ("/yomatsuri in", "", "やっぱり参加する"),
-        ("/yomatsuri vote", "<名前>", "建築早押しで、いちばん良い建物に投票（自分には入れられません）"),
+        ("/yomatsuri visit", "[plaza|tori|yuka|hide|dawn|kake]", "夜祭のないときに、祭の町と5つの遊びの場を見学する。もう一度打つと戻る。はじめの道「夜祭」も、見学で越えられる"),
+        ("/yomatsuri in", "", "やっぱり参加する（始まったあとでも、次の遊びから加われる）"),
     ]),
     ("夜", "#9C8CFF", "長い夜", "Tokoyo", "", [
         ("/tokoyo", "", "いまが昼か夜か、夜明けまでの時間、夜の敵の強さ（<span class=\"kbd\">/yoru</span> でも同じ）"),
@@ -452,7 +451,7 @@ def news_band():
 # トップの数（プラグインの数・ボスの数・夜祭の競技の数）。作業場のリポジトリ（src/）で変わったら、ここを直す
 PLUGINS = 21
 BOSSES = 29
-MATSURI = 6
+MATSURI = 5
 
 
 def original():
@@ -465,7 +464,7 @@ def original():
     nodes = sum(len(p["nodes"]) for p in hw["paths"])
     # 数はプラグインから（ボス・夜祭・夜の長さは Boss の bosses.yml・Yomatsuri の GAMES・Tokoyo の設定。変えたらここも）
     stats = [(str(PLUGINS), "自作プラグイン"), ("24", "分の夜"), (str(len(hw["paths"])), "技の道"), (str(nodes), "技"), (str(len(ak["defs"])), "実績"),
-             (str(len(ak["emaki"])), "絵巻"), (str(len(hm["defs"])), "紋"), (str(len(hw["fish"])), "灯魚"), (str(BOSSES), "ボス"), (str(MATSURI), "夜祭の競技")]
+             (str(len(ak["emaki"])), "絵巻"), (str(len(hm["defs"])), "紋"), (str(len(hw["fish"])), "灯魚"), (str(BOSSES), "ボス"), (str(MATSURI), "夜祭の遊び")]
     # 夜祭の吊り灯籠のように、紐に下がった10の灯が、左から順にともる（data-ignite）
     st = "".join(f'<li class="lt" style="--i:{i}"><i class="lt-lamp" aria-hidden="true"></i><b class="dot">{n}</b><span>{t}</span></li>' for i, (n, t) in enumerate(stats))
     # つながりの図：まん中の灯籠から、6つの遊びへ光の道
@@ -487,7 +486,7 @@ def original():
         ("困ったとき", "—", "運営が来るまで待つ", "通報は <b>AI がすぐ受ける</b>。相談は運営と直接"),
         ("ボス", "エンダードラゴンとウィザー", "ふつうの敵を強くしたもの", f"<b>{BOSSES}体・6章</b>。1体ずつ技と動きがちがう"),
         ("仲間と暮らす", "—", "土地を分けあう", "<b>里</b>。職・依頼・蔵、朱月の夜は夜襲から里を守る"),
-        ("催し", "—", "運営が手で開くとき", f"<b>夜祭</b>。週替わりの{MATSURI}つの競技が、決まった時刻に自動で始まる"),
+        ("催し", "—", "運営が手で開くとき", f"<b>夜祭</b>。決まった時刻に自動で始まり、{MATSURI}つの遊びから毎週3つを続けて遊ぶ"),
         ("ダンジョン", "要塞・古代都市", "配られた地図を回る", "<b>深層</b>。入るたびに形が変わる、120層より深い迷宮"),
         ("作り", "—", "公開プラグインの組み合わせ", f"<b>{PLUGINS}個すべて、灯原のために自作</b>"),
     ]
@@ -615,9 +614,9 @@ index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
       <div data-twin-hide>{cd("fest", "次の夜祭まで")}</div>
     </div>
     <div class="pn" style="flex:1 1 360px;min-width:0">
-      <p class="mu" style="font-size:14px;font-weight:700">この日のゲーム</p>
-      <h3 class="disp" style="margin:6px 0 10px;font-size:32px;line-height:1.3;color:#F6B8CE" data-fest-game>週替わりで6種類</h3>
-      <p style="margin-bottom:22px;font-size:16px" data-fest-desc>灯籠リレー、闇かくれんぼ、建築早押し、夜明けまで、釣り大会、夜狩り。</p>
+      <p class="mu" style="font-size:14px;font-weight:700">この日の遊び</p>
+      <h3 class="disp" style="margin:6px 0 10px;font-size:32px;line-height:1.3;color:#F6B8CE" data-fest-game>今週の3つの遊び</h3>
+      <p style="margin-bottom:22px;font-size:16px" data-fest-desc>遊びを3つ続けて、合計の点で順位。最後は櫓の上で表彰。</p>
       <a href="events.html" class="pbtn sm">夜祭について</a>
     </div>
   </div>
@@ -645,7 +644,7 @@ index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
   <div class="wrap" style="padding-bottom:96px">
     {cards([("lantern", "#F2B544", "はじめる", "3分で入れる。機種ごとの入り方", "start.html"),
             ("book", "#5AAAFF", "遊び方", "灯籠・夜・技・里・市…13の章", "guide.html"),
-            ("star", "#F29BB8", "夜祭", "毎週土曜21時、週替わりのゲーム", "events.html"),
+            ("star", "#F29BB8", "夜祭", "毎週土曜21時、遊びを3つ続けて", "events.html"),
             ("shield", "#6FD39A", "きまり", "してはいけないこと・困ったとき", "rules.html"),
             ("chat", "#9C8CFF", "広場", "灯原のいま・意見・案の歩み", "hiroba.html")], cols=5)}
     <a class="sp-band" href="support.html">
@@ -1738,10 +1737,10 @@ events = f'''<div class="hero">
   <div class="garland" data-garland aria-hidden="true" style="margin-top:8px"></div>
   <div class="wrap phead" id="content" style="padding-top:8px">
     <h1 class="disp h1-sub">毎週土曜21時は、夜祭。</h1>
-    <p class="lead">この時間にログインすれば、かならずだれかがいます。人数がそろうと、週替わりのゲームが自動で始まります。</p>
+    <p class="lead">この時間にログインすれば、かならずだれかがいます。人数がそろうと「祭の町」に集まって、遊びを3つ続けて遊びます。</p>
     <div style="display:flex;flex-wrap:wrap;gap:32px 56px;align-items:flex-end;margin-top:32px">
       <div><p class="depth">次の夜祭</p><p class="disp" style="font-size:clamp(26px,3.4vw,40px);line-height:1.3;margin:6px 0 14px" data-fest-date>夜祭は毎週土曜 21:00</p>{cd("fest", "次の夜祭まで")}</div>
-      <div class="pn" style="flex:1 1 320px;min-width:0;background:rgba(10,8,30,.6)"><p class="mu" style="font-size:14px;font-weight:700">この日のゲーム</p><h2 class="disp" style="margin:6px 0 8px;font-size:30px;line-height:1.3;color:#F6B8CE" data-fest-game>週替わりで6種類</h2><p style="font-size:16px" data-fest-desc>灯籠リレー、闇かくれんぼ、建築早押し、夜明けまで、釣り大会、夜狩り。</p></div>
+      <div class="pn" style="flex:1 1 320px;min-width:0;background:rgba(10,8,30,.6)"><p class="mu" style="font-size:14px;font-weight:700">この日の遊び</p><h2 class="disp" style="margin:6px 0 8px;font-size:30px;line-height:1.3;color:#F6B8CE" data-fest-game>今週の3つの遊び</h2><p style="font-size:16px" data-fest-desc>遊びを3つ続けて、合計の点で順位。最後は櫓の上で表彰。</p></div>
     </div>
   </div>
 </div>
@@ -1750,27 +1749,28 @@ events = f'''<div class="hero">
   <div class="wrap">
     <p class="depth">始まり方</p>
     <h2 class="disp h2">何もしなければ、参加です。</h2>
-    {steps([("clock", "#F29BB8", "21時、120秒の募集", "画面の上にバー"), ("people", "#F2B544", "そのまま待つ", "見送るなら <span class=\"kbd\">/yomatsuri out</span>"), ("bolt", "#6FD39A", "そろえば自動で開始", "いる人の4割（最大8人）"), ("map", "#5AAAFF", "専用の会場へ移動", "終われば元の場所・持ち物に戻る")])}
+    {steps([("clock", "#F29BB8", "21時、120秒の募集", "画面の上にバー"), ("people", "#F2B544", "そのまま待つ", "見送るなら <span class=\"kbd\">/yomatsuri out</span>"), ("bolt", "#6FD39A", "そろえば自動で開始", "いる人の4割（最大8人）"), ("map", "#5AAAFF", "祭の町へ移動", "3つ遊んで表彰。終われば元の場所・持ち物に戻る")])}
     <h3 class="disp vh3">始まるのに必要な人数</h3>
-    {bars([("5人いるとき", 4, "#F29BB8", "ゲームによる", "2〜4人"), ("10人", 4, "#F29BB8"), ("15人", 6, "#F29BB8"), ("20人〜", 8, "#F29BB8")], unit="人", maxv=8)}
+    {bars([("5人いるとき", 2, "#F29BB8"), ("10人", 4, "#F29BB8"), ("15人", 6, "#F29BB8"), ("20人〜", 8, "#F29BB8")], unit="人", maxv=8)}
   </div>
 </section>
 
 <section class="stratum s-dusk" id="games">
   <div class="edge"></div>
   <div class="wrap">
-    <p class="depth">6週でひとまわり</p>
-    <h2 class="disp h2">ゲームは、毎週かわる。</h2>
-    <p class="lead">苦手なゲームの週があっても、次の週は別の遊びです。</p>
+    <p class="depth">祭の夜</p>
+    <h2 class="disp h2">3つ遊んで、合計で決まる。</h2>
+    <p class="lead">遊びごとの順位で「祭の点」。苦手な遊びがあっても、ほかの2つで取りかえせます。</p>
+    {bars([("1位", 10, "#FFD98A"), ("2位", 8, "#F2B544"), ("3位", 7, "#F29BB8"), ("4位", 6, "#C79BFF"), ("5位", 5, "#9C8CFF"), ("参加するだけで", 2, "#6FD39A")], unit="点", maxv=10)}
+    <h3 class="disp vh3">5つの遊び（毎週3つ）</h3>
     <ul class="vgames" data-rot>
-      <li data-g="0" style="--c:#F2B544">{ic("lantern", "#F2B544", 56)}<h3 class="disp">灯籠リレー</h3><p>紅組と藍組。先に光の道を通した組の勝ち</p><span class="vtags"><span class="vtag">{ic("clock", "#F2B544")}12分</span><span class="vtag">{ic("people", "#F2B544")}4人から</span></span></li>
-      <li data-g="1" style="--c:#9C8CFF">{ic("eye", "#9C8CFF", 56)}<h3 class="disp">闇かくれんぼ</h3><p>5人に1人が鬼。朝まで隠れきれば勝ち</p><span class="vtags"><span class="vtag">{ic("clock", "#9C8CFF")}8分</span><span class="vtag">{ic("people", "#9C8CFF")}4人から</span></span></li>
-      <li data-g="2" style="--c:#6FD39A">{ic("hammer", "#6FD39A", 56)}<h3 class="disp">建築早押し</h3><p>1人1区画・材料は好きなだけ。15分で建てて投票</p><span class="vtags"><span class="vtag">{ic("clock", "#6FD39A")}15分</span><span class="vtag">{ic("people", "#6FD39A")}3人から</span></span></li>
-      <li data-g="3" style="--c:#E0453A">{ic("moon", "#E0453A", 56)}<h3 class="disp">夜明けまで</h3><p>会場にだけ敵の波。倒れたら脱落、朝まで生き延びる</p><span class="vtags"><span class="vtag">{ic("clock", "#E0453A")}10分</span><span class="vtag">{ic("people", "#E0453A")}2人から</span></span></li>
-      <li data-g="4" style="--c:#4FD8C8">{ic("fish", "#4FD8C8", 56)}<h3 class="disp">釣り大会</h3><p>珍しく大きい魚ほど高い点。上位3人に灯銭の賞金。どこの水辺でも</p><span class="vtags"><span class="vtag">{ic("clock", "#4FD8C8")}8分</span><span class="vtag">{ic("people", "#4FD8C8")}2人から</span></span></li>
-      <li data-g="5" style="--c:#E9824A">{ic("sword", "#E9824A", 56)}<h3 class="disp">夜狩り</h3><p>夜の敵を倒した数を競う。上位3人に灯銭の賞金</p><span class="vtags"><span class="vtag">{ic("clock", "#E9824A")}8分</span><span class="vtag">{ic("people", "#E9824A")}2人から</span></span></li>
+      <li data-g="0" style="--c:#5AAAFF">{ic("flag", "#5AAAFF", 56)}<h3 class="disp">灯取り合戦</h3><p>赤と青の組。雪玉で灯の柱を自分の色に。持っている柱の数だけ点</p><span class="vtags"><span class="vtag">{ic("clock", "#5AAAFF")}4分</span><span class="vtag">{ic("people", "#5AAAFF")}組の遊び</span></span></li>
+      <li data-g="1" style="--c:#F29BB8">{ic("warn", "#F29BB8", 56)}<h3 class="disp">消える床</h3><p>踏んだ床は消える。落ちずに最後まで残れ。3回戦</p><span class="vtags"><span class="vtag">{ic("clock", "#F29BB8")}4分</span><span class="vtag">{ic("people", "#F29BB8")}ひとりずつ</span></span></li>
+      <li data-g="2" style="--c:#9C8CFF">{ic("eye", "#9C8CFF", 56)}<h3 class="disp">闇かくれんぼ</h3><p>捕まると鬼になる。隠れきるか、鬼でたくさん捕まえる</p><span class="vtags"><span class="vtag">{ic("clock", "#9C8CFF")}5分</span><span class="vtag">{ic("people", "#9C8CFF")}鬼ふやし</span></span></li>
+      <li data-g="3" style="--c:#E0453A">{ic("moon", "#E0453A", 56)}<h3 class="disp">夜明けまで</h3><p>敵の波から生き延びる。倒れても仲間が起こせる。最後に夜の主</p><span class="vtags"><span class="vtag">{ic("clock", "#E0453A")}5分</span><span class="vtag">{ic("people", "#E0453A")}力を合わせる</span></span></li>
+      <li data-g="4" style="--c:#F2B544">{ic("path", "#F2B544", 56)}<h3 class="disp">灯籠かけっこ</h3><p>屋台・飛び石・屋根・赤い橋の道を、いちばん先に走りきる</p><span class="vtags"><span class="vtag">{ic("clock", "#F2B544")}3分半</span><span class="vtag">{ic("people", "#F2B544")}ひとりずつ</span></span></li>
     </ul>
-    {more("くわしく：6つのゲーム", "<p><b>専用の会場で</b>：会場で遊ぶ4つは、始まるとみんなで夜祭だけの世界へ移ります。いつも真夜中で、広場（建築早押し・夜明けまで）・夜の村（闇かくれんぼ。小屋・干し草・生け垣のあいだに隠れる）・灯籠リレーの野原（小川と丘をこえて終点へ）があります。終われば、元の場所へ戻ります。</p><p><b>全員同じ条件で</b>：会場で遊ぶ4つ（灯籠リレー・闇かくれんぼ・建築早押し・夜明けまで）は、始まるときに持ち物を預かり、全員に同じ道具を配ります。技・紋・職のバフは止まり、コマンドは夜祭とあいさつだけ。終わる・抜ける・脱落すると、持ち物も場所も元に戻ります（サーバーが落ちても、次に入ったときに戻ります）。</p><p><b>灯籠リレー</b>：出発点から終点まで、自分の組の灯籠だけで光の道を通します。「祭の灯籠」が16個ずつ配られ、祭が終わると消えます。</p><p><b>闇かくれんぼ</b>：鬼は最初の30秒動けません。触れられたら負け、範囲の外に出ても負け。頭の上の名前は消えます。灯籠を置くと10秒間、体が光ります。</p><p><b>建築早押し</b>：広場のまわりに1人1区画（光のふちの中）。材料は好きなだけ使えます（クリエイティブ）。お題（灯台・橋・屋台など）を建て、最後は空を飛んで見て回り、投票の画面で1票（<span class=\"kbd\">/yomatsuri</span> からも開けます）。建物は投票のあとで片づきます。</p><p><b>夜明けまで</b>：全員同じ鉄の装備で。会場のまわりにだけ、時間がたつほど大きな敵の波が来ます（サーバー全体の朱月にはなりません）。倒れたら脱落、会場から離れても脱落。</p><p><b>釣り大会</b>：会場はありません。いまいる場所の水辺で釣ります。画面の上に、上位3人と数が出ます。途中参加できます。</p><p><b>夜狩り</b>：会場はありません。倒した夜の敵を数えます（スポナーから出た敵は数えません）。途中参加できます。</p>")}
+    {more("くわしく：祭の町と5つの遊び", "<p><b>祭の町</b>：夜祭だけの世界にある、いつも真夜中の町です。まん中に櫓（太鼓と表彰台）、まわりに屋台通り（金魚すくい・りんご飴・焼きそば・射的・お面・綿あめ・かき氷・風鈴）、提灯の綱、池と赤い橋。鳥居の先に5つの遊びの場があります。夜祭のないときも <span class=\"kbd\">/yomatsuri visit</span> で見学できます。</p><p><b>全員同じ条件で</b>：始まるときに持ち物を預かり、全員に同じ道具を配ります。技・紋・職のバフは止まり、コマンドは夜祭とあいさつだけ。終わる・抜けると、持ち物も場所も元に戻ります（サーバーが落ちても、次に入ったときに戻ります）。統合版でも、歩く・走る・跳ぶ・たたく・投げるだけで遊べます。</p><p><b>灯取り合戦</b>：赤と青の組に分かれ、雪玉（6秒ごとに補充）で灯の柱を当てて自分の色に。5秒ごとに、持っている柱の数だけ組の点が入り、最後の30秒は2倍。大きな柱は3本ぶん。雪玉が当たった相手は押されます。勝った組の全員が上の順位です。</p><p><b>消える床</b>：踏んだ床は赤くなって、すぐ消えます。床は2段。落ちたら見物席へ。最後の25秒は外から床がせまります。3回戦で、残った人ほど点が多い。</p><p><b>闇かくれんぼ</b>：はじめは5人に1人が鬼（最初の20秒は動けない）。触れられると鬼になり、鬼はどんどんふえます。隠れている人は1秒ごとに点、最後まで隠れきるとさらに点。鬼は捕まえるたびに点。最後の1分は、隠れている人が15秒ごとに光ります。</p><p><b>夜明けまで</b>：全員同じ鉄の装備で、砦の中で敵の波を待ちます。波は45秒ごとに強くなり、残り1分で「夜の主」が来ます。倒れると25秒、その場で動けなくなり、仲間がそばでしゃがんで3秒で起こせます。間に合わなければ見物に。立っている時間・倒した敵・夜の主で点。</p><p><b>灯籠かけっこ</b>：屋台のすき間・池の飛び石・はね台・屋根の上・曲がった赤い橋・灯籠のトンネルをこえて、鳥居のゴールへ。落ちたら、最後にくぐった印から。1人ゴールすると、残りは45秒。</p>")}
   </div>
 </section>
 
@@ -1784,7 +1784,7 @@ events = f'''<div class="hero">
       <div class="vgrow"><h3 class="disp vh3" style="margin-top:0">参加した回数で、色がふえる</h3>
         <div class="vcolors"><span style="--c:#F29BB8"><i></i><b>桜</b><small>5回</small></span><span style="--c:#8FC3E8"><i></i><b>水縹</b><small>10回</small></span><span style="--c:#8BD18F"><i></i><b>若竹</b><small>20回</small></span></div>
         <p class="mu" style="font-size:14px;margin-top:10px">勝ち負けは関係なし。参加した回数だけ。</p></div>
-      <div class="vgrow">{cards([("people", "#6FD39A", "最後まで遊んだ全員に", "灯銭 10（どの種目でも）"), ("star", "#F2B544", "勝った人に", "灯銭 +20・次の夜祭まで名前の横に ✦"), ("fish", "#4FD8C8", "釣り大会・夜狩りだけ", "上位3人に賞金 300・150・80 銭（同じ数なら同じ順位）"), ("trophy", "#F29BB8", "実績「祭の章」", "全種で勝つ・50回勝つ など")], cols=2)}</div>
+      <div class="vgrow">{cards([("people", "#6FD39A", "最後まで遊んだ全員に", "灯銭 10"), ("star", "#F2B544", "今夜の1番に", "灯銭 +20・次の夜祭まで名前の横に ✦"), ("trophy", "#FFD98A", "合計の上位3人に", "櫓の上で表彰・賞金 300・150・80 銭（同じ点なら同じ順位）"), ("book", "#F29BB8", "実績「祭の章」", "遊びごとに1位・5種類で1位・50回1番 など")], cols=2)}</div>
     </div>
     <p class="mu" style="font-size:14px;margin-top:14px">参加と勝ちの灯銭は、1日に稼げる灯銭の上限（100）に数えます。賞金は上限の外です。</p>
   </div>
@@ -1795,7 +1795,7 @@ events = f'''<div class="hero">
   <div class="wrap">
     <p class="depth">シーズン1の予定</p>
     <h2 class="disp h2">おぼえておく夜。</h2>
-    {timeline([("11月7日", "flag", "#F2B544", "開幕の夜", "全員に「はじまりの灯」"), ("毎週土曜", "star", "#F29BB8", "夜祭", "21時から、週替わり"), ("7夜ごと", "moon", "#E0453A", "朱月の夜", "現実でおよそ3時間ごと"), ("12月12日（予定）", "trophy", "#FFD98A", "大夜祭", "全員でひとつの光の道を")])}
+    {timeline([("11月7日", "flag", "#F2B544", "開幕の夜", "全員に「はじまりの灯」"), ("毎週土曜", "star", "#F29BB8", "夜祭", "21時から、遊びを3つ"), ("7夜ごと", "moon", "#E0453A", "朱月の夜", "現実でおよそ3時間ごと"), ("12月12日（予定）", "trophy", "#FFD98A", "大夜祭", "全員でひとつの光の道を")])}
   </div>
 </section>
 '''
@@ -3913,7 +3913,7 @@ _WORDS = [
         ("ブロック倉庫", "ぶろっくそうこ", "同じブロックは1山だけ持ち歩き、のこりは自分だけの倉庫へ。置けば手に補充されます。", "commands.html"),
     ]),
     ("祭", "#D98CFF", "遊びの場", "どれも、専用の会場へ飛んで遊びます。", [
-        ("夜祭", "よまつり", "毎週の決まった時刻に、人数がそろうと始まる週替わりのゲーム。", "events.html"),
+        ("夜祭", "よまつり", "毎週の決まった時刻に、人数がそろうと始まるみんなの遊び。祭の町で3つ続けて遊び、合計の点で順位を決める。", "events.html"),
         ("ボス", "ぼす", "章ごとのボスを順に倒していく、強い敵との戦い。技はかならず予告されます。", "guide-boss.html"),
         ("カジノ", "かじの", "スロット・大輪・灯魚レース・遊技卓の7つの遊び。台を右クリックするだけで遊べます。", "guide-casino.html"),
         ("遊技卓", "ゆうぎたく", "カジノの緑の台。宝箱・けずり札・灯喰い探し・灯籠あげ・塔のぼり・玉おとし・大小を、ひとりずつの画面で（何人でも同時に）。/casino asobi", "guide-casino.html"),
@@ -4262,7 +4262,7 @@ PAGES = [
     ("start.html", "はじめる｜灯原", "灯原への入り方を機種別に。Java版、スマホ、Windows、Switch・PS・Xbox。最初の夜の過ごし方と、よくある質問。", start),
     ("guide.html", "遊び方｜灯原", f"灯原のしくみを{len(CH)}の章で。灯籠と光の道、昼4分・夜24分の長い夜、灯りを消しに来る灯喰い、8つの加護、10の道・130の技「技」、327種の灯魚と釣り、{len(HM['defs'])}の特別な付呪「紋」、880の進捗「実績」、名前つき灯籠と灯りの色、仲間と開く里と5つの職「里」、仲間。", guide),
 ] + [(f"guide-{c['id']}.html", f"{c['t']}｜遊び方｜灯原", c['desc'], chapter_page(k)) for k, c in enumerate(CH)] + [
-    ("events.html", "夜祭｜灯原", "毎週土曜21時。120秒の募集で人数がそろえば自動で始まる、週替わり6種のゲーム。灯籠リレー、闇かくれんぼ、建築早押し、夜明けまで、釣り大会、夜狩り。", events),
+    ("events.html", "夜祭｜灯原", "毎週土曜21時。人数がそろえば「祭の町」で遊びを3つ続けて、合計の点で順位。灯取り合戦・消える床・闇かくれんぼ・夜明けまで・灯籠かけっこから毎週3つ。", events),
     ("playstyle.html", "遊び方を選ぶ｜灯原", "みんなで・身内で・ひとりで。3つの遊び方ごとのマニュアル。はじめの5つ、よく使うコマンド、コツ、気をつけること。", playstyle()),
     ("rules.html", "きまり｜灯原", "灯原のきまり。してはいけないこと、しくみで守られていること、困ったときの連絡先、保護者の方へ。", rules),
 ] + WIKI_PAGES + AK_PAGES + HM_PAGES + HS_PAGES + [
