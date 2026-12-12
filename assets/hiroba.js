@@ -78,11 +78,121 @@
     a.setAttribute('aria-hidden', 'true');
     return a;
   }
-  function reveal(nodes) {
-    nodes.forEach(function (n, i) {
-      if (RM) { n.classList.add('in'); return; }
-      n.style.transitionDelay = Math.min(i, 10) * 45 + 'ms';
-      requestAnimationFrame(function () { requestAnimationFrame(function () { n.classList.add('in'); }); });
+  // ───────── 見えたら出す・灯す ─────────
+  // 画面に入ったものから順に出す（同じときに入ったものは少しずつずらす）。出たときに、帯をのばし数を数える。
+  var IO = !RM && 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
+    var k = 0;
+    es.forEach(function (e) {
+      if (!e.isIntersecting) return;
+      IO.unobserve(e.target);
+      show(e.target, Math.min(k++, 8) * 70);
+    });
+  }, { rootMargin: '0px 0px -8% 0px', threshold: 0.12 }) : null;
+  function show(n, delay) {
+    n.style.transitionDelay = delay ? delay + 'ms' : '';
+    n.classList.add('in');
+    setTimeout(function () { kick(n); }, (delay || 0) + 120);
+  }
+  function reveal(nodes, now) {
+    nodes.forEach(function (n) {
+      if (n.classList.contains('in')) return;
+      if (!IO || now) { n.classList.add('in'); kick(n); return; }
+      IO.observe(n);
+    });
+    trailLayout();
+  }
+  function kick(n) {
+    $$('[data-to]', n).forEach(function (f) { f.style.transform = 'translateX(' + (Number(f.getAttribute('data-to')) * 100 - 100) + '%)'; });
+    $$('[data-n]', n).concat(n.hasAttribute('data-n') ? [n] : []).forEach(count);
+  }
+  /** 数え上げ（0 から目の数まで、はじめ速く終わりゆっくり）。 */
+  function count(b) {
+    var to = Number(b.getAttribute('data-n'));
+    b.removeAttribute('data-n');
+    if (RM || !(to > 0)) { b.textContent = to.toLocaleString(); return; }
+    var t0 = performance.now(), dur = Math.min(1400, 600 + to * 8);
+    (function step(t) {
+      var x = Math.min(1, (t - t0) / dur), v = Math.round(to * (1 - Math.pow(2, -10 * x)));
+      b.textContent = (x >= 1 ? to : v).toLocaleString();
+      if (x < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  /** 数を数え上げで出す札：はじめは 0 を見せ、出たときに数える。 */
+  function num(tag, cls, n) {
+    var b = el(tag, cls, RM ? Number(n).toLocaleString() : '0');
+    if (!RM) b.setAttribute('data-n', String(n));
+    return b;
+  }
+
+  // ───────── 火の粉（押したところから舞い上がる） ─────────
+  function embers(x, y, n) {
+    if (RM || !document.body.animate) return;
+    for (var i = 0; i < (n || 12); i++) {
+      var e = document.body.appendChild(el('i', 'hb-ember'));
+      var dx = (Math.random() - 0.5) * 70, dy = -50 - Math.random() * 70, s = 0.6 + Math.random() * 0.9;
+      var a = e.animate([
+        { transform: 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')', opacity: 1 },
+        { transform: 'translate(' + (x + dx * 0.6) + 'px,' + (y + dy * 0.7) + 'px) scale(' + s * 0.9 + ')', opacity: 0.9, offset: 0.55 },
+        { transform: 'translate(' + (x + dx) + 'px,' + (y + dy) + 'px) scale(.2)', opacity: 0 },
+      ], { duration: 650 + Math.random() * 450, easing: 'cubic-bezier(.16,1,.3,1)' });
+      a.onfinish = drop(e);
+    }
+  }
+  function drop(node) { return function () { if (node.parentNode) node.parentNode.removeChild(node); }; }
+
+  // ───────── 灯の道（見出しをつなぐ光の筋） ─────────
+  var TR = null;
+  function trail() {
+    var heads = $$('.hb-ph, .hb-block > h2').map(function (h) { return h.classList.contains('hb-ph') ? h : h.parentNode; });
+    if (!TR) {
+      TR = { box: el('div', 'hb-trail'), line: el('i', 'hb-trail-line'), fill: el('i', 'hb-trail-fill'), nodes: [], heads: [], ys: [] };
+      TR.box.setAttribute('aria-hidden', 'true');
+      TR.line.appendChild(TR.fill);
+      TR.box.appendChild(TR.line);
+      root.insertBefore(TR.box, root.firstChild);
+      var tick = false;
+      addEventListener('scroll', function () { if (!tick) { tick = true; requestAnimationFrame(function () { tick = false; trailMove(); }); } }, { passive: true });
+      addEventListener('resize', trailLayout);
+      if ('ResizeObserver' in window) new ResizeObserver(trailLayout).observe(root);
+    }
+    TR.heads = heads;
+    while (TR.nodes.length < heads.length) TR.nodes.push(TR.box.appendChild(el('i', 'hb-node')));
+    while (TR.nodes.length > heads.length) { var x = TR.nodes.pop(); x.parentNode.removeChild(x); }
+    trailLayout();
+  }
+  var lay = false;
+  function trailLayout() {
+    if (!TR || lay) return;
+    lay = true;
+    requestAnimationFrame(function () {
+      lay = false;
+      var rr = root.getBoundingClientRect(), ys = [], x = 0;
+      TR.heads.forEach(function (h, i) {
+        var hr = (h.querySelector('.hb-kicker') || h.firstElementChild || h).getBoundingClientRect();
+        var gap = hr.left - rr.left;
+        x = gap >= 64 ? gap - 34 : gap / 2;
+        ys.push(hr.top - rr.top + hr.height / 2);
+        TR.nodes[i].style.transform = 'translate(' + x + 'px,' + ys[i] + 'px)';
+      });
+      TR.ys = ys;
+      var ok = ys.length > 1 && x >= 24; // 狭い画面では線を出さず、見出しだけ灯す
+      TR.box.hidden = !ok;
+      if (ok) TR.line.style.cssText = 'left:' + x + 'px;top:' + ys[0] + 'px;height:' + (ys[ys.length - 1] - ys[0]) + 'px';
+      trailMove();
+    });
+  }
+  function trailMove() {
+    if (!TR || !TR.ys.length) return;
+    var top = root.getBoundingClientRect().top, probe = innerHeight * 0.62 - top, ys = TR.ys;
+    var p = RM ? 1 : Math.max(0, Math.min(1, (probe - ys[0]) / Math.max(1, ys[ys.length - 1] - ys[0])));
+    if (innerHeight + scrollY >= document.documentElement.scrollHeight - 4) p = 1; // いちばん下まで来たら全部
+    TR.fill.style.transform = 'scaleY(' + p + ')';
+    var lastY = ys[0] + p * (ys[ys.length - 1] - ys[0]);
+    ys.forEach(function (y, i) {
+      if (TR.nodes[i].classList.contains('lit')) return;
+      if (y > lastY + 1 && !(i === 0 && probe >= y)) return;
+      TR.nodes[i].classList.add('lit');
+      TR.heads[i].classList.add('lit');
     });
   }
 
@@ -142,8 +252,9 @@
       loadRoad();
     });
     $$('.hb-door').forEach(function (n) { n.addEventListener('pointermove', function (e) { var r = n.getBoundingClientRect(); n.style.setProperty('--mx', e.clientX - r.left + 'px'); n.style.setProperty('--my', e.clientY - r.top + 'px'); }); });
-    reveal($$('.hb-door'));
+    reveal($$('.hb-door'), true);
     reveal($$('.hb-tier'));
+    trail();
     api('/api/state').then(function (s) {
       var k = $('[data-k="iken"]');
       if (k) k.textContent = '声 ' + s.voices + '・案 ' + s.ideas.length;
@@ -172,16 +283,16 @@
         var t = el('div', 'hb-tile' + (cls ? ' ' + cls : ''));
         var i = el('span', 'hb-tile-ic');
         i.innerHTML = ICON[ic] || '';
-        add(t, i, add(el('div'), el('b', null, big), el('span', null, label), sub ? el('small', null, sub) : null));
+        add(t, i, add(el('div'), typeof big === 'number' ? num('b', null, big) : el('b', null, big), el('span', null, label), sub ? el('small', null, sub) : null));
         tiles.appendChild(t);
       }
       if (g) {
-        tile('people', String(g.online || 0), 'いま遊んでいる人', g.max ? g.max + ' 人まで' : '');
+        tile('people', g.online || 0, 'いま遊んでいる人', g.max ? g.max + ' 人まで' : '');
         if (g.night) {
           var n = g.night;
           tile('moon', '第' + n.number + '夜', n.blood ? '朱月の夜' : n.night ? '夜' : '昼', (n.night ? '夜明けまで ' : '夜まで ') + n.minutes + ' 分' + (n.blood ? '' : '・朱月まで ' + n.untilBlood + ' 夜'), n.blood ? 't-blood' : n.night ? 't-night' : 't-day');
         }
-        if (g.lanterns != null) tile('lantern', g.lanterns.toLocaleString(), 'ともっている灯籠', 'みんなが置いた数');
+        if (g.lanterns != null) tile('lantern', Number(g.lanterns), 'ともっている灯籠', 'みんなが置いた数');
         if (g.festival) {
           var f = g.festival, when = '';
           if (f.phase && f.phase !== 'IDLE') when = 'いま開いています';
@@ -189,7 +300,7 @@
           tile('fest', f.game || '夜祭', '次の夜祭', when, 't-txt');
         }
       }
-      tile('quill', String(h.ideas || 0), 'みんなの案', '公式 ' + (h.official || 0) + '・入った ' + (h.done || 0));
+      tile('quill', h.ideas || 0, 'みんなの案', '公式 ' + (h.official || 0) + '・入った ' + (h.done || 0));
       box.appendChild(tiles);
       if (g && g.ranking) {
         var rk = el('div', 'hb-ranks');
@@ -208,9 +319,12 @@
   }
 
   // 運営からの問い
+  var pollsShown = false;
   function loadPolls() {
     api('/api/polls').then(function (d) {
       var box = $('[data-polls]');
+      var again = pollsShown;
+      pollsShown = true;
       box.textContent = '';
       if (d.admin) box.appendChild(pollForm());
       if (!d.polls.length) { box.appendChild(el('p', 'hb-empty', 'いまは問いがありません。')); return; }
@@ -229,10 +343,12 @@
           if (p.counts) {
             var pct = p.total ? Math.round(p.counts[i] * 100 / p.total) : 0;
             b.appendChild(el('b', null, pct + '%'));
-            requestAnimationFrame(function () { fill.style.transform = 'scaleX(' + pct / 100 + ')'; });
+            fill.setAttribute('data-to', String(pct / 100));
           }
-          b.addEventListener('click', function () {
+          b.addEventListener('click', function (ev) {
             if (!token()) { login(); return; }
+            var br = b.getBoundingClientRect();
+            embers(ev.clientX || br.left + 40, ev.clientY || br.top + br.height / 2);
             api('/api/vote', { poll: p.id, choice: i }).then(function () { toast(p.mine == null ? '答えました。' : '選び直しました。'); loadPolls(); }, function (e) { toast(e.message, true); });
           });
           ul.appendChild(b);
@@ -247,7 +363,7 @@
         }
         box.appendChild(c);
       });
-      reveal($$('.hb-poll'));
+      reveal($$('.hb-poll'), again);
     }, function () { $('[data-polls]').textContent = '読みこめませんでした。'; });
   }
   function left(t) {
@@ -335,9 +451,9 @@
       if (d.profile) box.appendChild(gameBlock(d.profile));
       // 数
       box.appendChild(add(el('div', 'hb-nums'),
-        add(el('div', 'hb-num'), el('b', null, String(d.posts + d.votes)), el('span', null, '声・案・答え')),
-        add(el('div', 'hb-num'), el('b', null, String(d.reacts)), el('span', null, '集まった灯り')),
-        add(el('div', 'hb-num'), el('b', null, String(d.rewards.length)), el('span', null, '届いたお礼'))));
+        add(el('div', 'hb-num'), num('b', null, d.posts + d.votes), el('span', null, '声・案・答え')),
+        add(el('div', 'hb-num'), num('b', null, d.reacts), el('span', null, '集まった灯り')),
+        add(el('div', 'hb-num'), num('b', null, d.rewards.length), el('span', null, '届いたお礼'))));
       // 段
       var steps = el('ol', 'hb-steps');
       d.steps.forEach(function (s, i) {
@@ -347,7 +463,7 @@
         bar.appendChild(fill);
         add(li, el('span', 'hb-step-n disp', ['一', '二', '三'][i]), add(el('div'), el('b', null, s.title), el('small', null, s.done ? 'とどいた' : 'あと ' + (s.need - s.have) + ' の' + s.unit)), bar);
         steps.appendChild(li);
-        requestAnimationFrame(function () { fill.style.transform = 'scaleX(' + Math.min(1, s.have / s.need) + ')'; });
+        fill.setAttribute('data-to', String(Math.min(1, s.have / s.need)));
       });
       box.appendChild(add(el('section', 'hb-block'), el('h2', 'disp', 'お礼の段'), steps));
       // お礼
@@ -396,6 +512,7 @@
       });
       box.appendChild(add(el('section', 'hb-block'), el('h2', 'disp', 'いまの機能への声'), vl));
       reveal($$('.hb-block, .hb-link, .hb-nums'));
+      trail();
     }, function (e) {
       if (e.status === 401) { meBar(null, '自分の帳面は、ログインした人だけが見られます。'); box.textContent = ''; return; }
       box.textContent = '';
