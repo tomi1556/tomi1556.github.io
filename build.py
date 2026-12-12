@@ -53,7 +53,7 @@ def mokuji():
         ("遊び方", [("guide.html", "遊び方のはじめ")] + [(f"guide-{c['id']}.html", c["t"]) for c in CH]),
         ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚図鑑"), ("wiki-build.html", "技の組み立て"), ("wiki-combo.html", "合わせ技と熟練"), ("wiki-hiden.html", "秘伝"), ("wiki-ude.html", "腕試し")]),
         ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("characters.html", "ひとびと"), ("playstyle.html", "遊び方を選ぶ"), ("rules.html", "きまり"), ("support.html", "支える")]),
-        ("広場", [("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("board.html", "掲示板"), ("techo.html", "自分の帳面")]),
+        ("広場", [("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("hiroba.html#ayumi", "案の歩み"), ("hiroba.html#toi", "運営からの問い"), ("techo.html", "自分の帳面")]),
     ]
     cols = "".join(f'<div class="mk-g"><h2>{h}</h2><ul>' + "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in items) + "</ul></div>" for h, items in groups)
     return f'''<div class="mk" id="mokuji" hidden><div class="wrap mk-in"><div class="mk-top"><b>もくじ</b><button type="button" class="mk-s" data-qs>ことばで探す</button><button type="button" class="mk-x" data-mk-x aria-label="とじる">×</button></div><div class="mk-cols">{cols}</div></div></div>'''
@@ -82,7 +82,7 @@ def footer():
         ("はじめる", [("start.html#join", "入り方"), ("start.html#first", "最初の夜"), ("playstyle.html", "遊び方を選ぶ"), ("commands.html", "コマンド一覧"), ("words.html", "ことばの辞典"), ("start.html#faq", "よくある質問")]),
         ("遊び方", None),
         ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚 Wiki（図鑑）")]),
-        ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("patch.html", "更新のお知らせ"), ("characters.html", "ひとびと"), ("rules.html", "きまり"), ("hiroba.html", "広場"), ("board.html", "掲示板"), ("support.html", "支える"), (DISCORD, "Discord")]),
+        ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("patch.html", "更新のお知らせ"), ("characters.html", "ひとびと"), ("rules.html", "きまり"), ("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("support.html", "支える"), (DISCORD, "Discord")]),
     ]
     cm = ""
     for h, items in cols:
@@ -118,7 +118,6 @@ RIDGE = {
     "404.html": dict(seed=7, cast=[("hino", 12, True)], say=("hino", "あれ……こっちは闇の中だ。"), eaters=(40,)),
     "characters.html": dict(seed=8, cast=[("hino", 6, True), ("momo", 13, False), ("sora", 20, True), ("waka", 27, False), ("shino", 34, True), ("yuki", 41, False)], lamps=4),
     "hiroba.html": dict(seed=14, cast=[("momo", 9, True), ("sora", 33, False)], say=("momo", "書いた声は、ちゃんと届くよ。")),
-    "board.html": dict(seed=15, cast=[("waka", 9, True)], say=("waka", "いっしょに遊ぶ人、さがしてみよう。")),
     "techo.html": dict(seed=16, cast=[("yuki", 9, True)], say=("yuki", "あなたの足あと、ここに残してあるよ。")),
     "satos.html": dict(seed=13, cast=[("hino", 9, True), ("waka", 30, False)], say=("hino", "どの里にも、灯りの物語があるんだ。")),
     "words.html": dict(seed=12, cast=[("yuki", 9, True)], say=("yuki", "分からないことばは、ここで探してね。")),
@@ -185,7 +184,7 @@ def sup_mark(i, size=18, cls="supm"):
 
 
 def page(file, title, desc, body, hero_min=""):
-    cur = file if file in dict(NAV) else "hiroba.html" if file in ("iken.html", "board.html", "techo.html", "satos.html") else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
+    cur = file if file in dict(NAV) else "hiroba.html" if file in ("iken.html", "techo.html", "satos.html") else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
     body = _with_ridge(file, body)
     url = SITE + ("/" if file == "index.html" else "/" + file)
     is_top = file == "index.html"
@@ -641,7 +640,7 @@ index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
             ("book", "#5AAAFF", "遊び方", "灯籠・夜・技・里・市…13の章", "guide.html"),
             ("star", "#F29BB8", "夜祭", "毎週土曜21時、週替わりのゲーム", "events.html"),
             ("shield", "#6FD39A", "きまり", "してはいけないこと・困ったとき", "rules.html"),
-            ("chat", "#9C8CFF", "広場", "意見・掲示板・自分の帳面", "hiroba.html")], cols=5)}
+            ("chat", "#9C8CFF", "広場", "灯原のいま・意見・案の歩み", "hiroba.html")], cols=5)}
     <a class="sp-band" href="support.html">
       <span class="sp-band-ic" aria-hidden="true">{icon("support.html")}</span>
       <span class="sp-band-t"><b>灯原を、支える。</b><small>寄付は Discord から PayPay で。お礼は名前の印と「支え手の壁」だけ。強さには関わりません。</small></span>
@@ -4186,7 +4185,7 @@ def _hb_root(page, inner):
 <script src="assets/hiroba.js?v={_HB_V}" defer></script>'''
 
 
-_HB_TIERS = [("一", "灯原の声", "はじめて声か案を出す", "称号"),
+_HB_TIERS = [("一", "灯原の声", "はじめて声か案を出す（問いに答えるのも）", "称号"),
              ("二", "人に灯す", "自分の声への「わかる」と、案への「灯す」が 10", "称号"),
              ("三", "みんなの灯", "同じく 30", "金色の称号"),
              ("公", "灯原をつくった人", "自分の案が、灯原の公式になる", "称号・灯銭 500・この下の壁に名前")]
@@ -4200,10 +4199,25 @@ def hiroba_page():
     <div class="hb-me" data-me></div>
     <nav class="hb-doors" aria-label="広場の場所">
       {door("iken.html", "quill", "意見の広場", "いまの遊びへの★と声、これからの案", "iken")}
-      {door("board.html", "chat", "掲示板", "仲間さがし・売り買い・ひとこと", "board")}
-      {door("techo.html", "book", "自分の帳面", "書いたもの・集まった灯り・お礼", "techo")}
+      {door("techo.html", "book", "自分の帳面", "ゲームの自分・書いたもの・お礼", "techo")}
+      {door("#ayumi", "path", "案の歩み", "みんなの案が、灯原に入るまで", "ayumi")}
       {door("satos.html", "house", "里の一覧", "いまの里と、その物語", "satos")}
     </nav>
+  </div></section>
+  <section class="hb-sec" id="ima"><div class="wrap">
+    <header class="hb-ph"><p class="hb-kicker dot">灯原のいま</p><h2 class="disp">いまの灯原は、こんな夜。</h2>
+      <p>ゲームから数分ごとに届きます。</p></header>
+    <div class="hb-world" data-world><p class="hb-wait">読みこみ中…</p></div>
+  </div></section>
+  <section class="hb-sec" id="toi"><div class="wrap">
+    <header class="hb-ph"><p class="hb-kicker dot">問い</p><h2 class="disp">運営からの問い</h2>
+      <p>灯原のこれからを、いっしょに決めてください。1人1つ、しめきるまで何度でも選び直せます。答えると、みんなの答えが見られます。</p></header>
+    <div class="hb-polls" data-polls><p class="hb-wait">読みこみ中…</p></div>
+  </div></section>
+  <section class="hb-sec" id="ayumi"><div class="wrap">
+    <header class="hb-ph"><p class="hb-kicker dot">案の歩み</p><h2 class="disp">みんなの案が、灯原になるまで。</h2>
+      <p>公式になった案が、いまどこまで進んでいるか。運営が、考え中 → 作っている → 入った と進めます。</p></header>
+    <div class="hb-road" data-road><p class="hb-wait">読みこみ中…</p></div>
   </div></section>
   <section class="hb-sec" id="orei"><div class="wrap">
     <header class="hb-ph"><p class="hb-kicker dot">お礼</p><h2 class="disp">書いた声が、灯りになる。</h2>
@@ -4216,7 +4230,7 @@ def hiroba_page():
       <p>案が灯原の公式になった人。名前を伏せて出した案は「名なしの灯り」と書きます。</p></header>
     <div class="hb-wall" data-wall><p class="hb-wait">読みこみ中…</p></div>
   </div></section>'''
-    return _hb_hero("PLAZA", "広場", "灯原のみんなが集まる所。声を出す、仲間をさがす、自分の足あとを見る。Discord でログインして使います。") + _hb_root("hub", inner)
+    return _hb_hero("PLAZA", "広場", "灯原のいまを見る、運営の問いに答える、自分の案の行方を追う。Discord でログインして使います。") + _hb_root("hub", inner)
 
 
 def techo_page():
@@ -4224,27 +4238,7 @@ def techo_page():
     <div class="hb-me" data-me></div>
     <div data-techo><p class="hb-wait">読みこみ中…</p></div>
   </div></section>'''
-    return _hb_hero("NOTEBOOK", "自分の帳面", "書いた案と声、集まった灯り、届いたお礼。自分だけが見られます。") + _hb_root("techo", inner)
-
-
-def board_page():
-    seg = lambda v, t: f'<button type="button" data-cat="{v}" aria-pressed="{"true" if v == "" else "false"}">{t}</button>'
-    inner = f'''<section class="hb-sec"><div class="wrap">
-    <div class="hb-me" data-me></div>
-    <div class="hb-board-top">
-      <div class="hb-chips" role="group" aria-label="札の種類">{seg("", "すべて")}{seg("nakama", "仲間さがし")}{seg("baibai", "売り買い")}{seg("hitokoto", "ひとこと")}</div>
-      <button type="button" class="hb-btn" data-new>札を出す</button>
-    </div>
-    <form class="hb-form" data-form hidden autocomplete="off">
-      <div class="hb-chips" role="group" aria-label="札の種類" data-fcat>{seg("nakama", "仲間さがし").replace('aria-pressed="false"', 'aria-pressed="true"', 1)}{seg("baibai", "売り買い")}{seg("hitokoto", "ひとこと")}</div>
-      <label class="hb-lab" for="hb-t">題<span>30字まで</span></label><input id="hb-t" class="hb-in" name="title" maxlength="60" placeholder="例：夜の釣り仲間をさがしています">
-      <label class="hb-lab" for="hb-b">中身<span>400字まで</span></label><textarea id="hb-b" class="hb-in" name="body" maxlength="800" placeholder="いつ・どこで・どんな人と"></textarea>
-      <p class="hb-note">名前（Discord の表示名）つきで出ます。1日3枚まで。30日たつと並ばなくなります。ゲームの約束ごと（きまり）は、ここでも同じです。</p>
-      <div class="hb-row"><button type="button" class="hb-btn ghost" data-cancel>やめる</button><button type="submit" class="hb-btn">出す</button></div>
-    </form>
-    <div class="hb-posts" data-posts><p class="hb-wait">読みこみ中…</p></div>
-  </div></section>'''
-    return _hb_hero("BOARD", "掲示板", "仲間さがし、売り買い、ひとこと。札は30日で下がります。") + _hb_root("board", inner)
+    return _hb_hero("NOTEBOOK", "自分の帳面", "ゲームの自分、書いた案と声、集まった灯り、届いたお礼。自分だけが見られます。") + _hb_root("techo", inner)
 
 
 _HB_V = _hl.sha1((pathlib.Path(__file__).parent / "assets" / "hiroba.css").read_bytes() + (pathlib.Path(__file__).parent / "assets" / "hiroba.js").read_bytes()).hexdigest()[:8]
@@ -4268,9 +4262,8 @@ PAGES = [
     ("satos.html", "里の一覧｜灯原", "灯原のいまの里。格・民の数・土地・施設・名所・里の年代記。サーバーから自動で届きます。", satos_page),
     ("commands.html", "コマンド一覧｜灯原", "灯原のすべてのコマンド。灯原のメニュー（/menu）、灯籠と光の道（/tomoshibi）、里（/sato）、実績（/akashi）、技（/waza）、夜祭（/yomatsuri）、長い夜（/tokoyo）。", commands),
     ("iken.html", "意見の広場｜灯原", "いまの機能への★と声、これからの案。灯原をいっしょに育てる場所（Discord でログイン・名前を出さずにも書ける）。", iken_page()),
-    ("hiroba.html", "広場｜灯原", "灯原のみんなが集まる所。意見の広場・掲示板・自分の帳面・里の一覧。声を出すと、ゲームで称号のお礼が届きます。", hiroba_page()),
-    ("board.html", "掲示板｜灯原", "灯原の掲示板。仲間さがし・売り買い・ひとこと。Discord でログインして札を出せます（30日で下がります）。", board_page()),
-    ("techo.html", "自分の帳面｜灯原", "意見の広場で書いた案と声、集まった灯り、届いたお礼。自分だけが見られる帳面。", techo_page()),
+    ("hiroba.html", "広場｜灯原", "灯原のいま（遊んでいる人・夜・灯籠・番付）、運営からの問い、案の歩み、意見の広場と自分の帳面。声を出すと、ゲームで称号のお礼が届きます。", hiroba_page()),
+    ("techo.html", "自分の帳面｜灯原", "ゲームの自分（灯籠・位・技・紋・里）、意見の広場で書いた案と声、集まった灯り、届いたお礼。自分だけが見られる帳面。", techo_page()),
     ("404.html", "ページが見つかりません｜灯原", "お探しのページは見つかりませんでした。", notfound),
 ]
 out = pathlib.Path(__file__).parent
