@@ -2573,3 +2573,16 @@ a.h5-sk:hover{background:color-mix(in srgb,var(--c) 18%,transparent);color:#fff}
 .pm-go:hover{color:#fff}
 @media (max-width:760px){.pm-stats{grid-template-columns:repeat(3,1fr)}.pm-hls{grid-template-columns:1fr}}
 @media (max-width:640px){.pm-hero{padding:22px 16px 18px}.pm-v{font-size:52px}.pm-top h2{font-size:28px}.pm-s{padding:18px 14px 16px}.pm-sh h3{font-size:22px}.pm-sic{width:56px;height:56px}.pm-sic .pm-ic{width:40px;height:40px}}
+
+/* トップの「支える」の帯（12/12〜。ナビの「支える」は「広場」になった） */
+.sp-band{display:flex;align-items:center;gap:18px;margin-top:22px;padding:18px 22px;border-radius:18px;text-decoration:none;color:var(--paper);
+  background:linear-gradient(120deg,rgba(242,155,184,.14),rgba(18,24,42,.6) 55%);border:1px solid rgba(242,155,184,.3);transition:border-color .25s,transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s}
+.sp-band:hover{color:var(--paper);border-color:rgba(242,155,184,.6);transform:translateY(-2px);box-shadow:0 16px 40px rgba(0,0,0,.35)}
+.sp-band-ic{width:52px;height:52px;flex:none;display:grid;place-items:center;border-radius:14px;background:rgba(242,155,184,.12)}
+.sp-band-ic .ic{width:30px;height:30px}
+.sp-band-ic .ic-l{fill:var(--pink)}
+.sp-band-ic .ic-s{fill:#7A3B52}
+.sp-band-t{display:grid;gap:4px;flex:1}
+.sp-band-t b{font-family:var(--disp);font-weight:400;font-size:20px}
+.sp-band-t small{color:var(--mu);font-size:14px;line-height:1.6}
+@media (max-width:640px){.sp-band{flex-wrap:wrap;gap:12px}.sp-band .gbtn{width:100%;justify-content:center}}
