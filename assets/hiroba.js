@@ -1,4 +1,4 @@
-// 広場（hiroba.html）・自分の帳面（techo.html）・掲示板（board.html）。受け取り役（意見の広場と同じ）と話す。
+// 広場（hiroba.html）・自分の帳面（techo.html）。受け取り役（意見の広場と同じ）と話す。
 // 書いた字はすべて textContent で出す（HTML として読まない）。ログインの合言葉は意見の広場と同じ（iken_token）。
 (function () {
   'use strict';
@@ -10,7 +10,7 @@
   if (q.get('api') && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(q.get('api'))) API = q.get('api'); // 手元で試すときだけ
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var KEY = 'iken_token';
-  var CAT = { nakama: '仲間さがし', baibai: '売り買い', hitokoto: 'ひとこと' };
+  var STAGE = { think: '考え中', make: '作っている', done: '入った' };
   var KIND = { good: 'よい所', bad: '困った所', wish: 'こうしてほしい' };
 
   // ───────── ログインから戻ったとき ─────────
@@ -97,6 +97,12 @@
     out: line('M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10'),
     check: line('M5 12.5l4.5 4.5L19 7.5'),
     wait: line('M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2'),
+    path: line('M7 21c0-4 3-5 5-7s3-4 1-7M8 6.5h.01M5 10h.01M17 4h.01M18 17.5h.01M15 20.5h.01'),
+    people: line('M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c.6-3.5 3.2-5.5 6.5-5.5s5.9 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 6.5M18 14.5c2 .6 3.2 2.5 3.5 5.5'),
+    lantern: line('M9 3h6M12 3v2M7 5h10l-1 13H8zM9 21h6M12 18v3M12 9c1.6 1.9 2.1 3.1 2.1 4.1a2.1 2.1 0 0 1-4.2 0c0-1 .5-2.2 2.1-4.1z'),
+    moon: line('M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z'),
+    fest: line('M4 21V8l8-5 8 5v13M4 12h16M9 21v-5h6v5'),
+    quill: line('M20 4c-6 0-11 4-13 11l-2 5 5-2c7-2 10-8 10-14zM7 15c2-1 5-3 7-6M4 20.5h16'),
     flame: '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 22c3.9 0 6.5-2.7 6.5-6.3 0-2.9-1.7-4.9-2.9-6.6-.7 1.7-1.7 2.6-2.7 2.6 0-2.9-1-5.6-3.6-8.2 0 3.9-4.3 6.6-4.3 11.6C5 18.8 8.1 22 12 22z"/></svg>',
   };
   $$('[data-ic]').forEach(function (n) { n.innerHTML = ICON[n.getAttribute('data-ic')] || ''; });
@@ -112,7 +118,7 @@
       b.innerHTML = ICON.link;
       b.appendChild(el('span', null, 'Discord でログイン'));
       b.addEventListener('click', login);
-      add(box, add(el('div', 'hb-me-l'), el('b', null, 'ログインすると'), el('span', null, note || '書く・灯す・自分の帳面を見る ができます。')), b);
+      add(box, add(el('div', 'hb-me-l'), el('b', null, 'ログインすると'), el('span', null, note || '問いに答える・自分の帳面を見る ができます。')), b);
       return;
     }
     var out = el('button', 'hb-btn ghost sm');
@@ -124,12 +130,16 @@
   }
 
   // ───────── 広場 ─────────
+  var ME = null;
   function hub() {
     var who = token() ? api('/api/me').then(function (d) { return d; }, function () { return null; }) : Promise.resolve(null);
     who.then(function (d) {
-      meBar(d && d.me);
+      ME = d && d.me;
+      meBar(ME);
       var k = $('[data-k="techo"]');
       if (d && k) k.textContent = 'お礼 ' + d.rewards.length + '・灯り ' + d.reacts;
+      loadPolls();
+      loadRoad();
     });
     $$('.hb-door').forEach(function (n) { n.addEventListener('pointermove', function (e) { var r = n.getBoundingClientRect(); n.style.setProperty('--mx', e.clientX - r.left + 'px'); n.style.setProperty('--my', e.clientY - r.top + 'px'); }); });
     reveal($$('.hb-door'));
@@ -138,20 +148,170 @@
       var k = $('[data-k="iken"]');
       if (k) k.textContent = '声 ' + s.voices + '・案 ' + s.ideas.length;
     }, function () {});
-    api('/api/board').then(function (b) {
-      var k = $('[data-k="board"]');
-      if (k) k.textContent = 'いまの札 ' + b.posts.length;
-    }, function () {});
+    loadWorld();
     api('/api/wall').then(function (w) {
       var box = $('[data-wall]');
       box.textContent = '';
       if (!w.makers.length) { box.appendChild(el('p', 'hb-empty', 'まだだれもいません。最初の一人は、あなたかもしれません。')); return; }
       w.makers.forEach(function (m) {
-        var c = add(el('div', 'hb-maker'), avatar({ name: m.name, avatar: m.avatar, anon: m.anon }), add(el('div'), el('b', null, m.name), el('small', null, '「' + m.title + '」')));
-        box.appendChild(c);
+        box.appendChild(add(el('div', 'hb-maker'), avatar({ name: m.name, avatar: m.avatar, anon: m.anon }), add(el('div'), el('b', null, m.name), el('small', null, '「' + m.title + '」'))));
       });
       reveal($$('.hb-maker'));
     }, function () { $('[data-wall]').textContent = '読みこめませんでした。'; });
+  }
+
+  // 灯原のいま
+  var RK = { week: '今週の点', akashi: '実績の点', waza: '技', fish: '灯魚の図鑑', sato: '里の大きさ' };
+  function loadWorld() {
+    api('/api/world').then(function (w) {
+      var box = $('[data-world]');
+      box.textContent = '';
+      var g = w.game, h = w.hiroba || {};
+      var tiles = el('div', 'hb-tiles');
+      function tile(ic, big, label, sub, cls) {
+        var t = el('div', 'hb-tile' + (cls ? ' ' + cls : ''));
+        var i = el('span', 'hb-tile-ic');
+        i.innerHTML = ICON[ic] || '';
+        add(t, i, add(el('div'), el('b', null, big), el('span', null, label), sub ? el('small', null, sub) : null));
+        tiles.appendChild(t);
+      }
+      if (g) {
+        tile('people', String(g.online || 0), 'いま遊んでいる人', g.max ? g.max + ' 人まで' : '');
+        if (g.night) {
+          var n = g.night;
+          tile('moon', '第' + n.number + '夜', n.blood ? '朱月の夜' : n.night ? '夜' : '昼', (n.night ? '夜明けまで ' : '夜まで ') + n.minutes + ' 分' + (n.blood ? '' : '・朱月まで ' + n.untilBlood + ' 夜'), n.blood ? 't-blood' : n.night ? 't-night' : 't-day');
+        }
+        if (g.lanterns != null) tile('lantern', g.lanterns.toLocaleString(), 'ともっている灯籠', 'みんなが置いた数');
+        if (g.festival) {
+          var f = g.festival, when = '';
+          if (f.phase && f.phase !== 'IDLE') when = 'いま開いています';
+          else if (f.next) { var d = new Date(f.next * 1000); when = (d.getMonth() + 1) + '/' + d.getDate() + '（' + '日月火水木金土'[d.getDay()] + '）' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
+          tile('fest', f.game || '夜祭', '次の夜祭', when, 't-txt');
+        }
+      }
+      tile('quill', String(h.ideas || 0), 'みんなの案', '公式 ' + (h.official || 0) + '・入った ' + (h.done || 0));
+      box.appendChild(tiles);
+      if (g && g.ranking) {
+        var rk = el('div', 'hb-ranks');
+        Object.keys(RK).forEach(function (k) {
+          var rows = g.ranking[k];
+          if (!rows || !rows.length) return;
+          var ol = el('ol');
+          rows.forEach(function (r) { ol.appendChild(add(el('li'), el('span', null, r.name), el('b', null, String(r.value)))); });
+          rk.appendChild(add(el('div', 'hb-rank'), el('h3', null, RK[k]), ol));
+        });
+        if (rk.childNodes.length) box.appendChild(rk);
+      }
+      box.appendChild(el('p', 'hb-note', g ? ago(w.at) + 'の灯原。' : 'ゲームからまだ届いていません。'));
+      reveal($$('.hb-tile, .hb-rank'));
+    }, function () { $('[data-world]').textContent = '読みこめませんでした。'; });
+  }
+
+  // 運営からの問い
+  function loadPolls() {
+    api('/api/polls').then(function (d) {
+      var box = $('[data-polls]');
+      box.textContent = '';
+      if (d.admin) box.appendChild(pollForm());
+      if (!d.polls.length) { box.appendChild(el('p', 'hb-empty', 'いまは問いがありません。')); return; }
+      d.polls.forEach(function (p) {
+        var c = el('article', 'hb-poll' + (p.open ? '' : ' closed'));
+        var head = add(el('header'), el('h3', null, p.q), el('small', null, p.open ? 'しめきり ' + left(p.closes) + '・' + p.total + ' 人が答えた' : 'しめきった・' + p.total + ' 人が答えた'));
+        c.appendChild(head);
+        var ul = el('div', 'hb-opts');
+        var max = p.counts ? Math.max.apply(null, p.counts.concat([1])) : 1;
+        p.opts.forEach(function (o, i) {
+          var b = el('button', 'hb-opt' + (p.mine === i ? ' mine' : '') + (p.counts && p.counts[i] === max && p.total ? ' top' : ''));
+          b.type = 'button';
+          b.disabled = !p.open;
+          var fill = el('i', 'hb-opt-fill');
+          add(b, fill, el('span', null, o));
+          if (p.counts) {
+            var pct = p.total ? Math.round(p.counts[i] * 100 / p.total) : 0;
+            b.appendChild(el('b', null, pct + '%'));
+            requestAnimationFrame(function () { fill.style.transform = 'scaleX(' + pct / 100 + ')'; });
+          }
+          b.addEventListener('click', function () {
+            if (!token()) { login(); return; }
+            api('/api/vote', { poll: p.id, choice: i }).then(function () { toast(p.mine == null ? '答えました。' : '選び直しました。'); loadPolls(); }, function (e) { toast(e.message, true); });
+          });
+          ul.appendChild(b);
+        });
+        c.appendChild(ul);
+        if (p.open && !p.counts) c.appendChild(el('p', 'hb-note', '答えると、みんなの答えが見られます。'));
+        if (d.admin && p.open) {
+          var x = el('button', 'hb-link-btn', 'しめきる（運営）');
+          x.type = 'button';
+          x.addEventListener('click', function () { api('/api/poll/close', { poll: p.id }).then(loadPolls, function (e) { toast(e.message, true); }); });
+          c.appendChild(x);
+        }
+        box.appendChild(c);
+      });
+      reveal($$('.hb-poll'));
+    }, function () { $('[data-polls]').textContent = '読みこめませんでした。'; });
+  }
+  function left(t) {
+    var d = t - Date.now() / 1000;
+    if (d < 3600) return 'あと ' + Math.max(1, Math.floor(d / 60)) + ' 分';
+    if (d < 86400) return 'あと ' + Math.floor(d / 3600) + ' 時間';
+    return 'あと ' + Math.floor(d / 86400) + ' 日';
+  }
+  function pollForm() {
+    var f = el('form', 'hb-form hb-pollform');
+    var open = el('button', 'hb-btn ghost sm', '問いを出す（運営）');
+    open.type = 'button';
+    var body = el('div', 'hb-pf');
+    body.hidden = true;
+    var q = el('input', 'hb-in'); q.maxLength = 120; q.placeholder = '問い（60字まで）'; q.setAttribute('aria-label', '問い');
+    var opts = el('textarea', 'hb-in'); opts.placeholder = '答え（1行に1つ・2〜6つ・30字まで）'; opts.setAttribute('aria-label', '答え');
+    var days = el('input', 'hb-in'); days.type = 'number'; days.min = 1; days.max = 30; days.value = 7; days.setAttribute('aria-label', '何日'); days.className = 'hb-in short';
+    var go = el('button', 'hb-btn sm', '出す'); go.type = 'submit';
+    add(body, q, opts, add(el('div', 'hb-row'), add(el('label', 'hb-lab'), el('span', null, '日数 '), days), go));
+    add(f, open, body);
+    open.addEventListener('click', function () { body.hidden = !body.hidden; if (!body.hidden) q.focus(); });
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      go.disabled = true;
+      api('/api/poll', { q: q.value, opts: opts.value.split('\n'), days: Number(days.value) }).then(function () { toast('問いを出しました。'); loadPolls(); }, function (er) { toast(er.message, true); go.disabled = false; });
+    });
+    return f;
+  }
+
+  // 案の歩み
+  function loadRoad() {
+    api('/api/roadmap').then(function (d) {
+      var box = $('[data-road]');
+      box.textContent = '';
+      var k = $('[data-k="ayumi"]');
+      if (k) k.textContent = '入った ' + d.ideas.filter(function (i) { return i.stage === 'done'; }).length + '・進行中 ' + d.ideas.filter(function (i) { return i.stage !== 'done'; }).length;
+      d.stages.forEach(function (st, si) {
+        var col = el('div', 'hb-col st-' + st);
+        var list = d.ideas.filter(function (i) { return i.stage === st; });
+        col.appendChild(add(el('h3'), el('span', 'hb-col-n disp', String(si + 1)), el('span', null, STAGE[st]), el('em', null, String(list.length))));
+        if (!list.length) col.appendChild(el('p', 'hb-empty', st === 'done' ? 'まだありません。' : 'いまはありません。'));
+        list.forEach(function (i) {
+          var c = el('article', 'hb-card' + (i.mineOwn ? ' mine' : ''));
+          add(c, el('h4', null, i.title), i.note ? el('p', 'hb-card-note', i.note) : null,
+            add(el('div', 'hb-card-m'), avatar(i.by), el('span', null, i.by.name), el('small', null, '灯り ' + i.lights + '・' + ago(i.stageAt))));
+          if (d.admin) {
+            var ctl = el('div', 'hb-card-op');
+            var note = el('input', 'hb-in sm');
+            note.maxLength = 160; note.placeholder = 'ひとこと（80字まで）'; note.value = i.note; note.setAttribute('aria-label', 'ひとこと');
+            ctl.appendChild(note);
+            d.stages.forEach(function (s2) {
+              var b = el('button', 'hb-link-btn' + (s2 === st ? ' on' : ''), STAGE[s2]);
+              b.type = 'button';
+              b.addEventListener('click', function () { api('/api/stage', { idea: i.id, stage: s2, note: note.value }).then(function () { toast('進めました。'); loadRoad(); }, function (e) { toast(e.message, true); }); });
+              ctl.appendChild(b);
+            });
+            c.appendChild(ctl);
+          }
+          col.appendChild(c);
+        });
+        box.appendChild(col);
+      });
+      reveal($$('.hb-col'));
+    }, function () { $('[data-road]').textContent = '読みこめませんでした。'; });
   }
 
   // ───────── 自分の帳面 ─────────
@@ -171,9 +331,11 @@
       add(link, add(el('div'), el('b', null, d.game ? 'ゲームとつながっています：' + d.game : 'ゲームとまだつながっていません'),
         el('small', null, d.game ? 'お礼はゲームに届きます（入っていないときは、次に入ったときに）。' : 'ゲームの中で /link をすると、お礼を受け取れます。つなぐまで、お礼はここで待っています。')));
       box.appendChild(link);
+      // ゲームの自分
+      if (d.profile) box.appendChild(gameBlock(d.profile));
       // 数
       box.appendChild(add(el('div', 'hb-nums'),
-        add(el('div', 'hb-num'), el('b', null, String(d.posts)), el('span', null, '出した声と案')),
+        add(el('div', 'hb-num'), el('b', null, String(d.posts + d.votes)), el('span', null, '声・案・答え')),
         add(el('div', 'hb-num'), el('b', null, String(d.reacts)), el('span', null, '集まった灯り')),
         add(el('div', 'hb-num'), el('b', null, String(d.rewards.length)), el('span', null, '届いたお礼'))));
       // 段
@@ -203,11 +365,20 @@
       if (!d.ideas.length) il.appendChild(el('li', 'hb-empty', 'まだ案はありません。'));
       d.ideas.forEach(function (i) {
         var tags = el('div', 'hb-tags');
-        if (i.official) tags.appendChild(el('span', 'hb-tag gold', '公式'));
+        if (i.official) tags.appendChild(el('span', 'hb-tag gold', '公式・' + (STAGE[i.stage] || '考え中')));
+        if (i.withdrawn) tags.appendChild(el('span', 'hb-tag', '取り下げた'));
         if (i.anon) tags.appendChild(el('span', 'hb-tag', '名を伏せて'));
         if (i.hidden) tags.appendChild(el('span', 'hb-tag err', '隠された'));
-        var a = el('a', 'hb-item link');
-        a.href = 'iken.html#ideas';
+        var a = el('div', 'hb-item');
+        if (!i.withdrawn && !i.official) {
+          var wd = el('button', 'hb-link-btn sm', '取り下げる');
+          wd.type = 'button';
+          wd.addEventListener('click', function () {
+            if (!wd.classList.contains('sure')) { wd.classList.add('sure'); wd.textContent = 'もう一度押すと取り下げます'; return; }
+            api('/api/withdraw', { idea: i.id }).then(function () { toast('取り下げました。'); techo(); }, function (e) { toast(e.message, true); });
+          });
+          tags.appendChild(wd);
+        }
         il.appendChild(add(a, add(el('div'), el('b', null, i.title), el('small', null, ago(i.at) + '・灯り ' + i.lights + '・ひとこと ' + i.comments)), tags));
       });
       box.appendChild(add(el('section', 'hb-block'), el('h2', 'disp', '出した案'), il));
@@ -224,19 +395,6 @@
         vl.appendChild(add(a, add(el('div'), el('b', null, v.featName), el('p', null, v.body), el('small', null, ago(v.at) + '・わかる ' + v.agrees)), tags));
       });
       box.appendChild(add(el('section', 'hb-block'), el('h2', 'disp', 'いまの機能への声'), vl));
-      // 掲示板
-      var bl = el('ul', 'hb-list');
-      if (!d.board.length) bl.appendChild(el('li', 'hb-empty', 'まだ札はありません。'));
-      d.board.forEach(function (p) {
-        var a = el('a', 'hb-item link');
-        a.href = 'board.html#p' + p.id;
-        var tags = el('div', 'hb-tags');
-        tags.appendChild(el('span', 'hb-tag', CAT[p.cat] || ''));
-        if (p.old) tags.appendChild(el('span', 'hb-tag', '下がった'));
-        if (p.hidden) tags.appendChild(el('span', 'hb-tag err', '隠された'));
-        bl.appendChild(add(a, add(el('div'), el('b', null, p.title), el('small', null, ago(p.at) + '・返事 ' + p.replies)), tags));
-      });
-      box.appendChild(add(el('section', 'hb-block'), el('h2', 'disp', '掲示板に出した札'), bl));
       reveal($$('.hb-block, .hb-link, .hb-nums'));
     }, function (e) {
       if (e.status === 401) { meBar(null, '自分の帳面は、ログインした人だけが見られます。'); box.textContent = ''; return; }
@@ -245,131 +403,23 @@
     });
   }
 
-  // ───────── 掲示板 ─────────
-  function board() {
-    var cat = '', fcat = 'nakama', me = null;
-    var form = $('[data-form]');
-    function load() {
-      return api('/api/board' + (cat ? '?cat=' + cat : '')).then(function (b) {
-        me = b.me;
-        meBar(me, '札を出す・返事をする ができます。');
-        draw(b.posts);
-      }, function () { $('[data-posts]').textContent = '読みこめませんでした。'; });
-    }
-    function draw(posts) {
-      var box = $('[data-posts]');
-      box.textContent = '';
-      if (!posts.length) { box.appendChild(el('p', 'hb-empty', 'まだ札はありません。最初の一枚をどうぞ。')); return; }
-      posts.forEach(function (p) {
-        var c = el('article', 'hb-post c-' + p.cat + (p.hidden ? ' hid' : ''));
-        c.id = 'p' + p.id;
-        var head = add(el('header', 'hb-post-h'), avatar(p.by), add(el('div'), el('b', null, p.by.name), el('small', null, ago(p.at))), el('span', 'hb-tag c-' + p.cat, CAT[p.cat] || ''));
-        add(c, head, el('h3', null, p.title));
-        if (p.body) c.appendChild(el('p', 'hb-post-b', p.body));
-        var foot = el('div', 'hb-post-f');
-        var rb = el('button', 'hb-link-btn', '返事 ' + p.replies);
-        rb.type = 'button';
-        rb.setAttribute('aria-expanded', 'false');
-        foot.appendChild(rb);
-        if (p.hidden) foot.appendChild(el('span', 'hb-tag err', '隠されています'));
-        if (me && me.admin) {
-          var hb = el('button', 'hb-link-btn', p.hidden ? '戻す' : '隠す');
-          hb.type = 'button';
-          hb.addEventListener('click', function () {
-            api('/api/hide', { kind: 'post', id: p.id, hidden: !p.hidden }).then(load, function (e) { toast(e.message, true); });
-          });
-          foot.appendChild(hb);
-        }
-        c.appendChild(foot);
-        var th = el('div', 'hb-thread');
-        th.hidden = true;
-        c.appendChild(th);
-        rb.addEventListener('click', function () {
-          var open = th.hidden;
-          th.hidden = !open;
-          rb.setAttribute('aria-expanded', String(open));
-          if (open) thread(p, th, rb);
-        });
-        box.appendChild(c);
-      });
-      reveal($$('.hb-post'));
-      var h = location.hash.slice(1);
-      if (/^p\d+$/.test(h)) {
-        var t = document.getElementById(h);
-        if (t) { t.classList.add('focus'); t.scrollIntoView({ block: 'center', behavior: RM ? 'auto' : 'smooth' }); }
-      }
-    }
-    function thread(p, th, rb) {
-      th.textContent = '';
-      th.appendChild(el('p', 'hb-wait', '読みこみ中…'));
-      api('/api/comments?target=post:' + p.id).then(function (d) {
-        th.textContent = '';
-        d.comments.forEach(function (c) {
-          th.appendChild(add(el('div', 'hb-reply' + (c.hidden ? ' hid' : '')), avatar(c.by), add(el('div'), add(el('div', 'hb-reply-h'), el('b', null, c.by.name), el('small', null, ago(c.at))), el('p', null, c.body))));
-        });
-        if (!me) {
-          var lb = el('button', 'hb-link-btn', 'ログインして返事をする');
-          lb.type = 'button';
-          lb.addEventListener('click', login);
-          th.appendChild(lb);
-          return;
-        }
-        var f = el('form', 'hb-reply-f');
-        var inp = el('input', 'hb-in');
-        inp.maxLength = 240;
-        inp.placeholder = '返事（120字まで・名前つき）';
-        inp.setAttribute('aria-label', '返事');
-        var go = el('button', 'hb-btn sm', '送る');
-        go.type = 'submit';
-        add(f, inp, go);
-        f.addEventListener('submit', function (e) {
-          e.preventDefault();
-          if (!inp.value.trim()) return;
-          go.disabled = true;
-          api('/api/comment', { target: 'post:' + p.id, body: inp.value }).then(function () {
-            p.replies++;
-            rb.textContent = '返事 ' + p.replies;
-            thread(p, th, rb);
-          }, function (er) { toast(er.message, true); go.disabled = false; });
-        });
-        th.appendChild(f);
-      }, function () { th.textContent = '読みこめませんでした。'; });
-    }
-    $$('.hb-board-top [data-cat]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        cat = b.getAttribute('data-cat');
-        $$('.hb-board-top [data-cat]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        load();
-      });
-    });
-    $$('[data-fcat] [data-cat]').forEach(function (b) {
-      b.addEventListener('click', function () {
-        fcat = b.getAttribute('data-cat');
-        $$('[data-fcat] [data-cat]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-      });
-    });
-    $('[data-new]').addEventListener('click', function () {
-      if (!token()) { login(); return; }
-      form.hidden = !form.hidden;
-      if (!form.hidden) form.querySelector('input').focus();
-    });
-    $('[data-cancel]').addEventListener('click', function () { form.hidden = true; });
-    form.addEventListener('submit', function (e) {
-      e.preventDefault();
-      var go = form.querySelector('[type=submit]');
-      go.disabled = true;
-      api('/api/post', { cat: fcat, title: form.elements.title.value, body: form.elements.body.value }).then(function () {
-        form.reset();
-        form.hidden = true;
-        toast('札を出しました。');
-        go.disabled = false;
-        load();
-      }, function (er) { toast(er.message, true); go.disabled = false; });
-    });
-    load();
+  /** ゲームの自分（Hiroba が送ったようす）。ある所だけ出す。 */
+  function gameBlock(p) {
+    var g = el('div', 'hb-game');
+    function cell(label, big, sub) { g.appendChild(add(el('div', 'hb-gc'), el('span', null, label), el('b', null, big), sub ? el('small', null, sub) : null)); }
+    var ak = p.akashi || {}, wz = p.hiwaza || {}, hm = p.himon || {}, hs = p.hisato || {}, hg = p.higoyomi || {}, tm = p.tomoshibi || {};
+    if (ak.rank) cell('位', ak.rank, (ak.points || 0) + ' 点' + (ak.title ? '・称号「' + ak.title + '」' : ''));
+    if (tm.lanterns != null) cell('灯籠', tm.lanterns + ' 基', '');
+    if (ak.done != null) cell('実績', ak.done + ' / ' + ak.total, '');
+    if (wz.topPath) cell('技', wz.topPath + ' Lv' + wz.topLevel, '合計 ' + wz.total);
+    if (wz.fish != null) cell('灯魚の図鑑', wz.fish + ' / ' + wz.fishTotal + ' 種', '');
+    if (hm.found != null) cell('紋', hm.found + ' / ' + hm.total + ' 種', '');
+    if (hs.sato) cell('里', hs.sato, [hs.grade, hs.job].filter(Boolean).join('・'));
+    if (hg.week != null) cell('今週の点', hg.week + (hg.cap ? ' / ' + hg.cap : ''), hg.seasonName ? hg.seasonName + ' ' + hg.season + ' 点' : '');
+    if (ak.nights != null) cell('越えた夜', ak.nights + ' 夜', ak.playMinutes ? Math.floor(ak.playMinutes / 60) + ' 時間あそんだ' : '');
+    return add(el('section', 'hb-block'), add(el('h2', 'disp'), document.createTextNode('ゲームの自分'), el('small', null, ago(p.at) + 'の記録')), g);
   }
 
   if (PAGE === 'hub') hub();
   else if (PAGE === 'techo') techo();
-  else if (PAGE === 'board') board();
 })();

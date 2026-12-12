@@ -603,11 +603,13 @@
       lamp.appendChild(el('small', null, it.lit ? '灯した' : '灯す'));
       lamp.setAttribute('aria-pressed', it.lit ? 'true' : 'false');
       lamp.setAttribute('aria-label', '「' + it.title + '」に灯す');
-      lamp.onclick = function () { light(it, lamp); };
+      lamp.onclick = function () { if (it.mineOwn) { toast('自分の案には灯せません。', true); return; } light(it, lamp); };
+      if (it.mineOwn) lamp.classList.add('own');
       c.appendChild(lamp);
       var w = el('div');
       var h = el('h4', null, it.title);
-      if (it.official) h.appendChild(el('span', 'ik-tag blue', '公式'));
+      if (it.official) h.appendChild(el('span', 'ik-tag blue', '公式・' + ({ think: '考え中', make: '作っている', done: '入った' }[it.stage] || '考え中')));
+      if (it.withdrawn) h.appendChild(el('span', 'ik-tag mute', '取り下げ'));
       if (it.hidden) h.appendChild(el('span', 'ik-tag mute', '隠されています'));
       w.appendChild(h);
       if (it.body) w.appendChild(el('p', 'b', it.body));
@@ -618,6 +620,15 @@
         [it.hidden ? '戻す' : '隠す', function () { act('/api/hide', { kind: 'idea', id: it.id, hidden: !it.hidden }, load); }],
         [it.official ? '公式を外す' : '公式にする', function () { act('/api/official', { idea: it.id, on: !it.official }, load); }],
       ]));
+      if (it.mineOwn && !it.official && !it.withdrawn) {
+        var wd = el('button', 'ik-wd', '取り下げる');
+        wd.type = 'button';
+        wd.onclick = function () {
+          if (!wd.classList.contains('sure')) { wd.classList.add('sure'); wd.textContent = 'もう一度押すと取り下げます'; setTimeout(function () { wd.classList.remove('sure'); wd.textContent = '取り下げる'; }, 4000); return; }
+          act('/api/withdraw', { idea: it.id }, load);
+        };
+        m.appendChild(wd);
+      }
       w.appendChild(m);
       w.appendChild(threadToggle('idea:' + it.id, it.comments));
       c.appendChild(w);
