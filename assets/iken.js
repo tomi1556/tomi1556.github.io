@@ -98,7 +98,23 @@
       if (k < 1) requestAnimationFrame(step);
     })(t0);
   }
+  /** 押したところから火の粉が舞い上がる（広場と同じ）。 */
+  function rise(node, n) {
+    if (RM || !document.body.animate || !node) return;
+    var r = node.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2;
+    for (var i = 0; i < (n || 10); i++) {
+      var e = document.body.appendChild(el('i', 'ik-rise'));
+      var dx = (Math.random() - 0.5) * 70, dy = -50 - Math.random() * 70, s = 0.6 + Math.random() * 0.9;
+      e.animate([
+        { transform: 'translate(' + x + 'px,' + y + 'px) scale(' + s + ')', opacity: 1 },
+        { transform: 'translate(' + (x + dx * 0.6) + 'px,' + (y + dy * 0.7) + 'px) scale(' + s * 0.9 + ')', opacity: 0.9, offset: 0.55 },
+        { transform: 'translate(' + (x + dx) + 'px,' + (y + dy) + 'px) scale(.2)', opacity: 0 },
+      ], { duration: 650 + Math.random() * 450, easing: 'cubic-bezier(.16,1,.3,1)' }).onfinish = drop(e);
+    }
+  }
+  function drop(node) { return function () { if (node.parentNode) node.parentNode.removeChild(node); }; }
   function sparks(btn, n) {
+    rise(btn, n);
     if (RM) return;
     n = n || 8;
     for (var i = 0; i < n; i++) {
@@ -187,7 +203,7 @@
     movePill();
     $$('.ik-panel').forEach(function (p) {
       var on = p.getAttribute('data-view') === v;
-      if (on && p.hidden) { p.hidden = false; if (!RM) pop(p, 'enter'); }
+      if (on && p.hidden) { p.hidden = false; if (!RM) pop(p, 'enter'); pop(p, 'kindle'); }
       else if (!on) p.hidden = true;
     });
     if (changed && !o.first) history.replaceState(null, '', location.pathname + location.search + '#' + v);
@@ -335,7 +351,9 @@
       r.lastChild.textContent = f.count ? pct + '%' : '–';
       r.classList.toggle('top', f.count > 0 && c === max);
       var bar = r.querySelector('i');
-      var go = function () { bar.style.transform = 'scaleX(' + (f.count ? c / f.count : 0) + ')'; };
+      var v = f.count ? c / f.count : 0;
+      if (v > 0) bar.removeAttribute('data-z'); else bar.setAttribute('data-z', '');
+      var go = function () { bar.style.transform = 'translateX(' + (v * 100 - 100) + '%)'; };
       if (animate && !RM) setTimeout(go, 80 + i * 70); else go();
     });
   }

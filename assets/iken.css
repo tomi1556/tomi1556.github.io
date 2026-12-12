@@ -37,8 +37,11 @@
 .ik-door b{font-family:var(--disp);font-weight:400;font-size:21px;line-height:1.3}
 .ik-door small{font-size:14px;color:var(--mu-3);line-height:1.5}
 .ik-door em{font-style:normal;font-size:13px;color:var(--amber);font-family:var(--dot)}
-.ik-door-go{position:absolute;right:20px;bottom:16px;color:var(--amber);opacity:0;transform:translateX(-6px);transition:opacity .3s,transform .4s var(--ik-ease)}
-.ik-door:hover .ik-door-go{opacity:1;transform:none}
+.ik-door-go{position:absolute;right:20px;bottom:16px;color:var(--amber);opacity:.55;transition:opacity .3s,transform .4s var(--ik-ease)}
+.ik-door:hover .ik-door-go{opacity:1;transform:translateX(3px)}
+/* 上の縁に細い灯り（広場の扉と同じ） */
+.ik-door::after{content:'';position:absolute;left:22px;right:22px;top:0;height:1px;background:linear-gradient(90deg,transparent,rgba(255,217,138,.55),transparent);opacity:.45;transition:opacity .4s;pointer-events:none}
+.ik-door:hover::after,.ik-door[aria-current="true"]::after{opacity:1}
 
 /* ───── 上に貼りつく帯（場所とログイン） ───── */
 .ik-bar{position:sticky;top:calc(var(--hdr-h) + 10px);z-index:30;margin:22px auto 0;padding:0 20px;max-width:1152px}
@@ -74,10 +77,19 @@
 @keyframes ikPanel{from{opacity:0;transform:translateY(22px);filter:blur(4px)}}
 .ik-ph{max-width:760px;margin-bottom:26px}
 .ik-ph.center{margin-left:auto;margin-right:auto;text-align:center}
-.ik-kicker{font-size:13px;color:var(--amber);letter-spacing:.14em;margin:0 0 10px}
+.ik-kicker{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--amber);letter-spacing:.14em;margin:0 0 10px;transition:color .5s,text-shadow .5s}
+.ik-ph.center .ik-kicker{justify-content:center}
+/* 見出しの灯籠：場所を開くと灯がともる（広場の灯の道と同じ） */
+.ik-kicker::before{content:'';flex:none;width:10px;height:10px;border-radius:50%;background:#1A2238;border:1px solid rgba(233,238,246,.25);transition:background-color .5s,border-color .5s,box-shadow .6s}
+.ik-panel.kindle .ik-kicker{color:var(--amber-hi);text-shadow:0 0 14px rgba(242,181,68,.5)}
+.ik-panel.kindle .ik-kicker::before{background:var(--amber-hi);border-color:var(--amber-hi);box-shadow:0 0 0 4px rgba(242,181,68,.14),0 0 16px 3px rgba(242,181,68,.55);animation:ikGlow 3.4s ease-in-out 1s infinite}
+@keyframes ikGlow{0%,100%{opacity:1}40%{opacity:.75}60%{opacity:.95}}
 .ik-ph h2{font-weight:400;font-size:clamp(28px,4vw,40px);line-height:1.3;margin:0 0 12px;
   background:linear-gradient(180deg,#fff,#E6D4AE);-webkit-background-clip:text;background-clip:text;color:transparent}
 .ik-ph p{color:var(--mu-2);font-size:16px;line-height:1.85;margin:0}
+/* 灯がともるとき、題の上を一度だけ光が走る */
+.ik-panel.kindle .ik-ph h2{background:linear-gradient(100deg,#fff 40%,var(--amber-hi) 50%,#F3E6C8 60%) 100% 0/260% 100% no-repeat;-webkit-background-clip:text;background-clip:text;animation:ikShine 1.6s var(--ik-ease) .15s both}
+@keyframes ikShine{from{background-position:100% 0}to{background-position:0 0}}
 .ik-tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:22px}
 .ik-chips{display:flex;flex-wrap:wrap;gap:6px}
 .ik-chips button{border:1px solid var(--ik-line-2);background:rgba(255,255,255,.02);color:var(--mu-3);padding:7px 14px;border-radius:999px;font-size:14px;transition:all .25s}
@@ -109,8 +121,11 @@
 .ik-row{display:grid;grid-template-columns:30px 1fr 40px;gap:8px;align-items:center;font-size:12px;color:var(--mu-4);font-variant-numeric:tabular-nums}
 .ik-row span:first-child{color:var(--mu-3)}
 .ik-row span:last-child{text-align:right}
-.ik-bar5{height:7px;border-radius:7px;background:rgba(255,255,255,.05);overflow:hidden}
-.ik-bar5 i{display:block;height:100%;width:100%;border-radius:inherit;transform-origin:0 50%;transform:scaleX(0);transition:transform 1.1s var(--ik-ease);
+.ik-bar5{position:relative;height:7px;border-radius:7px;background:rgba(255,255,255,.05);overflow:hidden}
+/* 帯は先頭に灯りを連れてのびる */
+.ik-bar5 i::after{content:'';position:absolute;right:-1px;top:50%;width:12px;height:12px;margin-top:-6px;border-radius:50%;background:radial-gradient(circle,#FFF3D1,rgba(255,217,138,.55) 35%,transparent 70%)}
+.ik-bar5 i[data-z]::after{opacity:0}
+.ik-bar5 i{position:absolute;inset:0;display:block;border-radius:inherit;transform:translateX(-100%);transition:transform 1.1s var(--ik-ease);
   background:linear-gradient(90deg,var(--amber-lo),var(--amber-hi));box-shadow:0 0 10px rgba(242,181,68,.4)}
 .ik-row[data-n="1"] .ik-bar5 i,.ik-row[data-n="2"] .ik-bar5 i{background:linear-gradient(90deg,#6B4A22,#B47A1E);box-shadow:none}
 .ik-row.top span{color:var(--amber-hi)}
@@ -234,6 +249,9 @@ textarea.ik-in{resize:vertical;min-height:110px;line-height:1.75}
 
 /* ───── みんなの案 ───── */
 .ik-ideas{display:grid;gap:12px;max-width:900px}
+/* 案と案の灯りを、細い光の筋でつなぐ */
+.ik-idea + .ik-idea::before{content:'';position:absolute;left:54px;top:-13px;width:2px;height:12px;border-radius:2px;background:linear-gradient(180deg,rgba(242,181,68,.15),rgba(242,181,68,.35))}
+.ik-idea + .ik-idea:has(.ik-lamp.lit)::before{background:linear-gradient(180deg,rgba(242,181,68,.4),var(--amber-hi));box-shadow:0 0 8px rgba(242,181,68,.6)}
 .ik-idea{position:relative;display:grid;grid-template-columns:70px 1fr;gap:16px;padding:18px 20px;border-radius:20px;background:var(--ik-card);border:1px solid var(--ik-line);
   backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);animation:ikUp .55s var(--ik-ease) both;transition:border-color .3s,box-shadow .4s}
 .ik-idea:hover{border-color:rgba(242,181,68,.25)}
@@ -313,6 +331,7 @@ textarea.ik-in{resize:vertical;min-height:110px;line-height:1.75}
   .ik-fgrid{grid-template-columns:1fr}
   .ik-compose{padding:20px;border-radius:20px}
   .ik-idea{grid-template-columns:54px 1fr;gap:10px;padding:16px}
+  .ik-idea + .ik-idea::before{left:42px}
   .ik-lamp svg{width:36px;height:36px}
   .ik-sheet{width:100vw;max-width:100vw;max-height:92vh;margin:auto 0 0;border-radius:24px 24px 0 0;border-bottom:0}
   .ik-sheet[open]{animation:ikSheetUp .55s var(--ik-ease)}
@@ -327,6 +346,8 @@ textarea.ik-in{resize:vertical;min-height:110px;line-height:1.75}
 @keyframes ikSheetDown{to{transform:translateY(100%)}}
 @media (prefers-reduced-motion:reduce){
   .ik-door,.ik-feat{opacity:1;transform:none}
+  .ik-panel.kindle .ik-ph h2{background-position:0 0}
+  .ik-rise{display:none}
   #iken *,#iken *::before,#iken *::after,.ik-toast,.ik-sheet{animation:none!important;transition:none!important}
 }
 
@@ -335,3 +356,6 @@ textarea.ik-in{resize:vertical;min-height:110px;line-height:1.75}
 .ik-wd:hover{color:var(--paper);border-color:rgba(240,122,110,.5)}
 .ik-wd.sure{color:#fff;background:rgba(240,122,110,.25);border-color:var(--ik-bad)}
 .ik-lamp.own{opacity:.55;cursor:default}
+
+/* 舞い上がる火の粉（押したところから。広場と同じ） */
+.ik-rise{position:fixed;left:0;top:0;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;pointer-events:none;z-index:130;background:radial-gradient(circle,#FFF3D1,var(--amber-hi) 40%,rgba(242,181,68,0) 72%);box-shadow:0 0 8px rgba(255,200,100,.8)}
