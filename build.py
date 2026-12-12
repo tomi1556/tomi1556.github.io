@@ -4199,16 +4199,20 @@ _HB_TIERS = [("一", "灯原の声", "はじめて声か案を出す（問いに
 
 
 def hiroba_page():
-    door = lambda href, ic, t, d, k: (f'<a class="hb-door" href="{href}"><span class="hb-door-ic" data-ic="{ic}" aria-hidden="true"></span>'
-        f'<b>{t}</b><small>{d}</small><em data-k="{k}">&nbsp;</em><span class="hb-go" aria-hidden="true">→</span></a>')
+    # 扉：押すと別のページ（または下の節）へ。行き先がわかるよう、いつも「開く →」の札を出す
+    def door(href, ic, t, d, k, go, feat=False, down=False):
+        arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ("M12 5v14M6 13l6 6 6-6" if down else "M5 12h14M13 6l6 6-6 6") + '"/></svg>'
+        return (f'<a class="hb-door{" feat" if feat else ""}" href="{href}"><span class="hb-door-ic" data-ic="{ic}" aria-hidden="true"></span>'
+                f'<span class="hb-door-t"><b>{t}</b><small>{d}</small><em data-k="{k}">&nbsp;</em></span>'
+                f'<span class="hb-go"><span>{go}</span><i>{arrow}</i></span></a>')
     tiers = "".join(f'<li class="hb-tier{" gold" if n in ("三", "公") else ""}"><span class="hb-tier-n disp">{n}</span><div><b>{t}</b><small>{c}</small></div><em>{g}</em></li>' for n, t, c, g in _HB_TIERS)
     inner = f'''<section class="hb-sec"><div class="wrap">
     <div class="hb-me" data-me></div>
     <nav class="hb-doors" aria-label="広場の場所">
-      {door("iken.html", "quill", "意見の広場", "いまの遊びへの★と声、これからの案", "iken")}
-      {door("techo.html", "book", "自分の帳面", "ゲームの自分・書いたもの・お礼", "techo")}
-      {door("#ayumi", "path", "案の歩み", "みんなの案が、灯原に入るまで", "ayumi")}
-      {door("satos.html", "house", "里の一覧", "いまの里と、その物語", "satos")}
+      {door("iken.html", "quill", "意見の広場", "いまの遊びへの★と声、これからの案。意見・要望はここへ", "iken", "意見を書きに行く", feat=True)}
+      {door("techo.html", "book", "自分の帳面", "ゲームの自分・書いたもの・お礼", "techo", "帳面を開く")}
+      {door("satos.html", "house", "里の一覧", "いまの里と、その物語", "satos", "里を見に行く")}
+      {door("#ayumi", "path", "案の歩み", "みんなの案が、灯原に入るまで", "ayumi", "このページの下へ", down=True)}
     </nav>
   </div></section>
   <section class="hb-sec" id="ima"><div class="wrap">
