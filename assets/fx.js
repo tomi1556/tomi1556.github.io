@@ -8,14 +8,14 @@
   if (RM) { if (document.body.classList.contains('spined') && 'IntersectionObserver' in window) spine(); return; }
   var fine = window.matchMedia('(pointer: fine)').matches;
 
-  // ── 0. ともす：data-ignite の箱は、画面の3割まで入ったら一度だけ .lit（中の灯の順と速さは CSS の --i） ──
+  // ── 0. ともす：data-ignite の箱は、画面に入る少し前に一度だけ .lit（中の灯の順と速さは CSS の --i） ──
   (function () {
     var els = $$('[data-ignite]');
     if (!els.length) return;
     if (!('IntersectionObserver' in window)) { els.forEach(function (el) { el.classList.add('lit'); }); return; }
     var ob = new IntersectionObserver(function (es) {
       es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('lit'); ob.unobserve(e.target); } });
-    }, { rootMargin: '0px 0px -30% 0px', threshold: 0 });
+    }, { rootMargin: '0px 0px 10% 0px', threshold: 0 });
     els.forEach(function (el) { ob.observe(el); });
   })();
 
@@ -29,11 +29,11 @@
   });
   $$(GROUPS).forEach(function (g) {
     var kids = Array.prototype.slice.call(g.children);
-    kids.forEach(function (k, i) { items.push([k, Math.min(i, 9)]); });
+    kids.forEach(function (k, i) { items.push([k, Math.min(i, 4)]); });
   });
   // 灯路の背骨があるページでは、ふわっと出す代わりに「灯りがともる」（下の 7）
   if (document.body.classList.contains('spined')) items = items.filter(function (it) { return it[0].closest('.foot-map'); });
-  items.forEach(function (it) { it[0].classList.add('rv'); it[0].style.setProperty('--d', (it[1] * 70) + 'ms'); });
+  items.forEach(function (it) { it[0].classList.add('rv'); it[0].style.setProperty('--d', (it[1] * 38) + 'ms'); });
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
     es.forEach(function (e) {
       if (!e.isIntersecting) return;

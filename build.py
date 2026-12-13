@@ -18,13 +18,16 @@ def addr_box(extra=""):
   <span class="addr-p"><small>統合版のポート</small><b>5156</b></span>
   <button type="button" class="pbtn" data-copy="{ADDR}">アドレスをコピー</button>
 </div>
-<p class="addr-note" data-note role="status">統合版は、ポートの 19132 を <b class="port">5156</b> に書きかえてください。Java版はアドレスだけで入れます。</p>'''
+<p class="addr-note" data-note role="status">統合版はポートを 19132 から <b class="port">5156</b> に変更。Java版はアドレスのみ。</p>'''
 
 
 # ナビのアイコン（16×16 のドット絵。# は線、o は灯りの色）
 import hashlib as _hl
 # 見た目と動きのファイルを変えたら URL も変わる（古いものがブラウザに残って、表示が崩れないように）
-_ASSET_V = _hl.sha1((pathlib.Path(__file__).parent / "assets" / "site.css").read_bytes() + (pathlib.Path(__file__).parent / "assets" / "fx.js").read_bytes()).hexdigest()[:8]
+_ASSET_V = _hl.sha1(b"".join(
+    (pathlib.Path(__file__).parent / "assets" / name).read_bytes()
+    for name in ("site.css", "site.js", "fx.js", "hero.js")
+)).hexdigest()[:8]
 
 ICONS = {
     "index.html": ["......####......", ".....######.....", ".....#....#.....", ".....#oooo#.....", ".....#oooo#.....", ".....#oooo#.....", ".....#oooo#.....", ".....######.....", ".......##.......", ".......##.......", ".......##.......", ".......##.......", ".......##.......", "......####......", ".....######.....", "................"],
@@ -56,7 +59,7 @@ def mokuji():
         ("広場", [("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("hiroba.html#ayumi", "案の歩み"), ("hiroba.html#toi", "運営からの問い"), ("techo.html", "自分の帳面")]),
     ]
     cols = "".join(f'<div class="mk-g"><h2>{h}</h2><ul>' + "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in items) + "</ul></div>" for h, items in groups)
-    return f'''<div class="mk" id="mokuji" hidden><div class="wrap mk-in"><div class="mk-top"><b>もくじ</b><button type="button" class="mk-s" data-qs>ことばで探す</button><button type="button" class="mk-x" data-mk-x aria-label="とじる">×</button></div><div class="mk-cols">{cols}</div></div></div>'''
+    return f'''<dialog class="mk" id="mokuji" aria-label="もくじ"><div class="wrap mk-in"><div class="mk-top"><b>もくじ</b><button type="button" class="mk-s" data-qs>ことばで探す</button><button type="button" class="mk-x" data-mk-x aria-label="とじる">×</button></div><div class="mk-cols">{cols}</div></div></dialog>'''
 
 
 def header(cur):
@@ -65,8 +68,9 @@ def header(cur):
 <header class="hdr"><div class="wrap hdr-in">
   <a href="index.html" class="logo">{LOGO}<span>灯原</span></a>
   <nav class="nav" aria-label="メイン">{links}</nav>
-  <button type="button" class="qs-btn mk-btn" data-mk aria-expanded="false" aria-controls="mokuji"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="7" width="12" height="2"/><rect x="2" y="11" width="12" height="2"/></svg><span>もくじ</span></button>
-  <a href="{DISCORD}" class="pbtn dbtn sm" target="_blank" rel="noopener">Discord に参加</a>
+  <button type="button" class="qs-btn find-btn" aria-label="サイト内を探す" aria-haspopup="dialog" title="サイト内を探す (Ctrl / ⌘ + K)" data-qs><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6v2h2v6H9v2H3V9H1V3h2zm0 2v6h6V3zM9 9h3v2h2v2h2v2h-3v-2h-2v-2H9z"/></svg><span>探す</span></button>
+  <button type="button" class="qs-btn mk-btn" aria-label="もくじ" aria-haspopup="dialog" data-mk aria-expanded="false" aria-controls="mokuji"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="7" width="12" height="2"/><rect x="2" y="11" width="12" height="2"/></svg><span>もくじ</span></button>
+  <a href="{DISCORD}" class="discord-link" target="_blank" rel="noopener" aria-label="Discord に参加（新しいタブ）">Discord <span aria-hidden="true">↗</span></a>
 </div>{mokuji()}</header>'''
 
 
@@ -226,8 +230,8 @@ def page(file, title, desc, body, hero_min=""):
 {body}
 </main>
 {footer()}
-<script src="assets/site.js" defer></script>
-<script src="assets/fx.js?v={_ASSET_V}" defer></script>{"<script src=\"assets/hero.js\" defer></script>" if is_top else ""}
+<script src="assets/site.js?v={_ASSET_V}" defer></script>
+<script src="assets/fx.js?v={_ASSET_V}" defer></script>{f"<script src=\"assets/hero.js?v={_ASSET_V}\" defer></script>" if is_top else ""}
 </body>
 </html>
 '''
@@ -501,43 +505,57 @@ def original():
 <section class="stratum s-rock og" id="original" aria-label="灯原だけのもの">
   <div class="og-glow" aria-hidden="true"></div>
   <div class="wrap">
-    <p class="og-kick dot rv">HANDMADE ── 灯原のために、一から</p>
-    <h2 class="disp og-h2 rv" style="--d:80ms">ほかにない遊びは、<br>ほかにないプラグインから。</h2>
-    <p class="lead rv" style="--d:160ms">灯原のプラグインは、<b>{PLUGINS}個すべて自作</b>です。よそのプラグインの寄せ集めではないので、灯り・夜・技・里・市場が、ひとつの決まりでつながっています。</p>
-    <ol class="lts" data-ignite aria-label="灯原の数">{st}</ol>
-
+    <div class="og-intro">
+      <div class="og-copy">
+        <p class="og-kick dot rv">灯原だけの遊び</p>
+        <h2 class="disp og-h2 rv">すべては、<br>ひとつの灯りから。</h2>
+        <p class="lead rv">灯りの中で技を育て、光の道を通って里へ。<br>釣った灯魚を、里の市で売る。</p>
+        <p class="lead rv"><b>{PLUGINS}個の自作プラグイン</b>が、ひとつの世界でつながっています。</p>
+        <a class="og-guide" href="guide.html">遊び方を見る <span aria-hidden="true">→</span></a>
+      </div>
     <div class="og-web rv" aria-hidden="true">
       <svg viewBox="0 0 600 420" preserveAspectRatio="none" class="og-lines">{"".join(lines)}</svg>
       <div class="og-core">{ic("lantern", "#F2B544", 64)}<b class="disp">灯籠</b></div>
       {"".join(dots)}
     </div>
-    <p class="og-cap mu">ぜんぶ灯籠につながる。灯りの中で技を育て、光の道で里へ通い、釣った灯魚を市で売る。</p>
-
-    <h3 class="disp og-h3">くらべると、こう違う。</h3>
+    </div>
+    <details class="og-detail">
+      <summary>数字で見る灯原</summary>
+      <ol class="lts" data-ignite aria-label="灯原の数">{st}</ol>
+    </details>
+    <details class="og-detail">
+      <summary>バニラやほかのサーバーとの違い</summary>
     <div class="og-tbl" data-ignite role="table" aria-label="バニラ・よくあるサーバー・灯原のくらべ" style="--n:{len(rows)}">{head}{body}</div>
     <p class="og-fair" data-ignite><span class="og-stamp" aria-hidden="true">買えない</span><span>強い武器も、技も、灯銭も、お金では買えません。遊んだぶんだけ強くなります。</span></p>
 
-    <h3 class="disp og-h3">どの機種でも、同じ遊び。</h3>
+    </details>
+    <details class="og-detail">
+      <summary>Java版と統合版でできること</summary>
     <p class="lead">Java版と統合版が、同じ世界で同じことをできます。統合版は押せる画面（フォーム）で。リソースパックがなくても、全部の遊びに入れます。</p>
     <div class="kz" data-ignite role="table" aria-label="機種ごとにできること">{ph}{pb}</div>
-    <div class="btns og-btns"><a href="start.html" class="pbtn">はじめての方へ</a><a href="guide.html" class="gbtn">遊び方を見る</a></div>
+    </details>
   </div>
 </section>'''
 
 
 
 index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
-  <div class="bars" aria-hidden="true"><i></i><i></i></div>
   <div class="sky"></div><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div><div class="dusk" aria-hidden="true"></div>
   <div class="wrap hero-body" id="content">
-    <a href="#season" class="chip fadein"><i></i><span>シーズン1「灯ノ海」</span><b data-season-short>{"開催中" if _SEASON_LIVE else "11月7日（土）18:00 開幕"}</b></a>
-    <a href="patch.html" class="chip chip-up fadein"><span>更新 {PATCHES[0]["ver"]}</span><b>{PATCHES[0]["title"]}</b></a>
-    <span class="online" data-online><i></i>いま <b>0</b> 人が参加中</span>
-    <h1 class="disp h1 reveal">灯りをつないで、<br>夜の果てまで。</h1>
-    <p class="lead lead-hero fadein">夜が24分つづくサバイバルサーバー。灯籠を置いた場所だけが安全で、つなぐと道になります。Java版でも統合版でも、無料で同じ世界に入れます。</p>
-    <div class="fadein" style="margin-top:32px">
-      {addr_box()}
-      <div class="btns" style="margin-top:6px"><a href="start.html" class="gbtn">はじめての方へ</a><a href="#film" class="gbtn">予告編を見る</a></div>
+    <div class="hero-news">
+      <a href="#season" class="chip"><i></i><span>シーズン1「灯ノ海」</span><b data-season-short>{"開催中" if _SEASON_LIVE else "11月7日（土）18:00 開幕"}</b></a>
+      <a href="patch.html" class="chip chip-up"><span>更新 {PATCHES[0]["ver"]}</span><b>{PATCHES[0]["title"]}</b></a>
+    </div>
+    <h1 class="disp h1"><span class="hero-light">灯り</span>をつないで、<br>夜の果てまで。</h1>
+    <p class="lead lead-hero">夜が24分つづく、マインクラフトの世界。<br>灯籠を置けば安全に。つなげば、道に。</p>
+    <div class="hero-join">
+      <div class="hero-meta"><span>Java版・統合版対応</span><span>参加無料</span><span class="online" data-online><i></i>いま <b>0</b> 人が参加中</span></div>
+      <div class="addr">
+        <span class="addr-t"><small>サーバーアドレス</small><b>{ADDR}</b></span>
+        <span class="addr-p"><small>統合版ポート</small><b>5156</b></span>
+        <button class="pbtn" type="button" data-copy="{ADDR}"><span class="sr">アドレスを</span>コピー</button>
+      </div>
+      <div class="hero-links"><a href="start.html#join">はじめての方へ</a><a href="#film">予告編を見る</a></div>
     </div>
   </div>
   <div class="scene" data-scene aria-hidden="true"></div>
@@ -550,8 +568,7 @@ index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
   <div class="edge"></div>
   <div class="wrap">
     <p class="depth">Y=48</p>
-    <h2 class="disp h2">この世界の、三つのこと。</h2>
-    <p class="lead">灯原がふつうのサバイバルとちがうのは、この三つだけです。</p>
+    <h2 class="disp h2">夜の歩き方。</h2>
     <div class="vfacts">
       <div class="vfact" style="--c:#9C8CFF">{daynight()}<h3 class="disp">夜が長い。</h3><p>昼4分・夜24分。夜の敵は<b>体力2.5倍・攻撃2倍</b>。</p></div>
       <div class="vfact" style="--c:#F2B544">{lantern_map()}<h3 class="disp">灯りの中は安全。</h3><p>半径10ブロックに敵は入れない。つなぐと道になる。</p></div>
@@ -566,7 +583,7 @@ index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
   <div class="wrap">
     <p class="depth">Y=−72</p>
     <h2 class="disp h2">予告編</h2>
-    <p class="lead">62秒。音が出ます。長い夜、灯喰い、加護、技と灯魚と実績。</p>
+    <p class="lead">62秒・音が出ます。</p>
     <div class="film" data-film><video preload="none" playsinline poster="assets/trailer-poster.jpg"><source src="assets/trailer.mp4" type="video/mp4">お使いのブラウザでは動画を再生できません。</video>
       <button type="button" class="film-play" aria-label="予告編を再生する"><i aria-hidden="true"></i><span class="dot">PLAY</span></button></div>
     <p class="film-note mu">再生すると、まわりが暗くなります。Esc か画面の外を押すと戻ります。</p>
@@ -639,11 +656,11 @@ index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
   <div class="edge"></div>
   <div class="wrap" style="padding-top:96px;padding-bottom:36px">
     <p class="depth">Y=0</p>
-    <h2 class="disp h2">つづきは、こちらから。</h2>
+    <h2 class="disp h2">もっと知る。</h2>
   </div>
   <div class="wrap" style="padding-bottom:96px">
     {cards([("lantern", "#F2B544", "はじめる", "3分で入れる。機種ごとの入り方", "start.html"),
-            ("book", "#5AAAFF", "遊び方", "灯籠・夜・技・里・市…13の章", "guide.html"),
+            ("book", "#5AAAFF", "遊び方", "灯籠・夜・技・里・市など", "guide.html"),
             ("star", "#F29BB8", "夜祭", "毎週土曜21時、遊びを3つ続けて", "events.html"),
             ("shield", "#6FD39A", "きまり", "してはいけないこと・困ったとき", "rules.html"),
             ("chat", "#9C8CFF", "広場", "灯原のいま・意見・案の歩み", "hiroba.html")], cols=5)}
