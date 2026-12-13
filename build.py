@@ -3,6 +3,7 @@ import datetime, math, pathlib, re as _re0
 from cast import CAST, BY, SCARF, CLOAK, fig, eater, reds, ridge, say_box
 from viz import ic, more, cards, steps, stats, bars, scale, dodont, timeline, daynight, lantern_map, craft, chain, swatches, eq
 from guide_deep import deep_sec
+import fuguai_page
 
 ADDR = "tomoshibara.life"
 DISCORD = "https://discord.gg/wAKGQBHmPS"
@@ -67,7 +68,7 @@ def mokuji():
         ("遊び方", [("guide.html", "遊び方のはじめ")] + [(f"guide-{c['id']}.html", c["t"]) for c in CH]),
         ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚図鑑"), ("wiki-build.html", "技の組み立て"), ("wiki-combo.html", "合わせ技と熟練"), ("wiki-hiden.html", "秘伝"), ("wiki-ude.html", "腕試し")]),
         ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("characters.html", "ひとびと"), ("playstyle.html", "遊び方を選ぶ"), ("rules.html", "きまり"), ("support.html", "支える")]),
-        ("広場", [("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("hiroba.html#ayumi", "案の歩み"), ("hiroba.html#toi", "運営からの問い"), ("techo.html", "自分の帳面")]),
+        ("広場", [("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("hiroba.html#ayumi", "案の歩み"), ("hiroba.html#toi", "運営からの問い"), ("techo.html", "自分の帳面"), ("fuguai.html", "不具合の報告")]),
     ]
     cols = "".join(f'<div class="mk-g"><h2>{h}</h2><ul>' + "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in items) + "</ul></div>" for h, items in groups)
     return f'''<dialog class="mk" id="mokuji" aria-label="もくじ"><div class="wrap mk-in"><div class="mk-top"><b>もくじ</b><button type="button" class="mk-s" data-qs>ことばで探す</button><button type="button" class="mk-x" data-mk-x aria-label="とじる">×</button></div><div class="mk-cols">{cols}</div></div></dialog>'''
@@ -97,7 +98,7 @@ def footer():
         ("はじめる", [("start.html#join", "入り方"), ("start.html#first", "最初の夜"), ("playstyle.html", "遊び方を選ぶ"), ("commands.html", "コマンド一覧"), ("words.html", "ことばの辞典"), ("start.html#faq", "よくある質問")]),
         ("遊び方", None),
         ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚 Wiki（図鑑）")]),
-        ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("patch.html", "更新のお知らせ"), ("characters.html", "ひとびと"), ("rules.html", "きまり"), ("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("support.html", "支える"), (DISCORD, "Discord")]),
+        ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("patch.html", "更新のお知らせ"), ("characters.html", "ひとびと"), ("rules.html", "きまり"), ("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("fuguai.html", "不具合の報告"), ("support.html", "支える"), (DISCORD, "Discord")]),
     ]
     cm = ""
     for h, items in cols:
@@ -206,7 +207,7 @@ _LIVE_JS = f'<script src="assets/live.js?v={_LIVE_V}" data-api="{_LIVE_API}" def
 
 
 def page(file, title, desc, body, hero_min=""):
-    cur = file if file in dict(NAV) else "hiroba.html" if file in ("iken.html", "techo.html", "satos.html") else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
+    cur = file if file in dict(NAV) else "hiroba.html" if file in ("iken.html", "techo.html", "satos.html", "fuguai.html") else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
     body = _with_ridge(file, body)
     url = SITE + ("/" if file == "index.html" else "/" + file)
     is_top = file == "index.html"
@@ -4325,6 +4326,7 @@ PAGES = [
     ("iken.html", "意見の広場｜灯原", "いまの機能への★と声、これからの案。灯原をいっしょに育てる場所（Discord でログイン・名前を出さずにも書ける）。", iken_page()),
     ("hiroba.html", "広場｜灯原", "灯原のいま（遊んでいる人・夜・灯籠・番付）、運営からの問い、案の歩み、意見の広場と自分の帳面。声を出すと、ゲームで称号のお礼が届きます。", hiroba_page()),
     ("techo.html", "自分の帳面｜灯原", "ゲームの自分（灯籠・位・技・紋・里）、意見の広場で書いた案と声、集まった灯り、届いたお礼。自分だけが見られる帳面。", techo_page()),
+    ("fuguai.html", fuguai_page.TITLE, fuguai_page.DESC, fuguai_page.body()),
     ("404.html", "ページが見つかりません｜灯原", "お探しのページは見つかりませんでした。", notfound),
 ]
 out = pathlib.Path(__file__).parent
