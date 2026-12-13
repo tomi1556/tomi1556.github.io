@@ -206,11 +206,11 @@
   var pS = prog(HDR + 'layout(location=0) in vec2 aQ;out vec2 vU;void main(){vU=aQ;gl_Position=vec4(aQ,0.9999,1.0);}',
     HDR + 'in vec2 vU;uniform vec3 uR;uniform vec3 uU;uniform vec3 uF;uniform vec2 uTan;uniform float uShift;uniform float uTime;uniform float uWarm;uniform float uAmb;uniform vec3 uMd;out vec4 o;\n' + HASH +
     'void main(){vec3 d=normalize(uF+uR*vU.x*uTan.x+uU*(vU.y-uShift)*uTan.y);\n' +
-    ' float t=clamp(d.y*1.7+0.04,0.0,1.0);vec3 c=mix(vec3(0.15,0.21,0.37),vec3(0.025,0.045,0.11),pow(t,0.7));\n' +
-    ' c+=vec3(0.75,0.42,0.16)*uWarm*exp(-max(d.y,0.0)*16.0)*0.42;\n' +
+    ' float t=clamp(d.y*1.7+0.04,0.0,1.0);vec3 c=mix(vec3(0.205,0.255,0.5),vec3(0.015,0.032,0.1),pow(t,0.7));\n' +
+    ' c+=vec3(0.82,0.38,0.19)*uWarm*exp(-max(d.y,0.0)*16.0)*0.42;\n' +
     ' c*=uAmb;\n' +
     ' vec2 g=vec2(atan(d.x,d.z),asin(clamp(d.y,-1.0,1.0)))*57.3*1.6;vec2 ce=floor(g);vec2 f=fract(g)-0.5;float h=h21(ce);\n' +
-    ' if(h>0.955&&d.y>0.03){float s=0.06+0.1*h21(ce+3.1)*h21(ce+3.1);float tw=0.55+0.45*sin(uTime*(0.8+h*3.0)+h*60.0);c+=vec3(0.9,0.93,1.0)*step(max(abs(f.x),abs(f.y)),s)*tw*smoothstep(0.03,0.2,d.y)*uAmb;}\n' +
+    ' if(h>0.928&&d.y>0.03){float s=0.06+0.1*h21(ce+3.1)*h21(ce+3.1);float tw=0.55+0.45*sin(uTime*(0.8+h*3.0)+h*60.0);c+=vec3(0.9,0.93,1.0)*step(max(abs(f.x),abs(f.y)),s)*tw*smoothstep(0.03,0.2,d.y)*uAmb;}\n' +
     ' vec3 md=uMd;vec3 mr=normalize(cross(vec3(0.0,1.0,0.0),md));vec3 mu=cross(md,mr);\n' +
     ' vec2 q=vec2(dot(d,mr),dot(d,mu));float mq=max(abs(q.x),abs(q.y));\n' +
     ' if(dot(d,md)>0.0){c+=vec3(0.55,0.62,0.8)*exp(-length(q)*22.0)*0.18*uAmb;\n' +
@@ -257,6 +257,101 @@
   var LF = new Float32Array(W * D * 3), LB = new Uint8Array(W * D * 4);
 
 
+  // 手前の灯籠。遠景と同じ立方体を重ね、木枠・和紙・金具を一度の描画で仕上げる。
+  // 視点からの距離を一定にして、横向きでは右、縦向きでは操作欄の下に構図を取る。
+  var beacon = (function () {
+    var mesh = [];
+    function slab(r, bottom, top, material) {
+      cube(-r, bottom, -r, r, top, r, material, mesh);
+    }
+    slab(2.1, -90, -11, 0);
+    slab(2.6, -18, -17, 2);
+    slab(2.6, -16.5, -14, 1);
+    slab(4, -14, -12, 0);
+    slab(6, -12, -11, 1);
+    slab(8, -11, -9, 0);
+    slab(8.3, -9.5, -9, 2);
+    slab(7, -9, -8, 1);
+    slab(5.8, -8, 8, 3);
+    [-1, 1].forEach(function (i) {
+      [-1, 1].forEach(function (j) {
+        var x = i * 5.75, z = j * 5.75;
+        cube(x - .9, -8, z - .9, x + .9, 8, z + .9, 0, mesh);
+        [-7, 6].forEach(function (h) {
+          cube(x - 1, h, z - 1, x + 1, h + 1, z + 1, 2, mesh);
+        });
+      });
+    });
+    slab(7.2, 8, 9, 1);
+    slab(10.6, 9, 10.7, 0);
+    slab(10.7, 10.7, 11.15, 2);
+    for (var tier = 0; tier < 4; tier++) slab(9.8 - tier * 2, 11.15 + tier * 1.2, 12.35 + tier * 1.2, 4);
+    slab(2, 15.95, 17, 2);
+    slab(1.25, 17, 19, 4);
+    var vao = gl.createVertexArray(), data = buf(new Float32Array(mesh));
+    gl.bindVertexArray(vao);
+    attr(0, data, 3, 7, 0); attr(1, data, 3, 7, 3); attr(2, data, 1, 7, 6);
+    gl.bindVertexArray(null);
+    var material = prog(HDR + `
+      layout(location=0) in vec3 pos;
+      layout(location=1) in vec3 normal;
+      layout(location=2) in float part;
+      uniform vec4 frame;
+      uniform float yaw;
+      out vec3 loc;
+      flat out vec3 face;
+      flat out float kind;
+      void main(){
+        loc=pos; face=normal; kind=part;
+        vec3 q=pos;
+        q.xz=mat2(cos(yaw),sin(yaw),-sin(yaw),cos(yaw))*q.xz;
+        q.yz=mat2(.989,.148,-.148,.989)*q.yz;
+        float w=1.-q.z/115.;
+        gl_Position=vec4(frame.xy*w + frame.zw*q.xy,-.86*w-q.z*.004,w);
+      }`, HDR + HASH + `
+      in vec3 loc;
+      flat in vec3 face;
+      flat in float kind;
+      uniform float lamp;
+      out vec4 o;
+      void main(){
+        vec2 uv=abs(face.x)>.5?loc.zy:loc.xy;
+        float lit=face.y>.5?1.0:abs(face.x)>.5?.58:.9;
+        float grain=h21(floor(uv*vec2(1.,.33)));
+        vec3 c=vec3(.094,.054,.048)*(.65+grain*.55);
+        if(kind==1.) c=vec3(.24,.105,.052);
+        if(kind==2.) c=vec3(.61,.315,.087)*(.72+.28*grain);
+        if(kind==4.) c=vec3(.12,.145,.22)*(.7+.4*grain);
+        c=c*lit+vec3(.03,.039,.076)*max(face.y,0.);
+        float edge=abs(max(abs(loc.x),abs(loc.z))-5.);
+        c+=lamp*vec3(.76,.29,.044)*exp(-edge*1.1-max(abs(loc.y)-8.,0.)*.96);
+        if(kind==3.){
+          vec2 cell=floor(uv*1.5);
+          float glow=1.-smoothstep(1.,10.,length(uv*vec2(1.08,.96)));
+          c=mix(vec3(.78,.28,.035), vec3(1.,.83,.38),glow);
+          c+=vec3(.14,.17,.29)*smoothstep(.62,1.,glow);
+          c*=.93+.07*h21(cell);
+          if(abs(uv.y)>5.6&&abs(uv.y)<6.1)c*=.45;
+          if(abs(uv.x)>3.65&&abs(uv.y)>4.2)c*=.50;
+          c*=lamp*mix(.85,1.,lit);
+        }
+        o=vec4(c,1.);
+      }`);
+    return function (t) {
+      var small = cw / dpr0 <= 760;
+      if ((small && (ch / dpr0 < 655 || aspect > .79)) || dig > 0) return;
+      var unit = small ? Math.min(cw / 84, ch / 202) : Math.min(cw / 174, ch / 112);
+      var drift = RM ? 0 : ptr.sx;
+      gl.useProgram(material.p);
+      gl.uniform4f(material.u.frame, (small ? .54 : .51) - drift * .022,
+        (small ? -.58 : -.14) - (RM ? 0 : ptr.sy * .018), 2 * unit / cw, 2 * unit / ch);
+      gl.uniform1f(material.u.yaw, .51 + drift * .045);
+      gl.uniform1f(material.u.lamp, RM ? .96 : .94 + .033 * Math.sin(3.2*t) + .016 * Math.sin(7*t));
+      gl.bindVertexArray(vao);
+      gl.drawArrays(gl.TRIANGLES, 0, mesh.length / 7);
+    };
+  })();
+
   // ── 仕上げの光（にじみ）：画面外に描いて、明るいところをぼかして重ねる ──
   var VQ = HDR + 'layout(location=0) in vec2 aQ;out vec2 vU;void main(){vU=aQ*0.5+0.5;gl_Position=vec4(aQ,0.0,1.0);}';
   var pBright = prog(VQ, HDR + 'in vec2 vU;uniform sampler2D uT;uniform vec2 uPx;out vec4 o;\n' +
@@ -269,7 +364,7 @@
     ' vec3 b=texture(uB,vU).rgb*1.1+texture(uB2,vU).rgb*1.5;c+=b*uK;\n' +
     ' c=mix(c,c*vec3(0.92,0.97,1.12),smoothstep(0.35,0.0,max(c.r,max(c.g,c.b))));\n' +
     ' c*=1.0-r2*0.55;\n' +
-    ' c+=(h21(vU*vec2(1913.0,1771.0)+fract(uTime*7.0)*91.0)-0.5)*0.035*(1.0-uDig);\n' +
+    ' c+=(h21(vU*vec2(1913.0,1771.0)+fract(uTime*7.0)*91.0)-0.5)*0.016*(1.0-uDig);\n' +
     ' if(uDig>0.0){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);vec2 q=vec2(px.x,px.y-uGY-uOff);vec2 cell=floor(q/uCell);vec2 f=q-cell*uCell;\n' +
     '  float yb=clamp((uRes.y-(cell.y*uCell+uGY+uOff))/uRes.y,0.0,1.0);float th=h21(cell+7.0)*0.55+yb*0.45;\n' +
     '  float k=smoothstep(th*0.9,th*0.9+0.12,uDig*1.1);\n' +
@@ -371,7 +466,7 @@
     aspect = w / h; wide = aspect > 1.2;
     var sp = spacer ? spacer.offsetHeight : 260;
     cam.frac = wide ? 0.6 : 0.58;
-    cam.moon = 1 - 2 * (wide ? 0.17 : 0.24);
+    cam.moon = 1 - 2 * (wide ? 0.195 : 0.136);
     dpr0 = dpr;
     if (!running) draw(now());
   }
@@ -454,7 +549,7 @@
     var ff = 1 / tanY, shift = 1 - 2 * cam.frac;
     var P = new Float32Array([ff / aspect, 0, 0, 0, 0, ff, 0, 0, 0, -shift, (fr + n) / (n - fr), -1, 0, 0, 2 * fr * n / (n - fr), 0]);
     var V = new Float32Array([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, eye), -dot(u, eye), dot(f, eye), 1]);
-    var mx = wide ? 0.52 : 0.52, my = cam.moon - shift, tX = tanY * aspect;
+    var mx = wide ? 0.68 : 0.75, my = cam.moon - shift, tX = tanY * aspect;
     cam.md = norm([b0[0] + bs[0] * mx * tX + bu[0] * my * tanY, b0[1] + bs[1] * mx * tX + bu[1] * my * tanY, b0[2] + bs[2] * mx * tX + bu[2] * my * tanY]);
     cam.e = eye; cam.f = f; cam.s = s; cam.u = u; cam.tanY = tanY; cam.tanX = tanY * aspect; cam.shift = shift; cam.V = V; cam.P = P; cam.VP = mul(P, V);
   }
@@ -629,6 +724,7 @@
     gl.bindVertexArray(vaoB);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nb);
     gl.depthMask(true); gl.disable(gl.BLEND);
+    beacon(t);
     post(t);
     gl.bindVertexArray(null);
 
@@ -655,7 +751,8 @@
   }
   function setRun() {
     var want = !RM && FIX === null && visible && !document.hidden &&
-      !document.body.classList.contains('mk-open') && !document.body.classList.contains('qs-open');
+      !document.body.classList.contains('mk-open') && !document.body.classList.contains('qs-open') &&
+      !document.body.classList.contains('cinema-open');
     if (want && !running) { running = true; last = now(); lastF = 0; frame = requestAnimationFrame(loop); }
     else if (!want && running) { running = false; cancelAnimationFrame(frame); }
   }
@@ -718,7 +815,7 @@
   }, { passive: true });
   hero.addEventListener('pointerleave', function () { ptr.cell = null; ptr.x = 0; ptr.y = 0; });
   hero.addEventListener('click', function (e) {
-    if (e.target.closest('a,button,input,label,.addr,.chip,h1,p,.btns,.online')) return;
+    if (e.target.closest('a,button,input,label,.addr,.chip,h1,p,.hero-join,.hero-news')) return;
     if (dive && scrollP > 0.3) return;
     var r = cv.getBoundingClientRect();
     var c = ray((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);

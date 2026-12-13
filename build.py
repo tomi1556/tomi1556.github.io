@@ -13,6 +13,17 @@ NAV = [("index.html", "トップ"), ("start.html", "はじめる"), ("guide.html
 LOGO = '<svg width="30" height="36" viewBox="0 0 10 12" aria-hidden="true" style="display:block;shape-rendering:crispEdges"><rect x="2" y="0" width="6" height="1" fill="currentColor"/><rect x="1" y="1" width="8" height="1" fill="currentColor"/><rect x="1" y="2" width="1" height="6" fill="currentColor"/><rect x="8" y="2" width="1" height="6" fill="currentColor"/><rect x="2" y="2" width="6" height="6" fill="#F2B544"/><rect x="4" y="4" width="2" height="2" fill="#FFF1C4"/><rect x="1" y="8" width="8" height="1" fill="currentColor"/><rect x="4" y="9" width="2" height="3" fill="currentColor"/></svg>'
 
 
+def connect_fields(java=False):
+    def field(name, value):
+        return f'''<button type="button" class="connect-field" data-copy="{value}" aria-label="{name} {value} をコピー">
+          <span class="connect-name">{name}</span><b>{value}</b>
+          <span class="copy-mark" aria-hidden="true"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 6h11v12H6zM3 14H2V2h11v1"/><path d="m2 10 5 5L18 4"/></svg><span>コピー</span></span>
+        </button>'''
+    address = field("サーバーアドレス", ADDR)
+    port = "" if java else field("統合版ポート", "5156")
+    return f'<div class="connect">{address}{port}</div>'
+
+
 def addr_box(extra=""):
     return f'''<div class="addr"{extra}>
   <span class="addr-t"><small>アドレス（Java版・統合版 共通）</small><b>{ADDR}</b></span>
@@ -152,7 +163,7 @@ def _ridge_for(file):
 
 def _with_ridge(file, body):
     """先頭の夜空（.hero）の終わりに景色の縁を入れ、次のセクションに縁（ギザギザ）がなければつける。"""
-    if not body.startswith('<div class="hero') or "data-scene" in body[:2000]:
+    if not body.startswith('<div class="hero') or file == "index.html":
         return body
     i = body.find("<section")
     head, rest = (body[:i], body[i:]) if i >= 0 else (body, "")
@@ -475,12 +486,13 @@ def original():
     # つながりの図：まん中の灯籠から、6つの遊びへ光の道
     import math
     hubs = [("moon", "夜", "#9C8CFF"), ("star", "技", "#5AAAFF"), ("house", "里", "#86C96F"), ("coin", "市", "#F2B544"), ("fish", "釣り", "#5AC8E0"), ("sword", "ボス", "#E0453A")]
+    guide_ids = ["night", "hiwaza", "sato", "ichiba", "fish", "boss"]
     lines, dots = [], []
     for i, (icn, name, c) in enumerate(hubs):
         a = -math.pi / 2 + i * math.pi / 3
         x, y = 300 + 210 * math.cos(a), 210 + 160 * math.sin(a)
         lines.append(f'<line x1="300" y1="210" x2="{x:.0f}" y2="{y:.0f}" style="--d:{i * 120}ms"/>')
-        dots.append(f'<div class="og-node" style="left:{x / 6:.2f}%;top:{y / 4.2:.2f}%;--c:{c};--d:{400 + i * 120}ms"><span class="og-ic">{ic(icn, c, 30)}</span><b class="disp">{name}</b></div>')
+        dots.append(f'<a href="guide-{guide_ids[i]}.html" class="og-node" style="left:{x / 6:.2f}%;top:{y / 4.2:.2f}%;--c:{c};--d:{80 + i * 50}ms"><span class="og-ic">{ic(icn, c, 30)}</span><b class="disp">{name}</b></a>')
     rows = [
         ("夜", "約7分。寝れば朝", "バニラと同じ", "<b>24分</b>。寝ても明けない。7夜ごとに朱月"),
         ("安全な場所", "自分で囲う", "土地を保護して守る", "<b>灯籠の灯りの中</b>。敵が湧かず、倒れても持ち物が残る"),
@@ -512,13 +524,13 @@ def original():
         <h2 class="disp og-h2 rv">すべては、<br>ひとつの灯りから。</h2>
         <p class="lead rv">灯りの中で技を育て、光の道を通って里へ。<br>釣った灯魚を、里の市で売る。</p>
         <p class="lead rv"><b>{PLUGINS}個の自作プラグイン</b>が、ひとつの世界でつながっています。</p>
-        <a class="og-guide" href="guide.html">遊び方を見る <span aria-hidden="true">→</span></a>
+        <a class="og-guide" href="guide.html">全18章の遊び方を見る <span aria-hidden="true">→</span></a>
       </div>
-    <div class="og-web rv" aria-hidden="true">
-      <svg viewBox="0 0 600 420" preserveAspectRatio="none" class="og-lines">{"".join(lines)}</svg>
-      <div class="og-core">{ic("lantern", "#F2B544", 64)}<b class="disp">灯籠</b></div>
+    <nav class="og-web rv" aria-label="遊び方を選ぶ">
+      <svg viewBox="0 0 600 420" preserveAspectRatio="none" class="og-lines" aria-hidden="true">{"".join(lines)}</svg>
+      <a class="og-core" href="guide-lantern.html">{ic("lantern", "#F2B544", 64)}<b class="disp">灯籠</b></a>
       {"".join(dots)}
-    </div>
+    </nav>
     </div>
     <details class="og-detail">
       <summary>数字で見る灯原</summary>
@@ -551,12 +563,11 @@ index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
     <p class="lead lead-hero">夜が24分つづく、マインクラフトの世界。<br>灯籠を置けば安全に。つなげば、道に。</p>
     <div class="hero-join">
       <div class="hero-meta"><span>Java版・統合版対応</span><span>参加無料</span><span class="online" data-online><i></i>いま <b>0</b> 人が参加中</span></div>
-      <div class="addr">
-        <span class="addr-t"><small>サーバーアドレス</small><b>{ADDR}</b></span>
-        <span class="addr-p"><small>統合版ポート</small><b>5156</b></span>
-        <button class="pbtn" type="button" data-copy="{ADDR}"><span class="sr">アドレスを</span>コピー</button>
+      <div class="hero-links">
+        <a href="start.html#join" class="join-now">参加方法を見る <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M2 10h15m-6-6 6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.2"/></svg></a>
+        <a href="#film" class="watch" data-trailer>予告編を見る <small>1:02</small></a>
       </div>
-      <div class="hero-links"><a href="start.html#join">はじめての方へ</a><a href="#film">予告編を見る</a></div>
+      {connect_fields()}
     </div>
   </div>
   <div class="scene" data-scene aria-hidden="true"></div>
@@ -676,30 +687,47 @@ index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
 '''
 
 # ───────────────────────── はじめる ─────────────────────────
+def join_steps(device):
+    java = device == "java"
+    if java:
+        how = [("マルチプレイを開く", "Java版（26.2）を起動します。"),
+               ("「サーバーを追加」を選ぶ", "サーバー名は「灯原」と入力します。"),
+               ("アドレスを貼り付ける", "Java版ではポートの入力は不要です。"),
+               ("「サーバーに接続」を選ぶ", "最初に灯籠を3基受け取ります。")]
+    else:
+        how = [("「遊ぶ」から「サーバー」へ", "Microsoft アカウントでサインインします。" if device == "mob" else "Minecraft for Windows を起動します。"),
+               ("「サーバーを追加」を選ぶ", "サーバー一覧の一番下にあります。"),
+               ("接続先を入力する", "名前は「灯原」。ポートは 19132 から 5156 に変更します。"),
+               ("「保存」して「灯原」を選ぶ", "サーバーに接続したら最初の夜の準備へ。")]
+    items = "".join(f'<li><b>{title}</b><p>{text}</p></li>' for title, text in how)
+    return f'''<div class="join-layout">
+      <div class="join-values">
+        <h3>ゲームに入力する情報</h3>
+        {connect_fields(java)}
+        <a href="#trouble">接続できないとき</a>
+      </div>
+      <ol class="join-steps">{items}</ol>
+    </div>'''
+
+
 start = sub_hero("start.html", "はじめる", "マインクラフトを持っていれば、3分で入れます。登録もお金もいりません。",
                  [("join", "入り方"), ("first", "最初の夜"), ("cmd", "コマンド"), ("faq", "よくある質問")]) + f'''
 <section class="stratum tex s-soil" id="join">
   <div class="wrap">
     <p class="depth">手順 1</p>
-    <h2 class="disp h2">機種をえらんで、入る。</h2>
-    {addr_box()}
+    <h2 class="disp h2">どの機種で遊ぶ？</h2>
     <div class="tabs" role="tablist" aria-label="機種">
-      <button type="button" class="tab" role="tab" id="t-java" aria-controls="p-java" aria-selected="true">Java版（PC）</button>
-      <button type="button" class="tab" role="tab" id="t-mob" aria-controls="p-mob" aria-selected="false" tabindex="-1">スマホ・タブレット</button>
-      <button type="button" class="tab" role="tab" id="t-win" aria-controls="p-win" aria-selected="false" tabindex="-1">Windows（統合版）</button>
-      <button type="button" class="tab" role="tab" id="t-con" aria-controls="p-con" aria-selected="false" tabindex="-1">Switch・PS・Xbox</button>
+      <button type="button" class="tab" role="tab" id="t-java" aria-controls="p-java" aria-selected="true">{ic("pc", "#92C7FF", 28)}<span>Java版<small>パソコン</small></span></button>
+      <button type="button" class="tab" role="tab" id="t-mob" aria-controls="p-mob" aria-selected="false" tabindex="-1">{ic("phone", "#F7BBCE", 28)}<span>スマホ・タブレット<small>統合版</small></span></button>
+      <button type="button" class="tab" role="tab" id="t-win" aria-controls="p-win" aria-selected="false" tabindex="-1">{ic("pc", "#88E4CD", 28)}<span>Windows<small>統合版</small></span></button>
+      <button type="button" class="tab" role="tab" id="t-con" aria-controls="p-con" aria-selected="false" tabindex="-1">{ic("pad", "#D4B8FF", 28)}<span>ゲーム機<small>Switch・PS・Xbox</small></span></button>
     </div>
-    <p class="mu dev-note" data-device-note hidden>お使いの端末に合わせて、タブを選んでおきました。</p>
-    <div class="tabpanel" role="tabpanel" id="p-java" aria-labelledby="t-java">
-      {steps([("pc", "#5AAAFF", "「マルチプレイ」", "最新版（26.2）で起動"), ("ok", "#6FD39A", "「サーバーを追加」", "名前は「灯原」で OK"), ("pin", "#F2B544", f"<span class=\"kbd\">{ADDR}</span>", "上の「コピー」を貼る"), ("lantern", "#F2B544", "「サーバーに接続」", "灯籠を3基もらえる")])}
-    </div>
-    <div class="tabpanel" role="tabpanel" id="p-mob" aria-labelledby="t-mob" hidden>
-      {steps([('phone', '#F29BB8', '「遊ぶ」→「サーバー」', 'Microsoft でサインイン'), ("ok", "#6FD39A", "いちばん下の「サーバーを追加」", "下までスクロール"), ("pin", "#F2B544", "アドレスとポート", f"<span class=\"kbd\">{ADDR}</span>・ポート <span class=\"kbd\">5156</span>"), ('lantern', '#F2B544', '「保存」→「灯原」', '押しやすい専用メニュー')])}
-    </div>
-    <div class="tabpanel" role="tabpanel" id="p-win" aria-labelledby="t-win" hidden>
-      {steps([('pc', '#5AAAFF', '「遊ぶ」→「サーバー」', 'Minecraft for Windows'), ("ok", "#6FD39A", "いちばん下の「サーバーを追加」", "下までスクロール"), ("pin", "#F2B544", "アドレスとポート", f"<span class=\"kbd\">{ADDR}</span>・ポート <span class=\"kbd\">5156</span>"), ('lantern', '#F2B544', '「保存」→「灯原」', 'Java版と同じ世界')])}
-    </div>
+    <p class="mu dev-note" data-device-note hidden>お使いの端末に合わせて選択しました。</p>
+    <div class="tabpanel" role="tabpanel" id="p-java" aria-labelledby="t-java">{join_steps("java")}</div>
+    <div class="tabpanel" role="tabpanel" id="p-mob" aria-labelledby="t-mob" hidden>{join_steps("mob")}</div>
+    <div class="tabpanel" role="tabpanel" id="p-win" aria-labelledby="t-win" hidden>{join_steps("win")}</div>
     <div class="tabpanel" role="tabpanel" id="p-con" aria-labelledby="t-con" hidden>
+      {connect_fields()}
       <p class="note warn"><b>ゲーム機は、ひと手間かかります。</b>本体の「DNS」を変えて入ります（いつでも戻せます）。保護者の方といっしょに。</p>
       {steps([("pad", "#B46CFF", "本体の DNS を手動に", "下の数字を入れる"), ("star", "#F2B544", "特集サーバーを1つ選ぶ", "BedrockConnect の画面が開く"), ("pin", "#F2B544", "「Connect to a Server」", f"<span class=\"kbd\">{ADDR}</span>・<span class=\"kbd\">5156</span>")])}
       <div class="vdns">
@@ -1706,6 +1734,9 @@ def chapter_page(k):
 
 
 def _guide_index():
+    first = "".join(f'''<a href="guide-{c["id"]}.html" style="--c:{c["c"]}">
+      {pix(CH_ICONS[c["id"]], "ch-ic lit")}<span><small>第{i + 1}章</small><b>{title}</b></span>
+    </a>''' for i, (c, title) in enumerate(zip(CH, ["灯籠を置く", "夜に備える", "灯喰いから守る"])))
     layers = ""
     for li, (no, name, note) in enumerate(LAYERS):
         cards = ""
@@ -1728,14 +1759,15 @@ def _guide_index():
   <div class="sky"></div><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div>
   <div class="wrap phead" id="content">
     <h1 class="disp h1-sub">遊び方</h1>
-    <p class="lead">灯りを置き、つなぎ、夜から守り、育てて、残す。灯原のしくみを{len(CH)}の章にまとめました。気になる章から開いてください。</p>
+    <p class="lead">最初の夜に必要なことは、この3章でわかります。</p>
+    <nav class="first-night" aria-label="最初に読む3章">{first}</nav>
+    <div class="guide-tools"><h2>全{len(CH)}章</h2><button type="button" data-qs>ことばで探す</button></div>
     {_rail(-1)}
   </div>
 </div>
 <section class="stratum s-deep gi">
   <div class="edge"></div>
   <div class="wrap">
-    <div class="gi-start">{pix(CH_ICONS["lantern"], "ch-ic lit")}<p><b>はじめての人は、第一層の3章だけで大丈夫です。</b>灯籠を置き、夜を知り、灯喰いから守れれば、最初の夜は越えられます。ほかの章は、遊びながらでどうぞ。</p><a href="guide-lantern.html" class="pbtn">第1章から読む</a></div>
     {layers}
     <div class="wk-bands">
     <a href="wiki.html" class="wiki-band"><span class="wb-k dot">WIKI</span><span class="wb-b"><b class="disp">技 Wiki</b><span>130の技の効き目・要る Lv・技の種・待ち時間、技の木、奥義の試練、務め、灯魚図鑑、技の組み立て。</span></span><span class="wb-go">開く<i></i></span></a>
@@ -4394,7 +4426,7 @@ for g in _CMDS:
         _idx.append({"k": "コマンド", "t": (r[0] + " " + r[1]).strip(), "s": _re0.sub("<[^>]+>", "", r[2])[:50], "u": f"commands.html#k{_kn}", "c": g[1]})
 # よくある用事：攻略の名前を知らなくても、ことばで着く（a = 別の言い方。ここに当たると上に出る）
 _GUIDE = [
-    ("アドレスとポート（入り方）", f"アドレス {ADDR}・統合版のポート 5156。機種ごとの入り方", "start.html#join", "ポート 5156 アドレス 入り方 参加 接続 サーバー 入る つなぐ ip"),
+    ("アドレスとポート（入り方）", f"アドレス {ADDR}・統合版のポート 5156。機種ごとの入り方", "start.html#join", "ポート 5156 アドレス 入り方 参加 接続 サーバー 入る つなぐ ip はじめて 初めて 始め方 はじめかた スマホ iPhone iPad Android Switch スイッチ PS Xbox Windows Java 統合版"),
     ("入れないとき", "アドレスの打ちまちがい・古いバージョン・統合版はポート 5156。それでもだめなら Discord へ", "start.html#trouble", "入れない つながらない 繋がらない 接続できない 参加できない ログインできない 入れません"),
     ("自分の名前つき灯籠に帰る", "/tomoshibi home　「帰る場所」に決めた名前つき灯籠へ灯渡り", _cmd_at.get("/tomoshibi home", "commands.html"), "帰りたい 帰る 戻る 戻りたい 家 拠点 ホーム home"),
     ("里に帰る", "/sato home　里灯へ帰る（待ち時間あり）", _cmd_at.get("/sato home", "commands.html"), "帰りたい 帰る 戻る 戻りたい 里 ホーム home"),
