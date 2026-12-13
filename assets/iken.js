@@ -242,11 +242,93 @@
   // ───────── 描く ─────────
   function render() {
     renderStats();
+    renderCamp();
     renderWho();
     renderFeats();
     renderIdeas();
     if (sheet.id) renderSheetTop();
     root.dispatchEvent(new Event('iken:state'));
+  }
+
+  // ───────── 期限つきの募集（受け取り役 1.5.0〜。topics.json の campaigns） ─────────
+  var COUNT = { voice: 'いまの機能への声', idea: '案', vote: '運営からの問いへの答え' };
+  function md(t) { var d = new Date((t + 9 * 3600) * 1000); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); }
+  function left(sec) {
+    if (sec <= 0) return '0:00:00';
+    var d = Math.floor(sec / 86400), h = Math.floor(sec % 86400 / 3600), m = Math.floor(sec % 3600 / 60), s = Math.floor(sec % 60);
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (d ? d + '日 ' : '') + p(h) + ':' + p(m) + ':' + p(s);
+  }
+  var campTimer = null;
+  function renderCamp() {
+    var box = $('.ik-camp'), c = S && S.campaign;
+    if (campTimer) { clearInterval(campTimer); campTimer = null; }
+    if (!c) { box.hidden = true; box.textContent = ''; return; }
+    box.hidden = false;
+    box.textContent = '';
+    box.setAttribute('data-phase', c.phase);
+    box.appendChild(el('span', 'ik-camp-ring'));
+    var l = el('div', 'ik-camp-l');
+    l.appendChild(el('p', 'ik-camp-k dot', (c.phase === 'soon' ? 'まもなく ・ ' : c.phase === 'open' ? '期限つきの募集 ・ ' : 'しめきりました ・ ') + md(c.from) + '〜' + md(c.to)));
+    l.appendChild(el('h2', 'disp', c.name));
+    if (c.lead) l.appendChild(el('p', 'ik-camp-lead', c.lead));
+    var gift = el('div', 'ik-camp-gift');
+    if (c.coins) gift.appendChild(el('b', null, '灯銭 ' + c.coins));
+    if (c.title) gift.appendChild(el('b', null, '称号「' + c.title + '」'));
+    gift.appendChild(el('span', null, '答えた人みんなに'));
+    if (c.coins || c.title) l.appendChild(gift);
+    var what = c.count.map(function (k) { return COUNT[k]; }).join('・');
+    if (c.feats && c.feats.length) what = c.feats.map(function (f) { return '「' + f.title + '」'; }).join('') + 'への声' + (c.count.indexOf('idea') >= 0 ? '・案' : '');
+    l.appendChild(el('p', 'ik-camp-how', what + 'を ' + c.need + ' つ' + (c.need > 1 ? '以上' : '') + '出すと受け取れます' + (c.minChars ? '（' + c.minChars + '字以上）' : '') + '。お礼は締め切りのあと ' + md(c.payAt) + ' ごろ、ゲームで届きます。'));
+    box.appendChild(l);
+    var r = el('div', 'ik-camp-r');
+    var cd = el('div', 'ik-camp-cd');
+    var cdl = el('i', null, c.phase === 'soon' ? 'はじまりまで' : c.phase === 'open' ? 'のこり' : '');
+    var cdb = el('b', 'dot', '');
+    cd.appendChild(cdl); cd.appendChild(cdb);
+    var tick = function () {
+      var now = Date.now() / 1000;
+      if (c.phase === 'soon') cdb.textContent = left(c.from - now);
+      else if (c.phase === 'open') cdb.textContent = left(c.to - now);
+      else cdb.textContent = c.phase === 'paying' ? md(c.payAt) + ' ごろ届く' : '配りました';
+    };
+    tick();
+    if (c.phase === 'soon' || c.phase === 'open') campTimer = setInterval(tick, 1000);
+    r.appendChild(cd);
+    var me = el('p', 'ik-camp-me');
+    if (!S.me) me.textContent = c.phase === 'open' ? 'Discord でログインすると、答えた数が出ます。' : '';
+    else if (c.phase === 'soon') me.textContent = md(c.from) + ' から数えます。';
+    else if (c.got) { me.classList.add('ok'); me.textContent = c.phase === 'paid' ? '✔ 届きました。ありがとう！' : '✔ あなたも受け取ります。'; }
+    else if (c.have >= c.need) { me.classList.add('ok'); me.textContent = '✔ 受け取れます（' + md(c.payAt) + ' ごろ届きます）'; }
+    else if (c.phase === 'open') me.textContent = 'いま ' + c.have + ' / ' + c.need + ' ・ あと ' + (c.need - c.have) + ' つ';
+    else me.textContent = '今回は受け取りがありません。また次の募集で。';
+    if (me.textContent) r.appendChild(me);
+    if (S.me && c.linked === false && (c.coins || c.title) && c.phase !== 'paid') r.appendChild(el('p', 'ik-camp-link', 'ゲームで /link を打って Discord とつなぐと、お礼が届きます。'));
+    if (c.phase === 'open') {
+      var go = el('div', 'ik-camp-go');
+      if (!S.me) go.appendChild(discordBtn());
+      else {
+        if (c.count.indexOf('voice') >= 0) {
+          var a = el('button', 'ik-go', c.feats && c.feats.length === 1 ? '「' + c.feats[0].title + '」に声を書く' : '声を書く');
+          a.type = 'button';
+          a.onclick = function () { if (c.feats && c.feats.length === 1) { setView('feat', { scroll: true, force: true }); openSheet(c.feats[0].id); } else setView('feat', { scroll: true, force: true, focus: true }); };
+          go.appendChild(a);
+        }
+        if (c.count.indexOf('idea') >= 0) {
+          var b = el('button', 'ik-ghost', '案を出す');
+          b.type = 'button';
+          b.onclick = function () { setView('new', { scroll: true, force: true, focus: true }); };
+          go.appendChild(b);
+        }
+        if (c.count.indexOf('vote') >= 0) {
+          var v = el('a', 'ik-ghost', '問いに答える');
+          v.href = 'hiroba.html#toi';
+          go.appendChild(v);
+        }
+      }
+      r.appendChild(go);
+    }
+    box.appendChild(r);
   }
 
   function shownIdeas() { return S.ideas.filter(function (i) { return !i.hidden; }); }

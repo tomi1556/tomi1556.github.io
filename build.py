@@ -4123,6 +4123,7 @@ def iken_page():
 <link rel="stylesheet" href="assets/iken.css?v={_IKEN_V}">
 <div id="iken" data-api="{_E(cfg.get("api", ""))}">
   <section class="ik-top" aria-label="意見の広場の3つの場所"><div class="wrap">
+    <div class="ik-camp" aria-live="polite" hidden></div>
     <nav class="ik-doors" aria-label="意見の広場の3つの場所">
       {door("feat", "01", "star", "いまの機能", "★と声で、いまの遊びを伝える", "dfeat")}
       {door("new", "02", "quill", "案を出す", "思いついたことを、ひとつの灯りに", "dnew")}
