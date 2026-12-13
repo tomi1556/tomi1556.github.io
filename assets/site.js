@@ -56,15 +56,16 @@
 
   // ── アドレスのコピー ──
   $$('[data-copy]').forEach(function (btn) {
-    var label = btn.innerHTML, timer;
+    var caption = $('.copy-mark span', btn) || btn;
+    var label = caption.innerHTML, timer;
     btn.addEventListener('click', function () {
       var text = btn.getAttribute('data-copy') || ADDRESS;
       var done = function (ok) {
         clearTimeout(timer);
         if (ok) {
-          toast(text === ADDRESS ? 'アドレスをコピーしました' : 'コピーしました', text);
+          toast(text === ADDRESS ? 'アドレスをコピーしました' : text === '5156' ? 'ポートをコピーしました' : 'コピーしました', text);
         } else {
-          var value = btn.closest('.addr') && btn.closest('.addr').querySelector('.addr-t b');
+          var value = $('b', btn) || (btn.closest('.addr') && btn.closest('.addr').querySelector('.addr-t b'));
           if (value) {
             var range = document.createRange();
             range.selectNodeContents(value);
@@ -74,9 +75,9 @@
           toast('自動コピーができませんでした', '文字を選択してコピーしてください。');
         }
         btn.classList.toggle('done', ok);
-        if (ok) btn.textContent = btn.closest('.hero-join') ? '完了' : 'コピーしました';
-        else btn.innerHTML = label;
-        timer = setTimeout(function () { btn.classList.remove('done'); btn.innerHTML = label; }, 2200);
+        if (ok) caption.textContent = caption === btn ? 'コピーしました' : '完了';
+        else caption.innerHTML = label;
+        timer = setTimeout(function () { btn.classList.remove('done'); caption.innerHTML = label; }, 2200);
       };
       if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { done(true); }, function () { done(false); });
       else {
@@ -173,11 +174,41 @@
   $$('[data-film]').forEach(function (box) {
     var v = $('video', box), btn = $('.film-play', box);
     var exit = function () { document.body.classList.remove('theater'); };
-    var play = function () { v.controls = true; v.play(); };
+    var play = function () {
+      v.controls = true;
+      v.play().catch(function () { box.classList.add('on'); });
+    };
+    // トップからはその場で再生。動画は一つだけにし、閉じたら元の位置へ戻す。
+    var link = $('[data-trailer]');
+    if (link && window.HTMLDialogElement) {
+      var dialog = document.createElement('dialog');
+      dialog.className = 'cinema';
+      dialog.setAttribute('aria-label', '灯原の予告編');
+      dialog.innerHTML = '<div><b>灯原　予告編</b><button class="mk-x" type="button" aria-label="予告編を閉じる">×</button></div>';
+      document.body.appendChild(dialog);
+      link.addEventListener('click', function (e) {
+        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        dialog.appendChild(v);
+        document.body.classList.add('cinema-open');
+        dialog.showModal();
+        play();
+      });
+      dialog.addEventListener('click', function (e) {
+        if (e.target.closest('button')) dialog.close();
+        if (e.target !== dialog) return;
+        var r = dialog.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) dialog.close();
+      });
+      dialog.addEventListener('close', function () {
+        v.pause(); exit(); box.prepend(v); box.classList.remove('on'); v.controls = false;
+        document.body.classList.remove('cinema-open');
+      });
+    }
     btn.addEventListener('click', play);
-    v.addEventListener('play', function () { box.classList.add('on'); document.body.classList.add('theater'); });
+    v.addEventListener('play', function () { if (!box.contains(v)) return; box.classList.add('on'); document.body.classList.add('theater'); });
     v.addEventListener('pause', exit);
-    v.addEventListener('ended', function () { exit(); box.classList.remove('on'); v.controls = false; });
+    v.addEventListener('ended', function () { if (!box.contains(v)) return; exit(); box.classList.remove('on'); v.controls = false; });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.body.classList.contains('theater')) v.pause(); });
     document.addEventListener('click', function (e) { if (document.body.classList.contains('theater') && !box.contains(e.target)) v.pause(); });
   });
@@ -273,7 +304,7 @@
   // ── 機種の切り替え ──
   $$('[role="tablist"]').forEach(function (list) {
     var tabs = $$('[role="tab"]', list);
-    var show = function (tab, focus) {
+    var show = function (tab, focus, clicked) {
       tabs.forEach(function (t) {
         var onNow = t === tab;
         t.setAttribute('aria-selected', onNow ? 'true' : 'false');
@@ -284,10 +315,16 @@
       var note = $('[data-device-note]');
       if (note && tab.closest('#join')) note.hidden = true;
       if (focus) tab.focus();
+      if (tab.closest('#join') && (focus || clicked)) {
+        history.replaceState(null, '', '#' + tab.id.slice(2));
+      }
     };
     tabs.forEach(function (t, i) {
-      t.addEventListener('click', function () { show(t); });
+      t.addEventListener('click', function (e) { show(t, false, e.isTrusted); });
       t.addEventListener('keydown', function (e) {
+        if (list.closest('#join') && mobile.matches && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) {
+          e.preventDefault(); show(tabs[(i + 2) % 4], true); return;
+        }
         if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); show(tabs[e.key === 'Home' ? 0 : tabs.length - 1], true); }
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); show(tabs[(i + (e.key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length], true); }
       });
@@ -295,7 +332,15 @@
   });
 
   // ── #名前 でそのタブを開く（遊び方を選ぶ など） ──
-  var openHash = function () { var h = location.hash.slice(1); if (!h) return; var t = document.getElementById('t-' + h); if (t && t.getAttribute('role') === 'tab') t.click(); };
+  function openHash() {
+    var name = location.hash.slice(1);
+    if (!name) return;
+    var tab = document.getElementById('t-' + name);
+    if (!tab || tab.getAttribute('role') !== 'tab') return;
+    tab.click();
+    var join = tab.closest('#join');
+    if (join) join.scrollIntoView({ behavior: 'instant' });
+  }
   openHash(); window.addEventListener('hashchange', openHash);
 
   // ── はじめる：スマホ・ゲーム機で開いたら、その機種のタブを先に開く ──
@@ -311,7 +356,7 @@
 
   // ── サイト内を探す（Ctrl+K / ⌘K / 虫めがね） ──
   (function () {
-    var IDX = null, pending, box = null, input, list, cur = 0, kind = 'すべて', hits = [];
+    var limit = 40, IDX = null, pending, box = null, input, list, cur = 0, kind = 'すべて', hits = [];
     // 種類のしぼりこみは、索引にある種類から作る（見つかる種類は、かならず選べる）
     var KINDS = ['すべて'];
     var norm = function (s) {
@@ -332,19 +377,31 @@
       box.setAttribute('aria-label', 'サイト内を探す');
       box.innerHTML = '<div class="qs-in"><div class="qs-f"><input type="search" autofocus aria-label="ことばで探す" placeholder="例：入れない、灯籠、帰りたい" autocomplete="off" enterkeyhint="go">' +
         '<button class="mk-x" type="button" aria-label="検索を閉じる">×</button></div>' +
-        '<div class="qs-k" role="group" aria-label="種類"></div><span class="sr" role="status"></span>' +
+        '<div class="qs-k" role="group" aria-label="種類"></div><span class="qs-status" role="status"></span><span class="sr" role="status"></span>' +
         '<ul class="qs-l" aria-label="検索結果"></ul><p class="qs-h mu"><span>↑↓ でえらぶ</span><span>Enter でひらく</span><span>Esc で閉じる</span></p></div>';
       document.body.appendChild(box);
       input = $('input', box); list = $('.qs-l', box);
-      input.addEventListener('input', function () { cur = 0; run(); });
+      input.addEventListener('input', function () { limit = 40; cur = 0; run(); });
       box.addEventListener('close', function () {
         if (!box.open) document.body.classList.remove('qs-open');
       });
       box.addEventListener('click', function (e) {
         if (e.target === box || e.target.closest('.mk-x, a')) { box.close(); return; }
+        if (e.target.closest('.qs-more')) {
+          var next = hits.length;
+          limit += 40; cur = next;
+          run(true);
+          var first = $('li[data-i="' + next + '"] a', list);
+          if (first) first.focus();
+          return;
+        }
+        if (e.target.closest('.qs-reset')) {
+          kind = 'すべて'; cur = 0; limit = 40;
+          run(); input.focus(); return;
+        }
         var k = e.target.closest('[data-k]');
         if (!k) return;
-        kind = k.getAttribute('data-k'); cur = 0; run();
+        kind = k.getAttribute('data-k'); limit = 40; cur = 0; run();
         // 再描画で消えた絞り込みボタンへフォーカスを戻す。
         var selected = $('[aria-pressed="true"]', box);
         selected.focus({ preventScroll: true });
@@ -385,24 +442,27 @@
         return '<button type="button" data-k="' + k + '" aria-pressed="' + (k === kind) + '">' + k + (all.length ? ' <small>' + c + '</small>' : '') + '</button>';
       }).join('');
     }
-    function run() {
+    function run(extend) {
       if (!IDX || !box.open) return;
       var q = norm(input.value.trim()), words = q.split(/\s+/).filter(Boolean);
-      if (!words.length) {
-        var pool0 = IDX.filter(function (x) { return kind === 'すべて' || x.k === kind; });
-        hits = kind === 'すべて' ? IDX.filter(function (x) { return x.k === '案内'; }).slice(0, 6) : pool0.slice(0, 40);
-        kindsRow(null);
-      } else {
-        var all = IDX.map(function (x) { var s = score(x, words); return s === null ? null : [s, x]; }).filter(Boolean)
-          .sort(function (a, b) { return b[0] - a[0]; }).map(function (a) { return a[1]; });
-        kindsRow(all);
-        hits = all.filter(function (x) { return kind === 'すべて' || x.k === kind; }).slice(0, 40);
-      }
+      var suggest = !words.length && kind === 'すべて';
+      var results = words.length ? IDX.map(function (x) {
+        var s = score(x, words);
+        return s === null ? null : [s, x];
+      }).filter(Boolean).sort(function (a, b) { return b[0] - a[0]; }).map(function (a) { return a[1]; }) : IDX;
+      if (!extend) kindsRow(words.length ? results : null);
+      var filtered = suggest ? results.filter(function (x) { return x.k === '案内'; }).slice(0, 6)
+        : results.filter(function (x) { return kind === 'すべて' || x.k === kind; });
+      hits = filtered.slice(0, limit);
+      var empty = results.length ? '<button type="button" class="qs-reset">すべての種類で探す（' + results.length + '件）</button>'
+        : 'ことばを短くするか、<a href="guide.html">遊び方の目次</a>から探せます。';
+      var more = hits.length < filtered.length ? '<li><button class="qs-more" type="button">続きを見る（残り' + (filtered.length - hits.length) + '件）</button></li>' : '';
+      var offset = list.scrollTop;
       list.innerHTML = hits.length ? hits.map(function (x, i) {
         return '<li data-i="' + i + '"><a href="' + x.u + '" style="--c:' + (x.c || 'var(--amber)') + '"><span class="qs-kd">' + x.k + '</span><b>' + esc(x.t) + '</b><small>' + esc(x.s) + '</small></a></li>';
-      }).join('') : '<li class="qs-0">見つかりませんでした。ことばを短くしてみてください。</li>';
-      list.scrollTop = 0;
-      $('.sr', box).textContent = hits.length ? hits.length + '件を表示' : '見つかりませんでした';
+      }).join('') + more : '<li class="qs-0"><b>見つかりませんでした</b>' + empty + '</li>';
+      list.scrollTop = extend ? offset : 0;
+      $('.qs-status', box).textContent = suggest ? 'よく使う案内' : filtered.length + '件中 ' + hits.length + '件を表示';
       mark();
     }
     function mark(scroll) {
@@ -420,13 +480,14 @@
       if (!box) build();
       if (box.open) return;
       if (mk && mk.open) mk.close();
-      kind = 'すべて'; cur = 0; hits = []; input.value = '';
+      kind = 'すべて'; limit = 40; cur = 0; hits = []; input.value = '';
       $('.qs-k', box).replaceChildren();
+      $('.qs-status', box).textContent = '';
       list.innerHTML = '<li class="qs-0">読みこみ中…</li>';
       document.body.classList.add('qs-open');
       box.showModal();
       input.focus({ preventScroll: true });
-      load().then(run).catch(function () {
+      load().then(function () { run(); }).catch(function () {
         list.innerHTML = '<li class="qs-0">読みこめませんでした。<a href="guide.html">遊び方へ</a></li>';
       });
     }
@@ -447,7 +508,7 @@
       });
     }
     document.addEventListener('keydown', function (e) {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !e.isComposing) {
+      if (!document.body.classList.contains('cinema-open') && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k' && !e.isComposing) {
         e.preventDefault(); if (box && box.open) box.close(); else open();
       }
     });
