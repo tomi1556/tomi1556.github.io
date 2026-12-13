@@ -92,7 +92,7 @@
       if (d < 7.2) EDGE.push({ a: a, b: b, tree: false });
     }
   })();
-  var T0 = 1.95, SPREAD = 6.4;
+  var T0 = 0.35, SPREAD = 4.8;
   function setTimes() {
     LAN.forEach(function (l, k) { if (!l.user) l.on = k === startI ? T0 : T0 + 0.55 + SPREAD * Math.pow(l.path, 0.8); });
     EDGE.forEach(function (e) {
@@ -364,6 +364,7 @@
     var w = cv.clientWidth || window.innerWidth, h = cv.clientHeight || window.innerHeight;
     var dpr = Math.min(window.devicePixelRatio || 1, coarse ? 1.5 : 1.75) * quality;
     if (w * h * dpr * dpr > 3.2e6 * quality) dpr = Math.sqrt(3.2e6 * quality / (w * h));
+    if (cw === Math.round(w * dpr) && ch === Math.round(h * dpr)) return;
     cw = Math.round(w * dpr); ch = Math.round(h * dpr);
     cv.width = cw; cv.height = ch;
     targets();
@@ -372,7 +373,7 @@
     cam.frac = wide ? 0.6 : 0.58;
     cam.moon = 1 - 2 * (wide ? 0.17 : 0.24);
     dpr0 = dpr;
-    if (RM || !running) draw(now());
+    if (!running) draw(now());
   }
 
   // ───────── 状態 ─────────
@@ -545,7 +546,7 @@
     camera(t);
     if (dig >= 1) { gl.bindVertexArray(null); post(t); return; }
     lightMap(t);
-    var amb = RM ? 1 : Math.min(1, Math.max(0.12, (t - 0.5) / 1.6));
+    var amb = RM ? 1 : Math.min(1, Math.max(0.6, t / 1.2));
     var litN = 0;
     for (var k = 0; k < LAN.length; k++) if (t >= LAN[k].on && LAN[k].eat < 0.5) litN++;
     var warm = Math.min(1, litN / 50);
@@ -640,7 +641,7 @@
   }
   var lit1 = false, lit2 = false;
 
-  var lastF = 0;
+  var lastF = 0, frame = 0;
   function loop(ts) {
     if (!running) return;
     if (lastF && ts) {
@@ -650,12 +651,13 @@
     }
     lastF = ts || 0;
     draw(now());
-    requestAnimationFrame(loop);
+    frame = requestAnimationFrame(loop);
   }
   function setRun() {
-    var want = !RM && FIX === null && visible && !document.hidden;
-    if (want && !running) { running = true; last = now(); requestAnimationFrame(loop); }
-    else if (!want) running = false;
+    var want = !RM && FIX === null && visible && !document.hidden &&
+      !document.body.classList.contains('mk-open') && !document.body.classList.contains('qs-open');
+    if (want && !running) { running = true; last = now(); lastF = 0; frame = requestAnimationFrame(loop); }
+    else if (!want && running) { running = false; cancelAnimationFrame(frame); }
   }
 
   // ───────── 仕上げ ─────────
@@ -664,27 +666,8 @@
     hero.appendChild(hud);
     if (dive) { depthEl = document.createElement('div'); depthEl.className = 'dive-y dot'; depthEl.setAttribute('aria-hidden', 'true'); depthEl.innerHTML = '<b>Y=64</b>'; dive.appendChild(depthEl); }
     hero.classList.add('webgl');
-    // 題字を一文字ずつにする（灯りと同時にともる）
-    var h1 = hero.querySelector('.h1');
-    if (h1 && !RM) {
-      var n = 0;
-      (function walk(node) {
-        Array.prototype.slice.call(node.childNodes).forEach(function (c) {
-          if (c.nodeType === 3) {
-            var fr = document.createDocumentFragment();
-            Array.from(c.textContent).forEach(function (chx) {
-              if (/\s/.test(chx)) { fr.appendChild(document.createTextNode(chx)); return; }
-              var s = document.createElement('span'); s.className = 'hc'; s.style.setProperty('--i', n++); s.textContent = chx; fr.appendChild(s);
-            });
-            c.parentNode.replaceChild(fr, c);
-          } else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
-        });
-      })(h1);
-      h1.setAttribute('aria-label', h1.textContent);
-    }
     size();
-    if (RM) { hero.classList.add('lit', 'lit-all'); draw(60); }
-    if (FIX !== null) { draw(FIX); window.__heroPNG = cv.toDataURL('image/png'); }
+    if (FIX !== null) { window.__heroPNG = cv.toDataURL('image/png'); }
   } catch (err) {
     if (cv.parentNode) cv.parentNode.removeChild(cv);
     if (hud.parentNode) hud.parentNode.removeChild(hud);
@@ -700,7 +683,7 @@
     var vh = window.innerHeight || 800, y = window.scrollY;
     var span = hero.offsetHeight + (dive ? dive.offsetHeight : 0);
     // 1 = 土の章の上端が画面の下に届くとき
-    scrollP = Math.min(1, Math.max(0, y / Math.max(1, span - vh)));
+    scrollP = Math.min(1, Math.max(0, y / Math.max(1, dive ? span - vh : span)));
     // 土の章の上端（画面上の位置）。掘った土の目地を、章の目地とそろえる
     var top = soil ? soil.getBoundingClientRect().top : span - y;
     gridY = top * dpr0;
@@ -721,10 +704,11 @@
     if (hint) hint.style.opacity = fade < 1 ? fade * 0.9 : '';
     var v = y < span + 4;
     if (v !== visible) { visible = v; setRun(); }
-    if (RM || !running) draw(now());
   }
   window.addEventListener('scroll', onScroll, { passive: true });
   document.addEventListener('visibilitychange', setRun);
+  new MutationObserver(setRun).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+  if ('ResizeObserver' in window) new ResizeObserver(size).observe(hero);
   onScroll();
   hero.addEventListener('pointermove', function (e) {
     var r = cv.getBoundingClientRect();
@@ -735,7 +719,7 @@
   hero.addEventListener('pointerleave', function () { ptr.cell = null; ptr.x = 0; ptr.y = 0; });
   hero.addEventListener('click', function (e) {
     if (e.target.closest('a,button,input,label,.addr,.chip,h1,p,.btns,.online')) return;
-    if (scrollP > 0.3) return;
+    if (dive && scrollP > 0.3) return;
     var r = cv.getBoundingClientRect();
     var c = ray((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
     if (!c) return;
@@ -759,7 +743,7 @@
     user++;
     if (hint) { hint.classList.remove('on'); hint.classList.add('gone'); }
     say(near.length ? 'あなたの灯籠が、灯路でつながった' : 'あなたの灯籠が、ともった');
-    if (RM) draw(60);
+    if (RM) draw(61);
   });
   setRun();
 })();
