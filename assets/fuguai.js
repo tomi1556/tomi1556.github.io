@@ -160,9 +160,11 @@
   function load(quiet) {
     return api('/api/bugs').then(function (d) {
       S = d;
+      $('.pl-error').hidden = true;
       $('.fg-wait') && ($('.fg-wait').hidden = true);
       render();
     }).catch(function (e) {
+      if (!quiet) $('.pl-error').hidden = false;
       if (!quiet) { var w = $('.fg-wait'); if (w) { w.hidden = false; w.textContent = '読みこめませんでした。少しあとで開き直してください。'; } }
       throw e;
     });
@@ -222,6 +224,7 @@
   function places() {
     if (placesDone) return;
     placesDone = true;
+    F.querySelectorAll('.fg-pick-btn').forEach(function (b) { b.disabled = false; });
     picker('place', S.places.map(function (p) { return { id: p.id, t: p.title, icon: p.icon }; }));
     picker('kind', (S.kinds || []).map(function (k) { return { id: k.id, t: k.t, sub: k.sub, icon: KIND_IC[k.id] || 'dots', secret: k.secret }; }));
     var sel = $('.fg-find select');
@@ -256,7 +259,7 @@
     p.wrap.classList.toggle('open', on);
     if (on) {
       var cur = p.list.querySelector('.fg-opt[aria-selected="true"]') || p.list.querySelector('.fg-opt');
-      if (cur) setTimeout(function () { cur.focus({ preventScroll: true }); cur.scrollIntoView({ block: 'nearest' }); }, 30);
+      if (cur) setTimeout(function () { if (p.list.hidden) return; cur.focus({ preventScroll: true }); cur.scrollIntoView({ block: 'nearest' }); }, 30);
     }
   }
   function choose(name, id, advance) {
@@ -367,6 +370,7 @@
 
   // ───────── 一覧 ─────────
   function lists() {
+    if (!S) return;
     var all = S.list.slice();
     var w = norm(word);
     var shown = all.filter(function (b) {
@@ -387,7 +391,7 @@
       var b = el('button', 'fg-go sm', 'Discord でログイン'); b.classList.add('dc'); b.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#discord-logo"/></svg>'); b.type = 'button'; b.addEventListener('click', login);
       e.appendChild(b);
       mb.appendChild(e);
-    } else fill(mb, mine, 'まだ報告していません。おかしな所を見つけたら「知らせる」から。');
+    } else fill(mb, mine, 'まだ報告していません。おかしな所を見つけたら「報告する」から。');
   }
 
   function fill(box, list, empty) {
@@ -583,14 +587,15 @@
   function same(b, btn) {
     var on = !b.sameMine;
     btn.disabled = true;
-    api('/api/bug/same', { bug: b.id, on: on }).then(function (d) {
+    return api('/api/bug/same', { bug: b.id, on: on }).then(function (d) {
       b.sameMine = on; b.same = d.same;
       btn.classList.toggle('on', on);
       btn.setAttribute('aria-pressed', on ? 'true' : 'false');
       btn.querySelector('em').textContent = d.same || '';
       if (on && !RM) { btn.classList.remove('pop'); void btn.offsetWidth; btn.classList.add('pop'); }
       btn.disabled = false;
-    }).catch(function (e) { toast(e.message, true); btn.disabled = false; });
+      return true;
+    }).catch(function (e) { toast(e.message, true); btn.disabled = false; return false; });
   }
 
   var io = 'IntersectionObserver' in window ? new IntersectionObserver(function (es) {
@@ -611,21 +616,28 @@
     if (n === 1 && !f.place) return '場所を1つ選んでください';
     if (n === 2 && !f.kind) return '種類を1つ選んでください';
     if (n === 3) {
-      if (len(f.saw) < 5) return '「何が起きましたか」を5字以上で';
+      if (len(f.saw) < 5) return '不具合の内容を5字以上で入力してください';
       if (f.game && !/^\.?[A-Za-z0-9_]{3,16}$/.test(f.game)) return 'ゲームの名前は英数字と _ の3〜16字';
     }
     return '';
   }
   function gate() {
     var w = why(step);
+    var firstMissing = [1,2,3].find(function (n) { return why(n); }) || 4;
+    $$('.fg-rail li button').forEach(function (b, i) { b.disabled = i + 1 > firstMissing; });
+    if (step === 3 && form().game && !/^[.]?[a-zA-Z0-9_]{3,16}$/.test(form().game)) $('.fg-extra').open = true;
+    $('.fg-next span').textContent = step === 3 ? '内容を確認する' : '次へ';
+    $('.fg-next').hidden = step === 4 || (step <= 2 && !!w);
+    F.querySelector('.fg-go span').textContent = S && S.me ? '報告を送る' : 'ログインして送る';
     $('.fg-next').disabled = !!w;
-    $('.fg-why').textContent = step < 4 ? w : '';
+    $('.fg-why').textContent = step === 3 ? w : '';
     $$('.fg-cnt').forEach(function (c) {
       var n = c.getAttribute('data-for'), e = F.elements[n], mx = Number(e.getAttribute('maxlength'));
       c.textContent = len(e.value) + ' / ' + mx;
     });
   }
   function goStep(n, focus) {
+    if (F.getAttribute('aria-busy') === 'true') return;
     step = n;
     $$('.fg-step').forEach(function (s) {
       var k = Number(s.getAttribute('data-step'));
@@ -638,9 +650,16 @@
       if (k === n) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
     });
     $('.fg-rail').style.setProperty('--p', (n - 1) / 3);
+    F.dataset.step = n;
+    var chosen = ['place','kind'].slice(0, n - 1).map(function (key) {
+      return F.querySelector('[data-pick="' + key + '"] .fg-pick-t b').textContent;
+    });
+    $('.fg-context').hidden = n === 1 || n === 4;
+    $('.fg-context').textContent = chosen.join('　／　');
+    $('.pl-feedback').textContent = '';
     $('.fg-back').hidden = n === 1;
     $('.fg-next').hidden = n === 4;
-    $('.fg-go').hidden = n !== 4;
+    F.querySelector('.fg-go').hidden = n !== 4;
     if (n === 3) showMaybe();
     if (n === 4) review();
     if (n !== 1) openPick('place', false);
@@ -649,9 +668,10 @@
     saveDraft();
     if (focus) {
       var first = $('.fg-step[data-step="' + n + '"] textarea, .fg-step[data-step="' + n + '"] .fg-pick-btn');
-      if (first && n !== 4) setTimeout(function () { first.focus({ preventScroll: true }); }, RM ? 0 : 260);
+      if (first) first.focus({ preventScroll: true });
+      else $('.fg-legend').focus({preventScroll:true});
       var top = F.getBoundingClientRect().top + scrollY - 150;
-      if (scrollY > top) scrollTo({ top: top, behavior: RM ? 'auto' : 'smooth' });
+      if (scrollY > top || F.getBoundingClientRect().top > 185) scrollTo({ top: Math.max(0, top), behavior:'instant' });
     }
   }
 
@@ -693,8 +713,13 @@
           bt.appendChild(icon('same')); bt.appendChild(el('span', null, b.sameMine ? 'わたしも済み' : 'これと同じ')); bt.appendChild(el('em', null, b.same || ''));
           bt.addEventListener('click', function () {
             if (b.sameMine) return;
-            same(b, bt);
-            setTimeout(function () { toast('#' + b.id + ' に「わたしも」を足しました。これで知らせたことになります。'); clearForm(); go('list', b.id); }, 400);
+            same(b, bt).then(function (ok) {
+              if (!ok) return;
+              toast('#' + b.id + ' に「わたしも」を足しました。');
+              clearForm();
+              lists();
+              go('list', b.id);
+            });
           });
           r.appendChild(bt);
         }
@@ -723,32 +748,39 @@
     });
     c.appendChild(dl);
     var edit = el('div', 'fg-rv-edit');
-    [['どこで', 1], ['種類', 2], ['ひとこと', 3]].forEach(function (x) {
+    [['場所', 1], ['種類', 2], ['内容', 3]].forEach(function (x) {
       var b = el('button', 'fg-ghost sm', x[0] + 'を直す'); b.type = 'button';
       b.addEventListener('click', function () { goStep(x[1], true); });
       edit.appendChild(b);
     });
     c.appendChild(edit);
     box.appendChild(c);
-    if (!f.did || !f.often || !f.ed) box.appendChild(el('p', 'fg-help', 'こつ：「その前に何をしていたか」「起こせるか」「版」があると、早く直せます（なくても送れます）。'));
+    if (!f.secret) box.appendChild(el('p', 'fg-help', '報告の内容は一覧に公開されます。個人情報を書いていないか確認してください。'));
     if (!S || !S.me) box.appendChild(el('p', 'fg-help strong', '送るときに Discord でログインします（書いたものは残ります）。'));
   }
 
   function send(e) {
     e.preventDefault();
-    if (step !== 4) return;
+    if (step !== 4 || F.querySelector('.fg-go').disabled) return;
+    for (var n = 1; n < 4; n++) if (why(n)) { goStep(n, true); return; }
     if (!S || !S.me) { login(); return; }
-    var go3 = $('.fg-go');
+    var go3 = F.querySelector('.fg-go');
     go3.disabled = true;
     go3.classList.add('busy');
+    F.setAttribute('aria-busy','true');
+    $('.pl-feedback').textContent = '送信中…';
     api('/api/bug', form()).then(function (d) {
       lastId = d.id;
       clearForm(true);
-      return load(true).then(function () { receipt(d.id); });
+      receipt(d.id);
+      return load(true).catch(function () {
+        $('.pl-error').hidden = false;
+      });
     }).catch(function (er) {
-      toast(er.status === 401 ? 'ログインが切れました。もう一度ログインしてください。' : er.message, true);
+      $('.pl-feedback').textContent = er.status === 401 ? 'ログインし直してください。内容は残ります。' :
+        '送信できませんでした。' + (er.status ? er.message : '接続を確認して、もう一度お試しください。');
       if (er.status === 401) setTimeout(login, 900);
-    }).then(function () { go3.disabled = false; go3.classList.remove('busy'); });
+    }).finally(function () { F.removeAttribute('aria-busy'); go3.disabled = false; go3.classList.remove('busy'); });
   }
 
   function receipt(id) {
@@ -786,6 +818,7 @@
     ['often', 'ed'].forEach(function (n) { var e = f[n] && F.querySelector('input[name="' + n + '"][value="' + f[n] + '"]'); if (e) e.checked = true; });
     if (f.place) choose('place', f.place, false);
     if (f.kind) choose('kind', f.kind, false);
+    $('.fg-extra').open = !!(f.did || f.ed || f.often || f.game);
     F.elements.secret.checked = !!f.secret;
     F.elements.urgent.checked = !!f.urgent;
     var n = Math.max(1, Math.min(4, d.step || 1));
@@ -800,9 +833,10 @@
       p.wrap.classList.remove('chosen');
       $$('.fg-opt', p.list).forEach(function (o) { o.setAttribute('aria-selected', 'false'); });
       p.wrap.querySelector('.fg-pick-ic').textContent = '';
-      var t = p.wrap.querySelector('.fg-pick-t'); t.textContent = ''; t.appendChild(el('b', null, k === 'place' ? '場所を選ぶ' : '種類を選ぶ')); t.appendChild(el('small', null, '押すと一覧が出ます'));
+      var t = p.wrap.querySelector('.fg-pick-t'); t.textContent = ''; t.appendChild(el('b', null, k === 'place' ? '場所を選ぶ' : '種類を選ぶ')); t.appendChild(el('small', null, '一覧から選ぶと次に進みます'));
     });
-    sessionStorage.removeItem(DRAFT);
+    try { sessionStorage.removeItem(DRAFT); } catch (_) {}
+    $('.fg-extra').open = false;
     $('.fg-maybe').textContent = '';
     if (!keep) goStep(1, true); else { step = 1; }
   }
@@ -827,6 +861,7 @@
   $('.fg-back').addEventListener('click', function () { goStep(Math.max(1, step - 1), true); });
   $$('.fg-rail li').forEach(function (li) {
     li.addEventListener('click', function () {
+      if (!S) return;
       var k = Number(li.getAttribute('data-step'));
       for (var i = 1; i < k; i++) if (why(i)) return;
       goStep(k, true);
@@ -840,14 +875,8 @@
     $$('.fg-panel').forEach(function (p) { p.hidden = p.getAttribute('data-view') !== v; });
     var segs = $$('.fg-seg button');
     segs.forEach(function (b) { b.setAttribute('aria-current', b.getAttribute('data-view') === v ? 'true' : 'false'); });
-    pill();
     if (push) history.replaceState(null, '', '#' + v);
-  }
-  function pill() {
-    var cur = $('.fg-seg button[aria-current="true"]'), p = $('.fg-pill');
-    if (!cur) return;
-    p.style.width = cur.offsetWidth + 'px';
-    p.style.transform = 'translateX(' + (cur.offsetLeft - 3) + 'px)';
+    if (push && $('#fg-p-' + v).getBoundingClientRect().top < 90) $('#fg-p-' + v).scrollIntoView({behavior:'instant'});
   }
   function go(v, id) {
     setView(v, false);
@@ -864,7 +893,12 @@
     }, 60);
   }
   $$('.fg-seg button').forEach(function (b) { b.addEventListener('click', function () { setView(b.getAttribute('data-view'), true); }); });
-  addEventListener('resize', pill);
+
+  addEventListener('hashchange', function () {
+    var v = location.hash.slice(1);
+    if (VIEWS.indexOf(v) >= 0) setView(v, true);
+    else if (S && /^b[0-9]+$/.test(v)) go('list', Number(v.slice(1)));
+  });
 
   function chips() { $$('.fg-chips button').forEach(function (b) { b.setAttribute('aria-pressed', b.getAttribute('data-f') === filter ? 'true' : 'false'); }); }
   $$('.fg-chips button').forEach(function (b) { b.addEventListener('click', function () { filter = b.getAttribute('data-f'); chips(); lists(); }); });
@@ -873,10 +907,14 @@
   $('.fg-find input').addEventListener('input', function (e) { clearTimeout(st); st = setTimeout(function () { word = e.target.value; lists(); }, 160); });
 
   // ───────── はじめ ─────────
+  $('.pl-error button').onclick = function () { load().catch(function () {}); };
+  $('.fg-legend').tabIndex = -1;
+  F.querySelectorAll('.fg-pick-btn').forEach(function (b) { b.disabled = true; });
+  gate();
   setView(view, false);
-  if (document.fonts && document.fonts.ready) document.fonts.ready.then(pill);
   load().then(function () {
     var h = location.hash.slice(1);
+    if (h === view && !scrollY) $('.fg-bar').scrollIntoView({block:'start', behavior:'instant'});
     if (/^b\d+$/.test(h)) go(S.list.some(function (b) { return b.mine && b.id === Number(h.slice(1)); }) && view === 'mine' ? 'mine' : 'list', Number(h.slice(1)));
   }).catch(function () { /* 読みこめなかった：ページに出してある */ });
   // 開いたままなら、ときどき新しくする（直ったらすぐ灯るように）

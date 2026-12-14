@@ -22,9 +22,9 @@
 <link href="https://fonts.googleapis.com" rel="preconnect"/>
 <link crossorigin="" href="https://fonts.gstatic.com" rel="preconnect"/>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&amp;family=DotGothic16&amp;family=Zen+Kaku+Gothic+New:wght@400;500;700&amp;display=swap" rel="stylesheet"/>
-<link href="assets/site.css?v=38c3dc4f" rel="stylesheet"/>
+<link href="assets/site.css?v=38c3dc4f" rel="stylesheet"/><link href="assets/plaza.css?v=7d522a07" rel="stylesheet"/>
 </head>
-<body data-land="village">
+<body class="plaza" data-land="village">
 <a class="skip" href="#content">本文へ進む</a>
 <header class="hdr"><div class="wrap hdr-in">
 <a class="logo" href="index.html"><svg aria-hidden="true" height="36" style="display:block;shape-rendering:crispEdges" viewbox="0 0 10 12" width="30"><rect fill="currentColor" height="1" width="6" x="2" y="0"></rect><rect fill="currentColor" height="1" width="8" x="1" y="1"></rect><rect fill="currentColor" height="6" width="1" x="1" y="2"></rect><rect fill="currentColor" height="6" width="1" x="8" y="2"></rect><rect fill="#F2B544" height="6" width="6" x="2" y="2"></rect><rect fill="#FFF1C4" height="2" width="2" x="4" y="4"></rect><rect fill="currentColor" height="1" width="8" x="1" y="8"></rect><rect fill="currentColor" height="3" width="2" x="4" y="9"></rect></svg><span>灯原</span></a>
@@ -38,14 +38,8 @@
 <div class="sky"></div><div aria-hidden="true" class="stars"></div><div aria-hidden="true" class="moon"></div>
 <div class="wrap phead" id="content">
 
-<h1 class="disp h1-sub">不具合の<wbr/>報告</h1>
-<p class="lead">おかしな<wbr/>動きを<wbr/>見つけたら、<wbr/>ここへ。<wbr/>直ったら、<wbr/>この<wbr/>場所に<wbr/>灯りがともります。</p>
-<ol aria-label="報告のあとの進み" class="fg-flow"><li class="fg-flow-new"><i aria-hidden="true"></i><span>届いた</span></li><li class="fg-flow-look"><i aria-hidden="true"></i><span>調べている</span></li><li class="fg-flow-fix"><i aria-hidden="true"></i><span>直している</span></li><li class="fg-flow-done"><i aria-hidden="true"></i><span>直した</span></li><li class="fg-flow-live"><i aria-hidden="true"></i><span>直った</span></li></ol>
-<div aria-live="polite" class="fg-stats">
-<div class="fg-stat"><b data-k="all">–</b><span>届いた報告</span></div>
-<div class="fg-stat"><b data-k="open">–</b><span>いま動いている</span></div>
-<div class="fg-stat ok"><b data-k="fixed">–</b><span>直った</span></div>
-</div>
+<a class="pl-back" href="hiroba.html">広場に戻る</a><h1 class="disp h1-sub">不具合の<wbr/>報告</h1>
+<p class="lead">起きた<wbr/>ことを<wbr/>運営に<wbr/>伝えて、<wbr/>修正の<wbr/>進み具合を<wbr/>確認できます。</p>
 </div>
 <div aria-hidden="true" class="ridge">
 <svg class="rg-far" preserveaspectratio="none" viewbox="0 0 960 130"><polygon fill="#2A2A48" points="0,130 0,36 30,36 30,36 60,36 60,42 90,42 90,48 120,48 120,48 150,48 150,48 180,48 180,48 210,48 210,48 240,48 240,48 270,48 270,48 300,48 300,54 330,54 330,66 360,66 360,72 390,72 390,78 420,78 420,78 450,78 450,78 480,78 480,72 510,72 510,60 540,60 540,54 570,54 570,48 600,48 600,48 630,48 630,48 660,48 660,54 690,54 690,54 720,54 720,48 750,48 750,48 780,48 780,42 810,42 810,36 840,36 840,36 870,36 870,36 900,36 900,48 930,48 930,54 960,54 960,130"></polygon></svg>
@@ -54,35 +48,32 @@
 <svg class="rg-road" preserveaspectratio="none" viewbox="0 0 480 150"><polyline class="rb" pathlength="100" points="55,52.0 145,52.0 255,72.0 345,42.0 455,62.0" vector-effect="non-scaling-stroke"></polyline><polyline class="rf" pathlength="100" points="55,52.0 145,52.0 255,72.0 345,42.0 455,62.0" vector-effect="non-scaling-stroke"></polyline></svg>
 </div>
 </div>
-<link href="assets/fuguai.css?v=fe7a9594" rel="stylesheet"/>
+<link href="assets/fuguai.css?v=0f8686b5" rel="stylesheet"/>
 <div data-api="https://tomoshibara-iken.tomoshibara.workers.dev" id="fuguai">
 <div class="wrap">
 <div aria-live="polite" class="fg-cheer" hidden=""></div>
-<section aria-labelledby="fg-fixed-h" class="fg-fixed" hidden="">
-<div class="edge"></div>
-<h2 class="fg-mini" id="fg-fixed-h"><i aria-hidden="true"></i>最近<wbr/> 直った<wbr/>もの</h2>
-<div class="fg-fixed-row"></div>
-</section>
 </div>
+<div class="pl-error" hidden="" role="alert"><span>報告を読み込めませんでした。</span><button type="button">再読み込み</button></div>
 <div class="fg-bar"><div class="fg-bar-in">
-<nav aria-label="場所" class="fg-seg"><button aria-controls="fg-p-send" aria-current="false" data-view="send" type="button"><span>知らせる</span><em data-n="send"></em></button><button aria-controls="fg-p-list" aria-current="false" data-view="list" type="button"><span>みんな<span class="fg-lg">の報告</span></span><em data-n="list"></em></button><button aria-controls="fg-p-mine" aria-current="false" data-view="mine" type="button"><span>自分<span class="fg-lg">の報告</span></span><em data-n="mine"></em></button><i aria-hidden="true" class="fg-pill"></i></nav>
-<div class="fg-who"></div>
+<nav aria-label="報告メニュー" class="fg-seg"><button aria-controls="fg-p-send" aria-current="false" data-view="send" type="button"><span>報告する</span><em data-n="send"></em></button><button aria-controls="fg-p-list" aria-current="false" data-view="list" type="button"><span>報告一覧</span><em data-n="list"></em></button><button aria-controls="fg-p-mine" aria-current="false" data-view="mine" type="button"><span>自分の報告</span><em data-n="mine"></em></button><i aria-hidden="true" class="fg-pill"></i></nav>
 </div></div>
-<section class="fg-panel" data-view="send" hidden="" id="fg-p-send"><div class="wrap">
-<header class="fg-ph"><h2 class="disp">何が、<wbr/>おかしかったですか。</h2>
-<p>選ぶだけの<wbr/>段が<wbr/>2つと、<wbr/>ひとことの<wbr/>段が<wbr/>1つ。<wbr/>よく<wbr/>ある<wbr/>「わざと<wbr/>こうしている所<wbr/>（仕様）」は、<wbr/>書いている<wbr/>途中に<wbr/>お知らせします。</p></header>
+<div class="fg-who pl-account"></div>
+<section class="fg-panel" data-view="send" hidden="" id="fg-p-send">
+<div class="edge"></div><div class="wrap">
 <div class="fg-done" hidden=""></div>
 <form autocomplete="off" class="fg-form" novalidate="">
-<ol aria-label="段" class="fg-rail">
-<li data-step="1"><i>1</i><span>どこで</span></li><li data-step="2"><i>2</i><span>どんな</span></li>
-<li data-step="3"><i>3</i><span>ひとこと</span></li><li data-step="4"><i>4</i><span>送る</span></li>
+<h2 class="sr">不具合を<wbr/>報告する</h2>
+<ol aria-label="報告の手順" class="fg-rail">
+<li data-step="1"><button type="button"><i>1</i><span>場所</span></button></li><li data-step="2"><button type="button"><i>2</i><span>種類</span></button></li>
+<li data-step="3"><button type="button"><i>3</i><span>内容</span></button></li><li data-step="4"><button type="button"><i>4</i><span>確認</span></button></li>
 </ol>
+<p class="fg-context" hidden=""></p>
 <input name="place" type="hidden"/><input name="kind" type="hidden"/>
 <fieldset class="fg-step" data-step="1">
 <legend>どこで起きましたか？</legend>
 <div class="fg-pick" data-pick="place">
 <button aria-controls="fg-pick-place" aria-expanded="false" aria-haspopup="listbox" class="fg-pick-btn" type="button">
-<span aria-hidden="true" class="fg-pick-ic"></span><span class="fg-pick-t"><b>場所を選ぶ</b><small>押すと<wbr/>一覧が<wbr/>出ます</small></span><i aria-hidden="true" class="fg-pick-caret"></i></button>
+<span aria-hidden="true" class="fg-pick-ic"></span><span class="fg-pick-t"><b>場所を選ぶ</b><small>一覧から<wbr/>選ぶと<wbr/>次に<wbr/>進みます</small></span><i aria-hidden="true" class="fg-pick-caret"></i></button>
 <div aria-label="起きた場所" class="fg-pick-list" hidden="" id="fg-pick-place" role="listbox"></div>
 </div>
 </fieldset>
@@ -90,23 +81,25 @@
 <legend>どんな不具合ですか？</legend>
 <div class="fg-pick" data-pick="kind">
 <button aria-controls="fg-pick-kind" aria-expanded="false" aria-haspopup="listbox" class="fg-pick-btn" type="button">
-<span aria-hidden="true" class="fg-pick-ic"></span><span class="fg-pick-t"><b>種類を選ぶ</b><small>押すと<wbr/>一覧が<wbr/>出ます</small></span><i aria-hidden="true" class="fg-pick-caret"></i></button>
+<span aria-hidden="true" class="fg-pick-ic"></span><span class="fg-pick-t"><b>種類を選ぶ</b><small>一覧から<wbr/>選ぶと<wbr/>次に<wbr/>進みます</small></span><i aria-hidden="true" class="fg-pick-caret"></i></button>
 <div aria-label="不具合の種類" class="fg-pick-list" hidden="" id="fg-pick-kind" role="listbox"></div>
 </div>
 </fieldset>
 <fieldset class="fg-step" data-step="3" hidden="">
-<legend>ひとことで教えてください</legend>
-<div class="fg-field"><label for="fg-saw">何が起きましたか<span>5字から</span></label>
-<textarea class="fg-in" id="fg-saw" maxlength="400" name="saw" placeholder="例：店をたたんだのに、置いた自分の姿が消えない"></textarea><i class="fg-cnt" data-for="saw">0 / 400</i></div>
+<legend>何が起きましたか？</legend>
+<div class="fg-field"><label for="fg-saw">不具合の内容<span>必須・5〜400字</span></label>
+<textarea class="fg-in" id="fg-saw" maxlength="400" minlength="5" name="saw" placeholder="例：店をたたんだのに、置いた自分の姿が消えない" required=""></textarea><i class="fg-cnt" data-for="saw">0 / 400</i></div>
 <div aria-live="polite" class="fg-maybe"></div>
-<div class="fg-field"><label for="fg-did">その前に何をしていましたか<span>なくてもよい・わかる所だけ</span></label>
+<details class="fg-extra"><summary>状況を<wbr/>補足する<span>任意</span></summary>
+<div class="fg-field"><label for="fg-did">その前に何をしていましたか</label>
 <input class="fg-in" id="fg-did" maxlength="300" name="did" placeholder="例：自分の姿を置いたまま店をたたみ、別の店を開いた"/></div>
 <div class="fg-row">
 <div aria-label="もう一度起こせるか" class="fg-group" role="radiogroup"><p>もう<wbr/>一度<wbr/>起こせますか</p><label class="fg-chip"><input name="often" type="radio" value="always"/><span><b>毎回</b></span></label><label class="fg-chip"><input name="often" type="radio" value="some"/><span><b>ときどき</b></span></label><label class="fg-chip"><input name="often" type="radio" value="once"/><span><b>一度だけ</b></span></label><label class="fg-chip"><input name="often" type="radio" value="unknown"/><span><b>わからない</b></span></label></div>
 <div aria-label="遊んでいる版" class="fg-group" role="radiogroup"><p>遊んでいる版</p><label class="fg-chip"><input name="ed" type="radio" value="java"/><span><b>Java 版</b></span></label><label class="fg-chip"><input name="ed" type="radio" value="bedrock"/><span><b>統合版</b></span></label></div>
 </div>
-<div class="fg-field fg-game"><label for="fg-game">ゲームでの名前<span>なくてもよい・Discord とつないでいれば不要</span></label>
+<div class="fg-field fg-game"><label for="fg-game">ゲームでの名前<span>Discord 連携済みなら不要</span></label>
 <input autocapitalize="off" class="fg-in" id="fg-game" maxlength="17" name="game" placeholder="例：Steve_01" spellcheck="false"/></div>
+</details>
 <div class="fg-flags">
 <label class="fg-secret fg-urgent"><input name="urgent" type="checkbox"/><span><b>急ぎ</b>
 <small>遊べない・物や灯銭が消える・ずっと続く</small></span></label>
@@ -115,26 +108,33 @@
 </div>
 </fieldset>
 <div class="fg-step" data-step="4" hidden="">
-<p class="fg-legend">これで<wbr/>送ります</p>
+<p class="fg-legend" tabindex="-1">報告内容の<wbr/>確認</p>
 <div class="fg-review"></div>
 </div>
 <div class="fg-nav">
 <button class="fg-back" hidden="" type="button">← もどる</button>
 <p aria-live="polite" class="fg-why"></p>
-<button class="fg-next" disabled="" type="button"><span>つぎへ</span></button>
+<button class="fg-next" disabled="" hidden="" type="button"><span>次へ</span></button>
 <button class="fg-go" hidden="" type="submit"><span>報告を送る</span></button>
 </div>
+<p class="pl-feedback" role="status"></p>
 </form>
 </div></section>
 <section class="fg-panel" data-view="list" hidden="" id="fg-p-list"><div class="wrap">
-<header class="fg-ph"><h2 class="disp">いま、<wbr/>どこまで<wbr/>進んでいるか。</h2>
+<header class="fg-ph"><h2 class="disp">みんなの<wbr/>報告</h2>
 <p>同じことが<wbr/>起きたら<wbr/>「わたしも」を。<wbr/>数が<wbr/>多い<wbr/>ものから<wbr/>先に<wbr/>調べます。</p></header>
+<ol aria-label="報告のあとの進み" class="fg-flow"><li class="fg-flow-new"><i aria-hidden="true"></i><span>届いた</span></li><li class="fg-flow-look"><i aria-hidden="true"></i><span>調べている</span></li><li class="fg-flow-fix"><i aria-hidden="true"></i><span>直している</span></li><li class="fg-flow-done"><i aria-hidden="true"></i><span>直した</span></li><li class="fg-flow-live"><i aria-hidden="true"></i><span>直った</span></li></ol>
+<div aria-live="polite" class="fg-stats">
+<div class="fg-stat"><b data-k="all">–</b><span>報告総数</span></div>
+<div class="fg-stat"><b data-k="open">–</b><span>対応中</span></div>
+<div class="fg-stat ok"><b data-k="fixed">–</b><span>直った</span></div>
+</div>
 <div class="fg-tools">
 <div aria-label="しぼりこみ" class="fg-chips" role="group">
 <button aria-pressed="true" data-f="all" type="button">すべて<em data-c="all"></em></button>
-<button aria-pressed="false" data-f="open" type="button">動いている<em data-c="open"></em></button>
+<button aria-pressed="false" data-f="open" type="button">対応中<em data-c="open"></em></button>
 <button aria-pressed="false" data-f="fixed" type="button">直った<em data-c="fixed"></em></button>
-<button aria-pressed="false" data-f="answered" type="button">答えたもの<em data-c="answered"></em></button>
+<button aria-pressed="false" data-f="answered" type="button">回答済み<em data-c="answered"></em></button>
 </div>
 <div class="fg-find">
 <select aria-label="場所でしぼる" class="fg-in sm"><option value="">すべての場所</option></select>
@@ -143,9 +143,13 @@
 </div>
 <p class="fg-wait">読みこみ中…</p>
 <div class="fg-list" data-list="list"></div>
+<section aria-labelledby="fg-fixed-h" class="fg-fixed" hidden="">
+<h2 class="fg-mini" id="fg-fixed-h"><i aria-hidden="true"></i>最近<wbr/> 直った<wbr/>もの</h2>
+<div class="fg-fixed-row"></div>
+</section>
 </div></section>
 <section class="fg-panel" data-view="mine" hidden="" id="fg-p-mine"><div class="wrap">
-<header class="fg-ph"><h2 class="disp">あなたが<wbr/>知らせた<wbr/>もの。</h2>
+<header class="fg-ph"><h2 class="disp">自分の報告</h2>
 <p>直ったら、<wbr/>ここで<wbr/>灯ります。<wbr/>運営から<wbr/>「もう<wbr/>少し<wbr/>教えて」と<wbr/>来たら、<wbr/>ここで<wbr/>書き足せます。</p></header>
 <div class="fg-list" data-list="mine"></div>
 </div></section>
@@ -158,7 +162,7 @@
 </div>
 </div></section>
 </div>
-<script defer="" src="assets/fuguai.js?v=fe7a9594"></script>
+<script defer="" src="assets/fuguai.js?v=0f8686b5"></script>
 </main>
 <footer class="foot s-rock"><div class="edge"></div>
 <div class="wrap foot-cta">

@@ -235,11 +235,20 @@ def landscape(file):
     return "village"
 
 
+PLAZA_FILES = {"hiroba.html", "techo.html", "satos.html", "iken.html", "fuguai.html"}
+_PLAZA_V = _hl.sha1(b"".join((pathlib.Path(__file__).parent / "assets" / f).read_bytes()
+                             for f in ("plaza.css", "quill.svg", "lens.svg"))).hexdigest()[:8]
+
+
 def page(file, title, desc, body, hero_min=""):
     cur = file if file in dict(NAV) else "hiroba.html" if file in ("iken.html", "techo.html", "satos.html", "fuguai.html") else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
     body = _with_ridge(file, body)
     url = SITE + ("/" if file == "index.html" else "/" + file)
     is_top = file == "index.html"
+    plaza = file in PLAZA_FILES
+    plaza_css = f'<link rel="stylesheet" href="assets/plaza.css?v={_PLAZA_V}">' if plaza else ""
+    if plaza and file != "hiroba.html":
+        body = body.replace('<h1 class="disp h1-sub">', '<a class="pl-back" href="hiroba.html">広場に戻る</a><h1 class="disp h1-sub">', 1)
     return f'''<!doctype html>
 <html lang="ja" class="nojs">
 <head>
@@ -263,9 +272,9 @@ def page(file, title, desc, body, hero_min=""):
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="assets/site.css?v={_ASSET_V}">
+<link rel="stylesheet" href="assets/site.css?v={_ASSET_V}">{plaza_css}
 </head>
-<body data-land="{landscape(file)}"{' class="spined"' if file in SPINED else ''}>
+<body data-land="{landscape(file)}"{' class="plaza"' if plaza else ''}{' class="spined"' if file in SPINED else ''}>
 {header(cur)}
 <main>
 {body}
@@ -4115,12 +4124,16 @@ def _satos_static():
 
 
 _SATOS = _satos_static()
-satos_page = sub_hero("satos.html", "里の一覧", "灯原のいまの里。サーバーから自動で届くので、いつでも最新です。座標は出しません（行き方は、ゲームの「里を探す」から）。",
+satos_page = sub_hero("satos.html", "里の一覧", "里の暮らしと歩みを見てみよう。行き方はゲーム内の「里を探す」から。",
                       [("rank", "里の番付"), ("list", "里"), ("chronicle", "灯原の年代記")]) + f'''
 <section class="stratum s-stone" id="rank">
   <div class="wrap narrow">
     <h2 class="disp h2">里の番付（先週）</h2>
-    <p class="mu">点＝里の力の伸び ＋ 夜襲を守りきる 300 ＋ 助太刀 150 ＋ ほかの里へ運んだ荷の 1/4 ＋ 建物 50。月にいちばんの里の民は、称号「灯の里」。</p>
+    <p class="mu">月間1位の里の民には、称号「灯の里」が贈られます。</p>
+    <details class="sato-score"><summary>点の計算方法</summary>
+      <dl><dt>里の力</dt><dd>伸びた分</dd><dt>夜襲を守りきる</dt><dd>300点</dd>
+        <dt>助太刀</dt><dd>150点</dd><dt>ほかの里へ運んだ荷</dt><dd>荷の1/4</dd><dt>建物</dt><dd>50点</dd></dl>
+    </details>
     <ol class="sato-rank" id="sato-rank"><li class="mu">週が変わると、ここに出ます。</li></ol>
     <p class="mu" id="sato-monthtop"></p>
   </div>
@@ -4210,17 +4223,14 @@ def playstyle():
 def iken_page():
     """意見の広場：いまの機能（★と声）・案を出す・みんなの案。中身は受け取り役（Cloudflare Workers・Tomoshibara-Project の src/iken）から。"""
     cfg = _json.loads((pathlib.Path(__file__).parent / "data" / "iken.json").read_text(encoding="utf-8"))
-    door = lambda v, n, ic, t, d, k: (f'<button class="ik-door" type="button" id="tab-{v}" data-view="{v}" aria-controls="p-{v}" aria-current="false">'
-        f'<span class="ik-door-glow" aria-hidden="true"></span><span class="ik-door-n dot">{n}</span><span class="ik-door-ic" data-ic="{ic}" aria-hidden="true"></span>'
-        f'<b>{t}</b><small>{d}</small><em data-k="{k}">&nbsp;</em><span class="ik-door-go" aria-hidden="true">→</span></button>')
-    seg = lambda v, t: f'<button type="button" data-view="{v}" aria-controls="p-{v}" aria-current="false">{t}</button>'
+    seg = lambda v, t: f'<button type="button" id="tab-{v}" data-view="{v}" aria-controls="p-{v}" aria-current="false">{t}</button>'
     return f'''<div class="hero ik-hero">
   <div class="sky"></div><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div>
   <canvas class="ik-embers" aria-hidden="true"></canvas>
   <div class="wrap phead" id="content">
     <p class="ch-big dot">VOICE</p>
     <h1 class="disp h1-sub">意見の広場</h1>
-    <p class="lead">いまの遊びへの声も、これからの案も。灯原を、いっしょに育ててください。どれも名前を出さずに書けます。</p>
+    <p class="lead">遊んだ感想も、新しい案も。名前を伏せて投稿できます。</p>
     <div class="ik-stats" aria-live="polite">
       <div class="ik-stat"><b data-k="people">–</b><span>参加した人</span></div>
       <div class="ik-stat"><b data-k="voices">–</b><span>いまの機能への声</span></div>
@@ -4231,45 +4241,42 @@ def iken_page():
 
 <link rel="stylesheet" href="assets/iken.css?v={_IKEN_V}">
 <div id="iken" data-api="{_E(cfg.get("api", ""))}">
-  <section class="ik-top" aria-label="意見の広場の3つの場所"><div class="wrap">
-    <div class="ik-camp" aria-live="polite" hidden></div>
-    <nav class="ik-doors" aria-label="意見の広場の3つの場所">
-      {door("feat", "01", "star", "いまの機能", "★と声で、いまの遊びを伝える", "dfeat")}
-      {door("new", "02", "quill", "案を出す", "思いついたことを、ひとつの灯りに", "dnew")}
-      {door("ideas", "03", "lamps", "みんなの案", "いい案に、灯りを分ける", "dideas")}
-    </nav>
-  </div></section>
+  <div class="wrap"><div class="ik-camp" aria-live="polite" hidden></div></div>
+  <div class="pl-error" role="alert" hidden><span>意見を読み込めませんでした。</span><button type="button">再読み込み</button></div>
   <div class="ik-bar"><div class="ik-bar-in">
-    <nav class="ik-seg" aria-label="場所">{seg("feat", "いまの機能")}{seg("new", "案を出す")}{seg("ideas", "みんなの案")}<i class="ik-pill" aria-hidden="true"></i></nav>
-    <div class="ik-who"></div>
+    <nav class="ik-seg" aria-label="意見メニュー">{seg("feat", "遊びを評価")}{seg("new", "案を書く")}{seg("ideas", "みんなの案")}<i class="ik-pill" aria-hidden="true"></i></nav>
   </div></div>
 
+  <div class="ik-who pl-account"></div>
   <section class="ik-panel" id="p-feat" aria-labelledby="tab-feat" data-view="feat" hidden><div class="wrap">
-    <header class="ik-ph"><p class="ik-kicker dot">01 ・ いまの機能</p><h2 class="disp">遊んでみて、どうですか。</h2>
-      <p>★は1つの機能に1人1つ（何度でも付け直せます）。よい所・困った所・こうしてほしい所は、声で。★の割合と声は、だれでも見られます。</p></header>
-    <div class="ik-tools"><div class="ik-chips" data-group="fsort" role="group" aria-label="並べ方">
-      <button type="button" data-v="avg" aria-pressed="true">★の高い順</button><button type="button" data-v="voices" aria-pressed="false">声の多い順</button><button type="button" data-v="count" aria-pressed="false">★の多い順</button><button type="button" data-v="base" aria-pressed="false">いつもの順</button>
-    </div></div>
+    <header class="ik-ph"><h2 class="disp">どの遊びを評価する？</h2>
+      <p>星を押して評価。感想や要望は「声を書く」から。</p></header>
+    <div class="ik-tools">
+      <label class="pl-search"><span class="sr">遊びを検索</span><input type="search" id="ik-find" placeholder="遊びを探す　例：灯籠" autocomplete="off"></label>
+      <select id="ik-sort" aria-label="評価の並べ方">
+        <option value="avg">評価が高い順</option><option value="voices">声が多い順</option><option value="count">評価人数順</option><option value="default">通常の順</option>
+      </select>
+    </div>
+    <p class="pl-none" role="status" hidden>該当する遊びがありません。<button type="button">検索を解除</button></p>
     <p class="ik-wait">読みこみ中…</p>
     <div class="ik-fgrid"></div>
   </div></section>
 
   <section class="ik-panel" id="p-new" aria-labelledby="tab-new" data-view="new" hidden><div class="wrap">
-    <header class="ik-ph center"><p class="ik-kicker dot">02 ・ 案を出す</p><h2 class="disp">あったらいいな、を一つ。</h2>
-      <p>新しい機能でも、いまの機能の直し方でも。1日3つまで。出した案は「みんなの案」に並びます。</p></header>
     <form class="ik-compose" autocomplete="off">
-      <div class="ik-field"><label for="ik-t">題<span>20字まで</span></label>
-        <input id="ik-t" class="ik-in big" name="title" maxlength="40" placeholder="例：雪の日だけの釣り場"><i class="ik-cnt" data-for="title">0 / 20</i></div>
-      <div class="ik-field"><label for="ik-b">くわしく<span>200字まで・なくてもよい</span></label>
+      <header class="pl-heading"><img src="assets/quill.svg?v={_PLAZA_V}" width="84" height="76" alt=""><div><h2 class="disp">新しい案を書く</h2>
+        <p>1日3件まで。投稿すると「みんなの案」に公開されます。</p></div></header>
+      <div class="ik-field"><label for="ik-t">案のタイトル<span>必須・20字以内</span></label>
+        <input id="ik-t" required class="ik-in big" name="title" maxlength="40" placeholder="例：雪の日だけの釣り場"><i class="ik-cnt" data-for="title">0 / 20</i></div>
+      <div class="ik-field"><label for="ik-b">どんな案ですか？<span>任意・200字以内</span></label>
         <textarea id="ik-b" class="ik-in" name="body" maxlength="400" placeholder="どんなときに、何ができたらうれしいか"></textarea><i class="ik-cnt" data-for="body">0 / 200</i></div>
-      <div class="ik-send"><span class="ik-anon-slot"></span><button class="ik-go big" type="submit" disabled><span>案を灯す</span></button></div>
-      <p class="ik-hint">こつ：「だれが・いつ・何をできると、うれしいか」を書くと伝わりやすくなります。</p>
+      <div class="ik-send"><span class="ik-anon-slot"></span><button class="ik-go big" type="submit" disabled><span>案を投稿する</span></button></div>
+      <p class="pl-feedback" role="status"></p>
     </form>
   </div></section>
 
   <section class="ik-panel" id="p-ideas" aria-labelledby="tab-ideas" data-view="ideas" hidden><div class="wrap">
-    <header class="ik-ph"><p class="ik-kicker dot">03 ・ みんなの案</p><h2 class="disp">いいと思ったら、灯りを。</h2>
-      <p>灯りの多い案から、運営が見ていきます。運営が取り上げた案には「公式」の印がつきます。</p></header>
+    <header class="ik-ph"><h2 class="disp">みんなの案</h2><p>応援したい案に「灯す」を押そう。運営は灯りの多い案から確認します。</p></header>
     <div class="ik-tools"><div class="ik-chips" data-group="isort" role="group" aria-label="並べ方">
       <button type="button" data-v="lights" aria-pressed="true">灯りの多い順</button><button type="button" data-v="new" aria-pressed="false">新しい順</button><button type="button" data-v="official" aria-pressed="false">公式だけ</button>
     </div></div>
@@ -4309,36 +4316,38 @@ _HB_TIERS = [("一", "灯原の声", "はじめて声か案を出す（問いに
 
 
 def hiroba_page():
-    # 扉：押すと別のページ（または下の節）へ。行き先がわかるよう、いつも「開く →」の札を出す
-    def door(href, ic, t, d, k, go, feat=False, down=False, quiet=False):
-        arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ("M12 5v14M6 13l6 6 6-6" if down else "M5 12h14M13 6l6 6-6 6") + '"/></svg>'
-        return (f'<a class="hb-door{" feat" if feat else ""}{" quiet" if quiet else ""}" href="{href}"><span class="hb-door-ic" data-ic="{ic}" aria-hidden="true"></span>'
-                f'<span class="hb-door-t"><b>{t}</b><small>{d}</small><em data-k="{k}">&nbsp;</em></span>'
-                f'<span class="hb-go">{'<b class="hb-go-ring" aria-hidden="true"></b>' if feat and not quiet else ''}<span>{go}</span><i>{arrow}</i></span></a>')
+    def gateway(url, art, title, summary, links):
+        shortcuts = "".join(f'<a href="{url}.html#{anchor}">{text}</a>' for anchor, text in links)
+        return f"""<div class="pl-gate {url}">
+          <a class="pl-main" href="{url}.html">
+            <img width="152" height="136" alt="" src="assets/{art}.svg?v={_PLAZA_V}">
+            <strong class="disp">{title}</strong><span>{summary}</span>
+          </a><div class="pl-short">{shortcuts}</div></div>"""
     tiers = "".join(f'<li class="hb-tier{" gold" if n in ("三", "公") else ""}"><span class="hb-tier-n disp">{n}</span><div><b>{t}</b><small>{c}</small></div><em>{g}</em></li>' for n, t, c, g in _HB_TIERS)
     inner = f'''<section class="hb-sec"><div class="wrap">
-    <div class="hb-me" data-me></div>
-    <nav class="hb-doors" aria-label="広場の場所">
-      {door("iken.html", "quill", "意見の広場", "いまの遊びへの★と声、これからの案。意見・要望はここへ", "iken", "意見を書きに行く", feat=True)}
-      {door("fuguai.html", "bug", "不具合の報告", "おかしな動きを見つけたら。直るまでの進みが見られます", "fuguai", "知らせる", feat=True, quiet=True)}
-      {door("techo.html", "book", "自分の帳面", "ゲームの自分・書いたもの・お礼", "techo", "帳面を開く")}
-      {door("satos.html", "house", "里の一覧", "いまの里と、その物語", "satos", "里を見に行く")}
-      {door("#ayumi", "path", "案の歩み", "みんなの案が、灯原に入るまで", "ayumi", "このページの下へ", down=True)}
+    <nav class="pl-gates" aria-label="広場の入口">
+      {gateway("iken", "quill", "意見の広場", "遊びを評価して、感想を送る", [("new","案を書く"), ("ideas","みんなの案")])}
+      {gateway("fuguai", "lens", "不具合の報告", "おかしな動きを運営に知らせる", [("list","報告一覧"), ("mine","自分の報告")])}
     </nav>
+    <nav class="pl-links" aria-label="広場でできること">
+      <a href="techo.html"><i data-ic="book"></i>自分の帳面</a><a href="satos.html"><i data-ic="house"></i>里の一覧</a>
+      <a href="#toi"><i data-ic="quill"></i>運営の問い</a><a href="#ayumi"><i data-ic="path"></i>案の歩み</a>
+    </nav>
+    <div class="hb-me" data-me></div>
   </div></section>
   <section class="hb-sec" id="ima"><div class="wrap">
-    <header class="hb-ph"><p class="hb-kicker dot">灯原のいま</p><h2 class="disp">いまの灯原は、こんな夜。</h2>
+    <header class="hb-ph"><p class="hb-kicker dot">灯原のいま</p><h2 class="disp">いまの灯原</h2>
       <p>ゲームから数分ごとに届きます。</p></header>
     <div class="hb-world" data-world><p class="hb-wait">読みこみ中…</p></div>
   </div></section>
   <section class="hb-sec" id="toi"><div class="wrap">
     <header class="hb-ph"><p class="hb-kicker dot">問い</p><h2 class="disp">運営からの問い</h2>
-      <p>灯原のこれからを、いっしょに決めてください。1人1つ、しめきるまで何度でも選び直せます。答えると、みんなの答えが見られます。</p></header>
+      <p>回答すると結果が見られます。締め切りまでは何度でも選び直せます。</p></header>
     <div class="hb-polls" data-polls><p class="hb-wait">読みこみ中…</p></div>
   </div></section>
   <section class="hb-sec" id="ayumi"><div class="wrap">
-    <header class="hb-ph"><p class="hb-kicker dot">案の歩み</p><h2 class="disp">みんなの案が、灯原になるまで。</h2>
-      <p>公式になった案が、いまどこまで進んでいるか。運営が、考え中 → 作っている → 入った と進めます。</p></header>
+    <header class="hb-ph"><p class="hb-kicker dot">案の歩み</p><h2 class="disp">案の歩み</h2>
+      <p>採用された案の進み具合を確認できます。</p></header>
     <div class="hb-road" data-road><p class="hb-wait">読みこみ中…</p></div>
   </div></section>
   <section class="hb-sec" id="orei"><div class="wrap">
@@ -4352,7 +4361,7 @@ def hiroba_page():
       <p>案が灯原の公式になった人。名前を伏せて出した案は「名なしの灯り」と書きます。</p></header>
     <div class="hb-wall" data-wall><p class="hb-wait">読みこみ中…</p></div>
   </div></section>'''
-    return _hb_hero("PLAZA", "広場", "灯原のいまを見る、運営の問いに答える、自分の案の行方を追う。Discord でログインして使います。") + _hb_root("hub", inner)
+    return _hb_hero("PLAZA", "広場", "みんなの声で、灯原の次の夜をつくろう。") + _hb_root("hub", inner)
 
 
 def techo_page():
@@ -4360,7 +4369,7 @@ def techo_page():
     <div class="hb-me" data-me></div>
     <div data-techo><p class="hb-wait">読みこみ中…</p></div>
   </div></section>'''
-    return _hb_hero("NOTEBOOK", "自分の帳面", "ゲームの自分、書いた案と声、集まった灯り、届いたお礼。自分だけが見られます。") + _hb_root("techo", inner)
+    return _hb_hero("NOTEBOOK", "自分の帳面", "あなたの投稿と、集まった灯り、届いたお礼。本人だけが見られます。") + _hb_root("techo", inner)
 
 
 _HB_V = _hl.sha1((pathlib.Path(__file__).parent / "assets" / "hiroba.css").read_bytes() + (pathlib.Path(__file__).parent / "assets" / "hiroba.js").read_bytes()).hexdigest()[:8]
