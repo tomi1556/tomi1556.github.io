@@ -177,7 +177,7 @@ def deep_sec():
     return f'''<section class="stratum s-deep dp-top" id="deep">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">灯りを持って、底へ。</h2>
+    <h2 class="disp h2">深層の入口とダンジョンの仕組み</h2>
     <p class="lead">入るたびに形が変わる、底のないダンジョン。10層ごとに区域と主が変わり、{FLOORS}層で一巡りします。入口の広場で <span class="kbd">/shinsou</span>。</p>
     {status}
     <div class="dp-two">
@@ -194,7 +194,7 @@ def deep_sec():
 <section class="stratum s-soil tex" id="deep-run">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">1回の潜り。</h2>
+    <h2 class="disp h2">出発から帰還まで</h2>
     {steps([("pin", "#6E8BFF", "入口で /shinsou", "ひとり か 近くの人と"), ("lock", "#F2B544", "持ち物を預ける", "深層の品が渡される"), ("map", "#E0453A", "部屋を進む", "倒すと扉が開く"), ("star", "#C98BFF", "恵みを1つ", "層を抜けるたび"), ("trophy", "#6FD39A", "地上へ", "灯銭・かけら・品")])}
     {cards([("heart", "#E0453A", "体力は勝手に戻らない", "部屋を片付けると +20%、層を抜けると +30%。泉・薬・敵が落とす灯の粒"), ("lantern", "#F2B544", "持ち灯の油", "減るほど暗くなり、暗いと少しずつ痛い。灯皿（青い火）で足せる"), ("gift", "#6FD39A", "持ち帰り", "灯銭・かけら・袋の品。深く潜るほど増える（1日・1週の上限あり）")])}
   </div>
@@ -203,7 +203,7 @@ def deep_sec():
 <section class="stratum s-dusk" id="deep-rooms">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">部屋をつないで、下り口へ。</h2>
+    <h2 class="disp h2">部屋を抜けて下り口を探す</h2>
     <p class="lead">道の部屋だけ通れば下り口へ着きます。枝の部屋（宝・泉・祭壇・謎）は寄り道。寄るほど強くなり、寄るほど時間がかかります。</p>
     {_floor_map()}
   </div>
@@ -212,7 +212,7 @@ def deep_sec():
 <section class="stratum s-rock" id="deep-kit">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">持ち物は、9つと持ち灯。</h2>
+    <h2 class="disp h2">深層で使う9枠と持ち灯</h2>
     <p class="lead">技は1つずつ待ち時間があります。待っている間は、数字が持ち物の数に出ます。</p>
     {_hotbar()}
     <h3 class="disp vh3">拾う品</h3>
@@ -225,7 +225,7 @@ def deep_sec():
 <section class="stratum s-stone" id="deep-stance">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">構え：1番の武器を選ぶ。</h2>
+    <h2 class="disp h2">1番の武器で構えを決める</h2>
     <p class="lead">入口の「構え」で選びます。1体を叩き続けたときの強さは、どれもほぼ同じ。ちがうのは当たり方です。</p>
     {_stances()}
   </div>
@@ -234,7 +234,7 @@ def deep_sec():
 <section class="stratum s-deep" id="deep-grow">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">潜るほど、育つ。</h2>
+    <h2 class="disp h2">潜って位を上げ、技を覚える</h2>
     <p class="lead">深層で育てたものは、深層の中だけで効きます。地上の技・紋とは別です。</p>
     {stats([("trophy", "#F2B544", "60", "位", "深層の位。経験は倒す・下りる・主で"), ("sword", "#FF6B6B", "+1", "%", "位1つごとの攻撃（体力も少し）"), ("book", "#5AAAFF", "+10", "%", "敵の図鑑：同じ敵を1000体で")])}
     <h3 class="disp vh3">技：4つの道・16の技（位が上がると開く）</h3>
@@ -247,7 +247,7 @@ def deep_sec():
 <section class="stratum s-dusk" id="deep-tree">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">灯の樹と、防具。</h2>
+    <h2 class="disp h2">灯の樹と防具を育てる</h2>
     <p class="lead">潜って集めた「かけら」と「灯の芽」で、次の潜りを強くします。入口の「灯の樹」「防具」から（<span class="kbd">/shinsou ki</span>・<span class="kbd">/shinsou bougu</span>）。</p>
     {stats([("seed", "#6FD39A", "120", "の実", "6つの道 × 20。灯の芽で取る"), ("shield", "#5AAAFF", "100", "Lv", "兜・胴・すね当て・靴。かけらで上げる"), ("star", "#F2B544", "11", "段", "10 Lv ごとに進化。錆びた → 星の")])}
     {_tree()}
@@ -259,7 +259,7 @@ def deep_sec():
 <section class="stratum s-soil tex" id="deep-party">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">近くの人と、4人まで。</h2>
+    <h2 class="disp h2">近くの人と最大4人で潜る</h2>
     {steps([("people", "#6FD39A", "近くに集まる", "入口で8ブロック以内"), ("chat", "#6FD39A", "「近くの人と潜る」", "里・組は問わない"), ("ok", "#6FD39A", "みんなが「入る」", "30秒で締め切り"), ("map", "#6FD39A", "そろって入る", "始める層は、いちばん浅い人に")])}
     {cards([("heart", "#F29BB8", "倒れても、起こせる", "仲間がそばでしゃがみ続けると起きる。ひとりのときは1回だけ「ひとり灯」で持ちこたえる"), ("clock", "#C9D0DC", "接続が切れても3分", "戻れば続きから。3分たつと抜けたことに"), ("people", "#5AAAFF", "人数で強さが変わる", "人が多いほど、敵の体力と数が増える。そのぶん倒れても起こしてもらえる")])}
     <p class="note cold"><b>誘われた人は、</b>出てきた画面の「入る」か、チャットに <span class="kbd">/shinsou yes</span>（断るときは <span class="kbd">/shinsou no</span>）。誘えなかった人がいると、誘った人にその理由が出ます。仲間を広く集めたいときは、入口の「仲間を募る」（2分・Discord にも出ます）。</p>
@@ -278,7 +278,7 @@ def deep_sec():
 <section class="stratum s-rock" id="deep-how">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">こまったとき。</h2>
+    <h2 class="disp h2">困ったときの対処法</h2>
     <div class="dp-cmd">
       <dl>
         <dt><span class="kbd">/shinsou</span></dt><dd>入口の画面（入口の広場で）。中で打つと手帳</dd>

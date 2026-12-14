@@ -247,6 +247,7 @@ def _guide_version(*files):
 
 _ART_V = _guide_version("chapter-art.svg", "first-light.svg")
 _GUIDE_V = _guide_version("guide.css")
+_READER_V = _guide_version("reader.css", "reader.js")
 _DISCOVER_V = _guide_version("discover.css")
 
 
@@ -260,6 +261,8 @@ def page(file, title, desc, body, hero_min=""):
     extra_css = ""
     if file == "guide.html" or file.startswith("guide-"):
         extra_css = f'<link rel="stylesheet" href="assets/guide.css?v={_GUIDE_V}">'
+        if file.startswith("guide-"):
+            extra_css += f'<link rel="stylesheet" href="assets/reader.css?v={_READER_V}"><script defer src="assets/reader.js?v={_READER_V}"></script>'
     elif is_top:
         extra_css = f'<link rel="stylesheet" href="assets/discover.css?v={_DISCOVER_V}">'
     if plaza and file != "hiroba.html":
@@ -914,13 +917,23 @@ _guide_src = f'''
 <section class="stratum tex s-soil" id="lantern">
   <div class="wrap">
     <p class="depth">1</p>
-    <h2 class="disp h2">1基で、半径10ブロックを守る。</h2>
-    <p class="lead">敵が入れないのは、灯籠のまわりです。ふつうのランタンには守りの効果がありません。</p>
-    <div class="vgrid2">
+    <h2 class="disp h2">まず、拠点に灯籠を1基置く</h2>
+    <p class="lead">最初にもらう灯籠は3基。1基で<b>半径10ブロック</b>を守れます。ふつうのランタンには、この効果はありません。</p>
+    <div class="light-plan">
       {lantern_map()}
-      <div class="recipe"><h3 class="disp vh3">作業台で灯籠を作る</h3><div class="ingredients"><p>アメジストの欠片 × 2<br>金インゴット × 2<br>ランタン × 1</p>
-        <div style="margin-top:14px">{craft([None, ("アメジスト", "#A57BE8"), None, ("金", "#F7D84A"), ("ランタン", "#F2B544"), ("金", "#F7D84A"), None, ("アメジスト", "#A57BE8"), None])}</div>
-        </div><p class="mu" style="font-size:14px;margin-top:10px">壊しても灯籠のまま回収できます。</p></div>
+      <ol class="read-steps">
+        <li><b>家や作業場の中心に置く</b>チェストや作業台を灯りの中に収めよう。</li>
+        <li><b>次の1基は16ブロック以内に</b>光の道が自動でつながり、道の上を速く走れます。</li>
+        <li><b>位置を変えるときは壊して回収</b>灯籠のまま手元に戻り、置き直せます。</li>
+      </ol>
+    </div>
+    <h3 class="disp vh3">作業台で灯籠を作る</h3>
+    <div class="recipe">
+      <div class="ingredients">
+        <ul><li>アメジストの欠片<b>2個</b></li><li>金インゴット<b>2個</b></li><li>ランタン<b>1個</b></li></ul>
+        {craft([None, ("アメジスト", "#A57BE8"), None, ("金", "#F7D84A"), ("ランタン", "#F2B544"), ("金", "#F7D84A"), None, ("アメジスト", "#A57BE8"), None])}
+        <div class="craft-result">{island_art("lantern","craft-art")}<b>灯籠</b></div>
+      </div>
     </div>
     <h3 class="disp vh3">灯りの中では</h3>
     {cards([("shield", "#6FD39A", "敵が入れない", "入りこんだ敵は押し返される"), ("eye", "#6FD39A", "狙われない", "外からの矢や爆発も来ない"), ("fire", "#6FD39A", "爆発で壊れない", ""),
@@ -941,17 +954,17 @@ _guide_src = f'''
   <div class="wrap">
     <p class="depth">2</p>
     <h2 class="disp h2">昼は4分、夜は24分。</h2>
-    <p class="lead">ほとんどが夜。ベッドで寝ても飛ばせません。</p>
+    <p class="lead">夜はベッドで寝ても飛ばせません。昼の4分で灯籠を置いて、帰る場所を作っておきましょう。</p>
     <div class="vgrid2">
       <div>{daynight()}</div>
-      <div><h3 class="disp vh3" style="margin-top:20px">夜の敵（ふつうとくらべて）</h3>
+      <div><h3 class="disp vh3" style="margin-top:20px">夜の敵はどれくらい強い？</h3>
         {bars([("体力", 2.5, "#E0453A"), ("攻撃", 2.0, "#E0453A"), ("矢・爆発", 1.8, "#EE9A4A"), ("気づく距離", 1.5, "#E9C46A"), ("足の速さ", 1.15, "#E9C46A")], unit="倍", maxv=2.5)}</div>
     </div>
     {cards([("moon", "#9C8CFF", "夜を重ねるほど", "1夜ごとに +4%（最大2倍）"), ("clock", "#9C8CFF", "真夜中", "+25%"), ("shield", "#9C8CFF", "防具が固いほど", "敵も強くなる"),
             ("star", "#F2B544", "精鋭（10体に1体）", "経験値4倍・かけら60%"), ("people", "#F2B544", "群れ", "3回に1回、もう1体")], cols=5)}
-    <p class="note warn"><b>朱月の夜</b>7夜に一度、月が赤くなる。敵は1.4倍、群れと精鋭がふえる。</p>
-    <p class="note"><b>新人の夜</b>はじめたばかりの人には、夜の敵がその人にとってだけ弱く感じられます（受けるダメージ半分・与えるダメージ2倍から始まり、遊んだ時間5時間か、鉄の防具ひとそろいでふつうの夜に）。夜を重ねた強さも、遊んだ時間の分から数えます。</p>
-    {more("くわしく", "<p>昼に湧いた敵と、スポナーから出た敵は、ふつうの強さのままです。日没と夜明けには、画面の真ん中に知らせが出ます。いまの時刻と敵の強さは <span class=\"kbd\">/tokoyo</span> で見られます。</p>")}
+    <p class="note warn"><b>朱月の夜</b>7夜に一度、月が赤くなります。敵の強さは1.4倍になり、群れや精鋭も増えます。</p>
+    <p class="note"><b>新人の夜</b>最初は受けるダメージが半分、与えるダメージが2倍です。プレイ時間が5時間に達するか、鉄の防具が一式そろうと通常の強さに戻ります。夜を重ねた分の強さは、自分が遊んだ時間で決まります。</p>
+    {more("敵の強さが変わらない場合と、時刻の確認方法", "<p>昼に湧いた敵と、スポナーから出た敵は、ふつうの強さのままです。日没と夜明けには、画面の真ん中に知らせが出ます。いまの時刻と敵の強さは <span class=\"kbd\">/tokoyo</span> で見られます。</p>")}
   </div>
 </section>
 
@@ -959,11 +972,14 @@ _guide_src = f'''
   <div class="edge"></div>
   <div class="wrap">
     <p class="depth">3</p>
-    <h2 class="disp h2">灯喰いは、灯りを消しに来る。</h2>
+    <h2 class="disp h2">灯喰いの知らせが出たら</h2>
     <div class="vrow" style="margin-top:18px"><div class="vfact-art" style="width:200px;height:190px;flex:none">{eater()}<span class="vfact-lan">{ic("lantern", "#5AAAFF", 56)}</span></div>
       <p class="lead vgrow">人ではなく<b>灯籠</b>を狙い、闇を渡って現れます（ボスにも灯りの守りは効きません）。</p></div>
-    {timeline([("1", "eye", "#B46CFF", "狙われる", "人の近くの、光の道がいちばん少ない「端」"), ("2", "warn", "#B46CFF", "知らせが出る", "画面の下に方角と距離"), ("3", "clock", "#B46CFF", "喰いはじめる", "■■■■□□ で進み具合"),
-               ("4", "sword", "#F2B544", "たたいて守る", "倒せば守りきり・かけらも"), ("5", "fire", "#5AAAFF", "喰われると青い火", "守りも光の道も止まる"), ("6", "lantern", "#6FD39A", "灯し直す", "素手で右クリック")])}
+    {steps([("eye", "#B46CFF", "光の道の端を確認", "人の近くで、光の道がいちばん少ない灯籠が狙われます"),
+            ("warn", "#B46CFF", "知らせが出たら向かう", "画面の下に、灯籠の方角と距離が出ます"),
+            ("clock", "#B46CFF", "ゲージを見る", "■■■■□□ は灯籠が喰われた割合です"),
+            ("sword", "#F2B544", "灯喰いを倒す", "喰い終わる前に倒せば、灯籠を守れてかけらも手に入ります")])}
+    <p class="note cold"><b>青い火になったら、素手で右クリック</b>喰われた灯籠は守りも光の道も止まります。火を灯し直して復旧しましょう。</p>
     <h3 class="disp vh3">喰い終わるまでの時間</h3>
     {eq([("5秒", "#B46CFF"), "+", ("光の道1本ごとに 5秒", "#F2B544"), "+", ("灯りの中の人ごとに 3秒", "#6FD39A")])}
     {bars([("ぽつんと1基", 5, "#B46CFF"), ("光の道3本", 20, "#F2B544"), ("光の道3本＋2人", 26, "#6FD39A")], unit="秒", maxv=26)}
@@ -976,7 +992,7 @@ _guide_src = f'''
   <div class="edge"></div>
   <div class="wrap">
     <p class="depth">4</p>
-    <h2 class="disp h2">倒して、集めて、強くなる。</h2>
+    <h2 class="disp h2">かけらで加護を解放する</h2>
     <p class="lead">敵が落とす「かけら」で加護を解放（<span class="kbd">/tomoshibi buffs</span>）。加護は<b>灯りの中だけ</b>で働きます。</p>
     <div class="vgrid2">
       <div><h3 class="disp vh3" style="margin-top:24px">かけらが落ちる確率</h3>{bars([("ふつうの敵", 5, "#6FD39A"), ("夜に強い敵", 12, "#6FD39A"), ("灯喰い", 35, "#B46CFF"), ("精鋭", 60, "#F2B544")], unit="%", maxv=60)}</div>
@@ -1005,7 +1021,7 @@ _guide_src = f'''
     <h3 class="disp vh3">実績の点で、位が上がる</h3>
     <div class="vtags">{"".join(f'<span class="vtag" style="border-color:{c}"><b style="color:{c}">{d}</b>{p}点</span>' for d, p, c in [("易", 10, "#55FF55"), ("並", 25, "#55FFFF"), ("難", 50, "#FF55FF"), ("極", 100, "#FFAA00"), ("伝", 250, "#FF5555")])}</div>
     {chain(["灯見習い", "灯の番", "灯師", "灯匠", "灯司", "夜番", "夜渡り", "宵の主", "暁の灯", "灯原の伝説"])}
-    {more("くわしく", "<p>放置している時間（5分間、視点が動かない）と、クリエイティブでの行動は数えません。「夜を越える」は、夜のはじめから夜明けまで、地上の世界で倒れずに過ごすことです。</p>")}
+    {more("実績に数えられない行動と、夜を越える条件", "<p>放置している時間（5分間、視点が動かない）と、クリエイティブでの行動は数えません。「夜を越える」は、夜のはじめから夜明けまで、地上の世界で倒れずに過ごすことです。</p>")}
   </div>
 </section>
 
@@ -1177,8 +1193,14 @@ def _hiwaza_sec():
     return f'''<section class="stratum s-deep" id="hiwaza">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">遊ぶほど、技が身につく。</h2>
-    <p class="lead"><span class="kbd">/waza</span> で開きます。掘る、切る、耕す、釣る、作る、旅をする、動物と暮らす、付呪する、灯籠を守る、夜を越える。遊んだ道の Lv が上がり（最大50）、Lv が1上がるごとに技の種が1。技の種で技を覚えます。数字を少し上げるだけの38の技は「自動で身につく技」で、道の Lv に合わせて自動で身につきます（技の種は要りません）。極めたい道を3つ「型」に選ぶと、その道は育ちが1.5倍・使う技の待ち −10%・★の伸び ×1.25（7日に1回変えられる・ほかの道は弱くなりません）。戦うための技は少しだけで、ほとんどは暮らしと夜を越えるための技です。</p>
+    <h2 class="disp h2">好きな遊びで技を育てる</h2>
+    <p class="lead"><span class="kbd">/waza</span> で、いま育っている道を確認できます。技の多くは、日々の暮らしや夜を越えるために使います。</p>
+    <ol class="read-steps">
+      <li><b>いつも通りに遊ぶ</b>石を掘れば「掘の道」、魚を釣れば「釣の道」が育ちます。各道の上限はLv50です。</li>
+      <li><b>技の種で覚える</b>レベルが1上がると種が1つ。数値が上がる38の技は、種を使わず自動で身につきます。</li>
+      <li><b>伸ばしたい3つの道を「型」に選ぶ</b>選んだ道は育ちが1.5倍、技の待ち時間が10%短縮、★の伸びが1.25倍。ほかの道の強さは変わりません。型は7日に1回変更できます。</li>
+    </ol>
+    <h3 class="disp vh3">10の道と覚えられる技</h3>
     <div class="paths">{cards}</div>
     <h3 class="disp vh3" id="five">技 5.0：合わせ技・熟練・秘伝・腕試し</h3>
     <div class="three">
@@ -1263,8 +1285,9 @@ def _fish_sec():
     return f'''<section class="stratum s-deep" id="fish">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">釣れる魚は、ぜんぶ灯魚。</h2>
-    <p class="lead">灯原の釣りでは、ふつうのタラやサケは出ません。かかるのはすべて「灯魚」、全部で{len(fish)}種。1匹ごとに名前・大きさ・値段があり、はじめての魚は図鑑に載ります。釣りの画面は <span class="kbd">/isaribi</span>（釣り・いさりび）。メニューの「釣り」からも開けます。</p>
+    <h2 class="disp h2">水辺で竿を振って、灯魚を釣る</h2>
+    <p class="lead">メニューの「釣り」か <span class="kbd">/isaribi</span> で図鑑を開けます。初めて釣った魚は、自動で図鑑に載ります。</p>
+    <p>タラやサケの代わりに釣れるのは、全<b>{len(fish)}種</b>の灯魚。1匹ごとに名前・大きさ・値段があります。</p>
     <div class="rars">{rows}</div>
     <h3 class="h3 disp" style="margin-top:28px">釣りのひととおり</h3>
     {cards([("star", "#55FFFF", "① 当たり！", "10投に1回くらい、稀以上の魚がかかる。浮きが光って沈み、まん中に「当たり！」"),
@@ -1278,8 +1301,9 @@ def _fish_sec():
 <section class="stratum s-dusk" id="grounds">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">水が変われば、住む魚が変わる。</h2>
-    <p class="lead">魚は「釣り場」ごとに住んでいます。釣り場は水のようすで決まります。川の浅い所は瀬、深い所は淵、流れのない水は池や湖、海は浜。舟に乗れば沖・外洋・深海へ。全部で{len(HW["grounds"])}の釣り場があり、遠さで<b>近場・遠出・秘境</b>の3つの段に分かれます。遠いほど珍しい魚が出やすく、灯銭も高くなります。</p>
+    <h2 class="disp h2">水の深さと流れで釣り場を見分ける</h2>
+    <p class="lead">釣り場は全{len(HW["grounds"])}か所。<b>近場 → 遠出 → 秘境</b>の順に、珍しい魚が出やすくなり、もらえる灯銭も増えます。</p>
+    <p>川の浅い所は瀬、深い所は淵。流れのない水は池や湖、海辺は浜です。舟に乗れば沖・外洋・深海まで行けます。</p>
     <dl class="conds">{grounds}</dl>
     {cards([("fish", "#4FD8C8", "竿を持つと、下に出る", "ここ（釣り場と遠さの段）・ヌシまでの数・看板魚"), ("map", "#4FD8C8", "釣り場帳", "近場・遠出・秘境の札で切りかえ。まだの釣り場はヒントつき"), ("star", "#F2B544", "看板魚", "どの釣り場にも1匹。その釣り場の、いちばん珍しい魚。23匹ぜんぶで称号「看板の釣り手」")])}
     {_shot("isaribi-3_ground.png", "釣り場「池」の画面。上に釣り場・ヌシ・いまの時間、帯の下に住む魚の札", "釣り場の画面。緑の札は、まだ釣っていないけれど、いま釣れる魚です。")}
@@ -1327,7 +1351,7 @@ def _ichiba_sec():
     return f'''<section class="stratum s-deep" id="ichiba">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">市場は、人と人との市。</h2>
+    <h2 class="disp h2">市場で品物を売り買いする</h2>
     <p class="lead"><span class="kbd">/ichiba</span> で開きます（メニューの「市場」からも）。サーバーは品を売りません。ほしい物は人から買い、余った物は人に売り、手が足りないときは人に頼みます。</p>
     {cards([("chest", "#6FD39A", "買う", "人が売りに出した品を、灯銭で"), ("coin", "#F2B544", "売る", "「売ります」の札を出す・「ほしい」人に渡す"), ("bell", "#5AAAFF", "頼む・手伝う", "運ぶ・建てる・手伝う。お礼は灯銭で")])}
     {_shot("ichiba-1_home.png", "市場の入口の画面。買う・売る・頼むの大きな3つの札と、下の段の財布・自分の札・受け取り箱・店・店の名前", "入口の画面。大きな3つの札が入口、下の段は道具です。")}
@@ -1349,7 +1373,7 @@ def _ichiba_sec():
 <section class="stratum s-dusk" id="buy">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">買う：札を押して、1組買う。</h2>
+    <h2 class="disp h2">欲しい品の札を押して、1組買う</h2>
     {steps([("chest", "#6FD39A", "「買う」を押す", "「売ります」の札が並ぶ"), ("map", "#6FD39A", "上の段で分類", "建材・鉱石・道具・食べ物…"), ("eye", "#6FD39A", "札を押す", "売り手・値段・残り"), ("ok", "#6FD39A", "「1組買う」", "品は持ち物へ")])}
     <div class="ich-two">
       {_shot("ichiba-2_browse.png", "品の一覧。上の段に分類のタブ、札の名前に品と数と値段", "札の名前に「品 ×数 ｜ 値段」。急ぎの札は光ります。")}
@@ -1362,7 +1386,7 @@ def _ichiba_sec():
 <section class="stratum s-rock" id="sell">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">売る：2つのやり方。</h2>
+    <h2 class="disp h2">品物を出品する2つの方法</h2>
     {cards([("coin", "#F2B544", "ほしい札に渡す（すぐ売れる）", "「これがほしい」札に、持っている品を渡すと、すぐ灯銭が届く"), ("flag", "#F2B544", "「売ります」の札を出す（自分の値段で）", "品と値段を決めて並べる。売れたら灯銭が届く")], cols=2)}
     <h3 class="disp vh3">「売ります」の札は、4歩で出せる</h3>
     {steps([("chest", "#F2B544", "何を", "持ち物から選ぶ"), ("one", "#F2B544", "いくつ", "1組の数と、組の数"), ("coin", "#F2B544", "いくら", "ふだんの値段が最初から入っている"), ("ok", "#F2B544", "確かめて出す", "文章で言い切ってくれる")])}
@@ -1380,7 +1404,7 @@ def _ichiba_sec():
 <section class="stratum s-deep" id="job">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">頼む・手伝う：お礼は先に預ける。</h2>
+    <h2 class="disp h2">仕事を頼むときは、お礼を先に預ける</h2>
     <p class="lead">「運ぶ」「建てる・直す」「手伝う」の3種類。品を集めてほしいときは「ほしい札」のほうが早く集まります。</p>
     <div class="ich-flow">
       <div><h3 class="dot ich-flow-h" style="--c:#5AAAFF">頼む人</h3>{steps([("bell", "#5AAAFF", "頼みを出す", "お礼を預ける"), ("chat", "#5AAAFF", "引き受けた知らせ", "ゲームに届く"), ("ok", "#5AAAFF", "「受け取る」", "お礼が渡る")])}</div>
@@ -1467,7 +1491,7 @@ def _boss_sec():
 <section class="stratum s-dusk" id="boss-skill">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">技は、かならず予告がある。</h2>
+    <h2 class="disp h2">攻撃の予告を見て、技をよける</h2>
     <p class="lead">見てよけるのが、こつ。体力が減ると本気になり、技がふえます。</p>
     {cards([("warn", "#E0453A", "赤い輪", "足もとを叩く。輪の外へ"), ("bolt", "#F2B544", "光る", "突進が来る。横へ"), ("eye", "#C9D0DC", "白い輪", "入ると遅くなる"), ("bolt", "#5AAAFF", "青い印", "落雷。印から離れる"), ("link", "#B46CFF", "紫の輪", "引きよせられる"), ("fire", "#FF9A3C", "橙の輪", "火の床"), ("map", "#9CA3AF", "灰色の輪", "落石"), ("moon", "#9C8CFF", "うなり声", "闇がくる"), ("star", "#FFFFFF", "白く広がる輪", "跳んでよける")], cols=3)}
     <h3 class="disp vh3">必殺技：画面に「必殺「○○」」</h3>
@@ -1500,7 +1524,7 @@ def _naoshi_sec():
     return f'''<section class="stratum s-deep" id="naoshi">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">燃えつきた火から、熾が残る。</h2>
+    <h2 class="disp h2">灯し直す前に、失うものを確認する</h2>
     <p class="lead">10の道のうち5つを Lv50 にすると、<span class="kbd">/naoshi</span> が開きます（メニューの「灯原の歩み」からも）。育てたものを<b>熾（おき）</b>にかえ、熾で<b>灯宝（ひだから）</b>を手に入れます。</p>
     {steps([("book", "#D98CFF", "見積もり", "消えるもの・もらえる熾"), ("warn", "#E0453A", "2回押す", "統合版は「灯し直す」と打つ"), ("star", "#F2B544", "熾を受け取る", "1,200〜2,400"), ("gift", "#D98CFF", "灯宝を選ぶ", "1つ 1,200 熾")])}
     {cards([("warn", "#E0453A", "消えるもの", "技（道の Lv・★・極意・技）・灯魚図鑑・紋の図鑑・倒したボス・加護の Lv"), ("shield", "#6FD39A", "残るもの", "実績・位・称号・灯籠と光の道・里・灯銭・持ち物ぜんぶ（刻んだ紋も、ボスの品も）")], cols=2)}
@@ -1566,8 +1590,13 @@ def _casino_sec():
     return f'''<section class="stratum s-deep" id="casino">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">台を、右クリックするだけ。</h2>
-    <p class="lead"><span class="kbd">/casino</span> で、カジノ専用の世界の広い会場へ移動します（メニューの「カジノの会場へ」からも。3秒そのまま・30秒に1回）。帰るときは、入口の上の絵を右クリックするか、もう一度 <span class="kbd">/casino</span>。はじめの道をすべて越えると開きます。遊び方と配当は、台の上の光る絵の看板と、近くに立つと出る下の文字に。Java 版も統合版も、同じに見えて同じに遊べます。</p>
+    <h2 class="disp h2">会場に入って台を選ぶ</h2>
+    <p class="lead">「はじめの道」をすべて終えると、Java版でも統合版でも同じ会場で遊べます。</p>
+    <ol class="read-steps">
+      <li><b>会場に行く</b>メニューの「カジノの会場へ」か <span class="kbd">/casino</span> を選び、3秒間その場で待ちます。移動は30秒に1回です。</li>
+      <li><b>遊びたい台を右クリック</b>遊び方と配当は、台の上の光る看板と、近づくと画面下に出る案内で確認できます。</li>
+      <li><b>元の場所に戻る</b>入口の上の絵を右クリックするか、もう一度 <span class="kbd">/casino</span> を使います。</li>
+    </ol>
     <div class="ich-two">
       {_casino_plan()}
       <div class="ich-side">
@@ -1597,7 +1626,7 @@ def _casino_sec():
 <section class="stratum s-deep" id="taku">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">遊技卓：7つの遊び、何人でも同時に。</h2>
+    <h2 class="disp h2">遊技卓の7種目は何人でも同時に遊べる</h2>
     <p class="lead">会場の大輪の左右にある<b>緑の台</b>を右クリック（<span class="kbd">/casino asobi</span>・カジノの画面の「遊技卓」からも）。ひとりずつの画面で遊ぶので、会場がこんでいても待ちません。賭ける額は 10・100・500・1,000・5,000。</p>
     {cards([("gift", "#F2B544", "宝箱", "3つから1つ。×2.4・×0.5・空っぽ"), ("book", "#F4F1EA", "けずり札", "同じ絵が3つで当たり。灯籠×3 は ×20"), ("warn", "#B46CFF", "灯喰い探し", "20マスに灯喰い3つ。開けるほど倍、いつでも降りる"), ("lantern", "#F2B544", "灯籠あげ", "上がるほど倍。消える前に「降りる」（最大 ×100）")], cols=4)}
     {cards([("path", "#5AAAFF", "塔のぼり", "3つの扉のうち1つが外れ。8階で ×24"), ("star", "#F4F1EA", "玉おとし", "8段の釘。はしの受けは ×9"), ("coin", "#E0453A", "大小", "サイコロ3つ。×1.95・ぞろ目 ×34")], cols=3)}
@@ -1823,24 +1852,43 @@ GUIDE_SECTIONS = {
 }
 
 
-def chapter_contents(c, body):
+def chapter_contents(k, body):
+    c = CH[k]
     # 短い章では小見出しが目次になる。見出しの追加時にはラベル数も検査する。
-    anchors = _re.findall(r'<section [^>]*id="([^"]+)"', body)
+    section_ids = _re.findall(r'<section [^>]*id="([^"]+)"', body)
+    anchors = section_ids.copy()
     if len(anchors) == 1:
         def topic(m):
             anchors.append(f'{c["id"]}-part-{len(anchors)}')
             return f'<h3 id="{anchors[-1]}" ' + m[1]
         body = _re.sub(r'<h3 (class="disp vh3")', topic, body)
         if c["id"] == "night":
-            body = body.replace('<p class="note warn">', '<p id="red-moon" class="note warn">', 1)
+            body = body.replace('<p class="note warn"><b>', '<p id="red-moon" class="note warn"><b>'
+                                f'<span class="topic-no" aria-hidden="true">{len(anchors)+1:02d}</span>', 1)
             anchors.append("red-moon")
-    items = zip(anchors, GUIDE_SECTIONS[c["id"]].split(), strict=True)
-    links = "".join(f'<a href="#{id_}">{name}</a>' for id_, name in items)
-    return f'''<nav class="topics" aria-label="この章の目次"><div class="wrap">
-      <a href="guide.html" aria-label="遊び方の一覧" class="topics-home">{icon("guide.html")}</a>
+    labels = GUIDE_SECTIONS[c["id"]].split()
+    items = list(zip(anchors, labels, strict=True))
+    links = "".join(f'<a href="#{id_}"><span aria-hidden="true">{i:02d}</span>{name}</a>'
+                    for i, (id_, name) in enumerate(items, 1))
+    # 説明の短い章では同じ番号を小見出しにも付ける。既存のリンク先は維持する。
+    numbers = {a: i for i, (a, _) in enumerate(items, 1)}
+
+    def number_heading(m):
+        return m[0] + f'<span class="topic-no" aria-hidden="true">{numbers[m[1]]:02d}</span>'
+    body = _re.sub(r'<h3 id="([^"]+)" class="disp vh3"[^>]*>', number_heading, body)
+    blocks = iter(section_ids)
+
+    def intro(m):
+        i = numbers[next(blocks)]
+        return f'<p class="read-label"><span aria-hidden="true">{i:02d}</span>{labels[i-1]}</p>' + m[0]
+    body = _re.sub(r'<h2 class="disp h2">', intro, body)
+    return f'''<div class="chapter-reader" style="--accent:{c["c"]};--blocks:{len(section_ids)}">
+    <div class="topics"><nav class="wrap" aria-label="この章の目次">
+      <a href="guide.html" aria-label="遊び方の一覧" class="topics-home">{icon("guide.html")}<span>遊び方の一覧へ</span></a>
+      <div class="read-title">{island_art(c["id"], "read-art")}<span>第{k+1}章<b>{c["t"]}</b></span></div>
       <div class="topics-links">{links}</div>
       <button type="button" aria-label="右の項目を表示" hidden></button>
-    </div></nav>''' + body, anchors
+    </nav></div>{body}</div>''', anchors
 
 
 # 章の表紙から直接開ける項目。章内目次と同じ ID を使う。
@@ -1914,7 +1962,7 @@ def _cover(k, label="", first_topic=None):
 def chapter_page(k):
     c = CH[k]
     key = c["id"]
-    contents, anchors = chapter_contents(c, _body(k))
+    contents, anchors = chapter_contents(k, _body(k))
     if any(a not in anchors for a, *_ in GUIDE_PICKS[key]):
         raise ValueError(f"{key}: 表紙のリンク先が目次にありません")
     picks = _picks(key)
@@ -2952,7 +3000,7 @@ def _himon_sec():
 <section class="stratum s-soil" id="kari">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">はじめに、旅立ちの紋を1つ。</h2>
+    <h2 class="disp h2">最初に「旅立ちの紋」を1つ選ぶ</h2>
     {_hm_kari()}
   </div>
 </section>
@@ -3169,10 +3217,11 @@ def _sato_sec():
 <section class="stratum s-dusk" id="found">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">組が、そのまま里に育つ。</h2>
+    <h2 class="disp h2">仲間3人で里を開く</h2>
     <p class="lead">組をつくって、組の画面の「<b>拠点を持つ</b>」を押すと、みんなの<b>庵（いおり）</b>が開きます。帰る場所・里のチャット・蔵・依頼と職・夜襲が、そのまま組の遊びになります。ひとりでも庵は開けます。</p>
     {cards([("people", "#6FD39A", "組", "仲間を誘う・方角と体力のバー・組のチャット・組の蔵"), ("lantern", "#E9C46A", "庵", "拠点を持つ・礎なし・民6人・土地20基"), ("house", "#E9824A", "里開き → 集落", "民3人で進む・7日で礎を納める")])}
-    <p class="lead" style="margin-top:28px">迷ったら、里の入口の見出し（または「<b>里の道のり</b>」）を押します。組 → 庵 → 里開き → 集落 → 村 → 町 → 都 のうち、いまの段と、足りないもの、<b>次の一歩</b>が1つ出ます。入ったばかりの人には「職を選ぶ → 日課 → 蔵に納める → 分担か頼み → 週課」の5つが順に出ます。</p>
+    <p class="note"><b>次に何をすればいい？</b>里の入口の見出しか「里の道のり」を押すと、いまの段と足りないもの、次の一歩がわかります。</p>
+    <p>組から庵へ、里開きを経て集落、村、町、都へと育ちます。新しく入った人には「職を選ぶ → 日課 → 蔵に納める → 分担か頼み → 週課」の順で案内が出ます。</p>
     {_hs_found_steps()}
     <p class="note"><b>いまの里は</b> <a href="satos.html">里の一覧</a> で見られます（サーバーから自動で届きます）。</p>
     <p class="note warn"><b>7日のうちに果たせなかったときは、解散します（庵から進んだ里は、庵に戻ります）。</b>納めた礎は、納めた人それぞれに半分ずつ手紙で戻ります。正式な里を解散したときは、礎は戻りません。開いて消してをくり返しても、得をしないようにしてあります。</p>
@@ -3387,7 +3436,7 @@ def _musubi_sec():
     return f'''<section class="stratum s-deep" id="musubi">
   <div class="edge"></div>
   <div class="wrap">
-    <h2 class="disp h2">仲間と、ほどよくつながる。</h2>
+    <h2 class="disp h2">フレンドと組を作って合流する</h2>
     <p class="lead">仲間は暮らしの道具。<span class="kbd">/nakama</span> か、メニューの「仲間」から。<b>里がなくても使えます</b>（里とは別のしくみです）。</p>
     <div class="hs-tiles">{tiles}</div>
   </div>
