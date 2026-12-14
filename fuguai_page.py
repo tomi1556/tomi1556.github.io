@@ -51,46 +51,49 @@ def body():
 
   <section class="fg-panel" id="fg-p-send" data-view="send" hidden><div class="wrap">
     <header class="fg-ph"><h2 class="disp">何が、おかしかったですか。</h2>
-      <p>4つの段で終わります。よくある「わざとこうしている所（仕様）」は、書いている途中にお知らせします。</p></header>
+      <p>選ぶだけの段が2つと、ひとことの段が1つ。よくある「わざとこうしている所（仕様）」は、書いている途中にお知らせします。</p></header>
     <div class="fg-done" hidden></div>
     <form class="fg-form" novalidate autocomplete="off">
       <ol class="fg-rail" aria-label="段">
-        <li data-step="1"><i>1</i><span>どこで</span></li><li data-step="2"><i>2</i><span>何が</span></li>
-        <li data-step="3"><i>3</i><span>くわしく</span></li><li data-step="4"><i>4</i><span>確かめて送る</span></li>
+        <li data-step="1"><i>1</i><span>どこで</span></li><li data-step="2"><i>2</i><span>どんな</span></li>
+        <li data-step="3"><i>3</i><span>ひとこと</span></li><li data-step="4"><i>4</i><span>送る</span></li>
       </ol>
+      <input type="hidden" name="place"><input type="hidden" name="kind">
       <fieldset class="fg-step" data-step="1">
         <legend>どこで起きましたか？</legend>
-        <p class="fg-help">いちばん近いものを1つ。わからなければ「そのほか」。</p>
-        <div class="fg-places" role="radiogroup" aria-label="起きた場所"></div>
+        <div class="fg-pick" data-pick="place">
+          <button type="button" class="fg-pick-btn" aria-expanded="false" aria-controls="fg-pick-place" aria-haspopup="listbox">
+            <span class="fg-pick-ic" aria-hidden="true"></span><span class="fg-pick-t"><b>場所を選ぶ</b><small>押すと一覧が出ます</small></span><i class="fg-pick-caret" aria-hidden="true"></i></button>
+          <div class="fg-pick-list" id="fg-pick-place" role="listbox" aria-label="起きた場所" hidden></div>
+        </div>
       </fieldset>
       <fieldset class="fg-step" data-step="2" hidden>
-        <legend>ひとことで、何が起きましたか？</legend>
-        <div class="fg-field"><label for="fg-title">題<span>4〜30字</span></label>
-          <input id="fg-title" class="fg-in big" name="title" maxlength="30" placeholder="例：灯籠を置いても光らない"><i class="fg-cnt" data-for="title">0 / 30</i></div>
-        <div class="fg-maybe" aria-live="polite"></div>
+        <legend>どんな不具合ですか？</legend>
+        <div class="fg-pick" data-pick="kind">
+          <button type="button" class="fg-pick-btn" aria-expanded="false" aria-controls="fg-pick-kind" aria-haspopup="listbox">
+            <span class="fg-pick-ic" aria-hidden="true"></span><span class="fg-pick-t"><b>種類を選ぶ</b><small>押すと一覧が出ます</small></span><i class="fg-pick-caret" aria-hidden="true"></i></button>
+          <div class="fg-pick-list" id="fg-pick-kind" role="listbox" aria-label="不具合の種類" hidden></div>
+        </div>
       </fieldset>
       <fieldset class="fg-step" data-step="3" hidden>
-        <legend>くわしく教えてください</legend>
-        <div class="fg-grid2">
-          <div class="fg-field"><label for="fg-did">何をしたら<span>5字から</span></label>
-            <textarea id="fg-did" class="fg-in" name="did" maxlength="400" placeholder="例：里の土地の中で、草の上に灯籠を置いた"></textarea><i class="fg-cnt" data-for="did">0 / 400</i></div>
-          <div class="fg-field"><label for="fg-saw">どうなったか<span>5字から</span></label>
-            <textarea id="fg-saw" class="fg-in" name="saw" maxlength="400" placeholder="例：光の輪が出ず、敵が入ってきた"></textarea><i class="fg-cnt" data-for="saw">0 / 400</i></div>
-        </div>
-        <div class="fg-field"><label for="fg-want">どうなるはずだったか<span>なくてもよい</span></label>
-          <input id="fg-want" class="fg-in" name="want" maxlength="200" placeholder="例：光の輪が出て、敵が入れない"></div>
+        <legend>ひとことで教えてください</legend>
+        <div class="fg-field"><label for="fg-saw">何が起きましたか<span>5字から</span></label>
+          <textarea id="fg-saw" class="fg-in" name="saw" maxlength="400" placeholder="例：店をたたんだのに、置いた自分の姿が消えない"></textarea><i class="fg-cnt" data-for="saw">0 / 400</i></div>
+        <div class="fg-maybe" aria-live="polite"></div>
+        <div class="fg-field"><label for="fg-did">その前に何をしていましたか<span>なくてもよい・わかる所だけ</span></label>
+          <input id="fg-did" class="fg-in" name="did" maxlength="300" placeholder="例：自分の姿を置いたまま店をたたみ、別の店を開いた"></div>
         <div class="fg-row">
-          <div class="fg-group" role="radiogroup" aria-label="何回起きるか"><p>何回起きますか</p>{chip("often", "always", "毎回")}{chip("often", "some", "ときどき")}{chip("often", "once", "一度だけ")}</div>
-          <div class="fg-group" role="radiogroup" aria-label="遊んでいる版"><p>遊んでいる版</p>{chip("ed", "java", "Java 版", "パソコン")}{chip("ed", "bedrock", "統合版", "スマホ・Switch など")}{chip("ed", "both", "どちらも")}</div>
+          <div class="fg-group" role="radiogroup" aria-label="もう一度起こせるか"><p>もう一度起こせますか</p>{chip("often", "always", "毎回")}{chip("often", "some", "ときどき")}{chip("often", "once", "一度だけ")}{chip("often", "unknown", "わからない")}</div>
+          <div class="fg-group" role="radiogroup" aria-label="遊んでいる版"><p>遊んでいる版</p>{chip("ed", "java", "Java 版")}{chip("ed", "bedrock", "統合版")}</div>
         </div>
-        <div class="fg-grid2">
-          <div class="fg-field"><label for="fg-game">ゲームでの名前<span>なくてもよい</span></label>
-            <input id="fg-game" class="fg-in" name="game" maxlength="17" placeholder="例：Steve_01" spellcheck="false" autocapitalize="off"></div>
-          <div class="fg-field"><label for="fg-pic">画面の写しのリンク<span>なくてもよい・https://</span></label>
-            <input id="fg-pic" class="fg-in" name="pic" maxlength="300" placeholder="Discord に貼った絵のリンクなど" inputmode="url" spellcheck="false"></div>
+        <div class="fg-field fg-game"><label for="fg-game">ゲームでの名前<span>なくてもよい・Discord とつないでいれば不要</span></label>
+          <input id="fg-game" class="fg-in" name="game" maxlength="17" placeholder="例：Steve_01" spellcheck="false" autocapitalize="off"></div>
+        <div class="fg-flags">
+          <label class="fg-secret fg-urgent"><input type="checkbox" name="urgent"><span><b>急ぎ</b>
+            <small>遊べない・物や灯銭が消える・ずっと続く</small></span></label>
+          <label class="fg-secret"><input type="checkbox" name="secret"><span><b>悪用できそう</b>
+            <small>物が増える・とばせる など。ほかの人には伏せます</small></span></label>
         </div>
-        <label class="fg-secret"><input type="checkbox" name="secret"><span><b>悪用できそう（物が増える・壁を抜ける など）</b>
-          <small>題も中身も、ほかの人には見せません。運営と Claude だけが見ます。</small></span></label>
       </fieldset>
       <div class="fg-step" data-step="4" hidden>
         <p class="fg-legend">これで送ります</p>
