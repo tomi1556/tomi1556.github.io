@@ -4,59 +4,83 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>灯原 スライムチャンクマップ</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, sans-serif; background:#141418; color:#eee; }
-  .wrap { max-width:1180px; margin:0 auto; padding:0 14px 18px; }
-  header { padding:14px 0 4px; }
-  header h1 { font-size:20px; margin:0 0 4px; }
-  header p { margin:0; font-size:13.5px; color:#bbb; line-height:1.55; }
-  #search { padding:12px; background:#1d1d23; border-radius:12px; margin-top:10px; }
-  #search .row { display:flex; gap:8px; }
-  #search input { flex:1; min-width:0; font-size:17px; padding:12px; border-radius:10px; border:1px solid #444; background:#26262e; color:#fff; }
-  #search button.go { font-size:16px; padding:12px 16px; border-radius:10px; border:0; background:#43a047; color:#fff; font-weight:700; cursor:pointer; }
-  .hit { display:block; width:100%; text-align:left; margin:8px 0; padding:12px; border-radius:10px; border:1px solid #3a3a44; background:#22222a; color:#eee; font-size:15px; line-height:1.5; cursor:pointer; }
-  .hit b { color:#9be29b; }
-  .hit .dist { color:#ffd54f; }
-  #mapwrap { position:relative; margin-top:12px; }
-  canvas { width:100%; display:block; border-radius:10px; background:#101014; touch-action:none; outline:none; }
-  #centerChip { position:absolute; top:34px; left:50%; transform:translateX(-50%); background:rgba(20,20,24,.85); border:1px solid #444; color:#eee; font-size:13px; padding:5px 12px; border-radius:999px; pointer-events:none; white-space:nowrap; }
-  #info { min-height:24px; padding:10px 2px 0; font-size:15px; line-height:1.55; }
-  #info b { color:#9be29b; }
-  .btns { display:flex; gap:8px; padding:10px 0 0; flex-wrap:wrap; }
-  .btns button { flex:1; font-size:15px; padding:12px 8px; border-radius:10px; border:1px solid #444; background:#26262e; color:#eee; cursor:pointer; white-space:nowrap; }
-  .btns button.on { background:#4a4420; border-color:#ffd54f; color:#ffd54f; }
-  footer { padding:12px 0 0; font-size:12.5px; color:#999; line-height:1.65; }
-  .dot { display:inline-block; width:11px; height:11px; border-radius:3px; vertical-align:-1px; margin-right:5px; }
-  @media (min-width: 880px) {
-    #layout { display:grid; grid-template-columns: 350px 1fr; gap:18px; align-items:start; }
-    #mapwrap { margin-top:10px; }
-    header h1 { font-size:23px; }
+  :root{color-scheme:dark;--sheet:#111e33;--line:#a1bad63d;--leaf:#7ce2a9;--gold:#ffda90}
+  *{box-sizing:border-box}
+  body{margin:0;background:radial-gradient(ellipse at 72% 0,#103847,transparent 65%),#080f20;color:#edf3ff;font:15px/1.65 system-ui,sans-serif;min-height:100vh}
+  .wrap{max-width:1280px;margin:auto;padding:0 clamp(14px,3vw,42px) 30px}
+  .brand{display:inline-flex;gap:9px;align-items:center;color:var(--gold);text-decoration:none;min-height:44px;font-weight:750}
+  .brand img{filter:drop-shadow(0 0 8px #ffc56844)}
+  header{padding:12px 0 20px}
+  header h1{font-size:clamp(21px,3vw,36px);letter-spacing:.02em;margin:6px 0;color:#fff5dd;line-height:1.36}
+  header p{margin:9px 0 0;color:#c4d1e2;font-size:14px}
+  header b{color:var(--leaf)}
+  #search,.hit,.btns button,#mapwrap{border:1px solid var(--line);border-radius:12px;background:var(--sheet)}
+  #search{padding:12px 14px 16px}
+  #search .row{display:grid;grid-template-columns:1fr 1fr auto;gap:9px;align-items:end}
+  label{font-size:13px;font-weight:700;color:#cdd9ef;min-width:0}
+  #search input{margin-top:5px;width:100%;font-size:16px;padding:10px 8px;border-radius:7px;border:1px solid #405474;background:#060e1d;color:white;height:44px}
+  button{font:inherit;font-weight:650;min-height:44px;cursor:pointer;color:inherit}
+  :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+  button.go{padding:0 16px;border-radius:7px;border:0;background:linear-gradient(#a9f2ca,#64daa1);color:#052919;box-shadow:inset 0 -3px #399268}
+  .hit{display:block;width:100%;text-align:left;margin:8px 0;padding:12px;font-size:14px;font-weight:400;line-height:1.75}
+  .hit b,#info b{color:var(--leaf)}
+  .hit .dist{color:var(--gold)}
+  #mapwrap{position:relative;height:fit-content;min-width:0;box-shadow:0 12px 50px #02061469}
+  canvas{width:100%;display:block;border-radius:12px;touch-action:none}
+  #centerChip{position:absolute;top:33px;left:50%;transform:translateX(-50%);background:#081222ee;border:1px solid #70caa78f;color:#deffee;font:600 13px/1.6 system-ui;padding:6px 12px;border-radius:20px;pointer-events:none;white-space:nowrap}
+  #info{padding:14px 2px 2px;color:#e4eafa}
+  .btns{display:flex;gap:6px;padding-top:8px;flex-wrap:wrap}
+  .btns button{flex:auto;font-size:14px;padding:8px 7px;white-space:nowrap;border-radius:8px}
+  .btns button.on{background:#4a391a;border-color:var(--gold);color:var(--gold)}
+  .btns button:hover,.hit:hover{border-color:var(--leaf)}
+  footer{padding:18px 0 0;font-size:13px;color:#b3c3d8;line-height:1.85}
+  .dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+  @media(min-width:880px){
+    #layout{display:grid;grid-template-columns:352px minmax(0,1fr);gap:24px;align-items:start}
+    #mapwrap{position:sticky;top:16px}
   }
+  @media(max-width:879px){
+    #layout{display:flex;flex-direction:column}
+    #side{display:contents}
+    #search{order:-3}
+    #results{order:-2;max-height:27svh;overflow:auto}
+    #mapwrap{order:-1;margin-top:12px}
+    header{padding:6px 0 14px}
+    #search{padding:10px}
+    .btns button{font-size:13px}
+  }
+  @media(prefers-reduced-motion:no-preference){
+    button{transition:transform .18s,border-color .2s}
+    button:active{transform:scale(.97)}
+    .hit{animation:locate .28s ease-out}
+  }
+  @keyframes locate{from{opacity:.4;transform:translateY(5px)}}
 </style>
 </head>
 <body>
 <div class="wrap">
 <header>
-  <h1>灯原 スライムチャンクマップ</h1>
+  <a class="brand" href="index.html"><img width="22" height="26" src="assets/favicon.svg" alt="">灯原</a>
+  <h1>スライムチャンクマップ</h1>
   <p>緑のマスがスライムチャンクです。スライムは <b>Y=40 より低い場所</b> で湧きます。範囲はスポーン中心 ±15000 ブロック。</p>
 </header>
 <div id="layout">
   <div id="side">
     <form id="search">
       <div class="row">
-        <input id="ix" type="text" inputmode="numeric" enterkeyhint="search" placeholder="X 座標（例 -1200）">
-        <input id="iz" type="text" inputmode="numeric" enterkeyhint="search" placeholder="Z 座標（例 -700）">
+        <label>X 座標<input id="ix" type="text" inputmode="numeric" enterkeyhint="search" placeholder="例 -1200"></label>
+        <label>Z 座標<input id="iz" type="text" inputmode="numeric" enterkeyhint="search" placeholder="例 -700"></label>
         <button class="go" type="submit">探す</button>
       </div>
     </form>
-    <div id="results"></div>
-    <div id="info">地図をタップ／クリックすると、その場所がスライムチャンクか分かります。</div>
+    <div id="results" aria-live="polite"></div>
+    <div id="info" role="status">地図をタップ／クリックすると、その場所がスライムチャンクか分かります。</div>
     <div class="btns">
       <button id="copyCoord" type="button">座標をコピー</button>
       <button id="copyLink" type="button">リンクをコピー</button>
-      <button id="circleBtn" type="button">128ブロック円</button>
+      <button id="circleBtn" aria-pressed="false" type="button">128ブロック円</button>
     </div>
     <div class="btns">
       <button id="toSpawn" type="button">スポーンに戻る</button>
@@ -64,7 +88,7 @@
       <button id="zout" type="button">縮小</button>
     </div>
     <footer>
-      <span class="dot" style="background:#43a047"></span>スライムチャンク　
+      <span class="dot" style="background:#3aac77"></span>スライムチャンク　
       <span class="dot" style="background:#ef5350"></span>初期スポーン　
       <span class="dot" style="background:#ffd54f"></span>選んだ場所<br>
       地図の上と左の目盛りはブロック座標です。下の目盛りバーが実際の長さの目安。<br>
@@ -73,7 +97,7 @@
     </footer>
   </div>
   <div id="mapwrap">
-    <canvas id="map" tabindex="0"></canvas>
+    <canvas id="map" aria-label="スライムチャンクの地図" tabindex="0"></canvas>
     <div id="centerChip">中心 X -1203 / Z -712</div>
   </div>
 </div>
@@ -98,7 +122,7 @@ off.width = SIZE; off.height = SIZE;
   for (let cz = 0; cz < SIZE; cz++) for (let cx = 0; cx < SIZE; cx++) {
     if (isSlime(cx + LO, cz + LO)) {
       const p = (cz * SIZE + cx) * 4;
-      img.data[p] = 67; img.data[p + 1] = 160; img.data[p + 2] = 71; img.data[p + 3] = 255;
+      img.data[p] = 58; img.data[p + 1] = 172; img.data[p + 2] = 119; img.data[p + 3] = 255;
     }
   }
   g.putImageData(img, 0, 0);
@@ -122,7 +146,7 @@ function resize() {
 function draw() {
   const W = cv.width, H = cv.height, d = dpr();
   const s = view.scale * d;
-  ctx.fillStyle = "#101014"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#091325"; ctx.fillRect(0, 0, W, H);
   const pxPerChunk = 16 * s;
   const ox = W / 2 - view.cx * s, oz = H / 2 - view.cz * s;
   ctx.imageSmoothingEnabled = false;
@@ -176,7 +200,7 @@ function pickStep(s, minPx) {
 function drawRulers(bx0, bx1, bz0, bz1, s, ox, oz) {
   const W = cv.width, H = cv.height, d = dpr();
   const topH = 24 * d, leftW = 60 * d;
-  ctx.fillStyle = "rgba(16,16,20,0.85)";
+  ctx.fillStyle = "rgba(6,15,32,0.85)";
   ctx.fillRect(0, 0, W, topH);
   ctx.fillRect(0, 0, leftW, H);
   ctx.fillStyle = "#ccc";
@@ -203,7 +227,7 @@ function drawRulers(bx0, bx1, bz0, bz1, s, ox, oz) {
     ctx.fillText(String(z), leftW - 10 * d, py);
   }
   ctx.stroke();
-  ctx.fillStyle = "#888";
+  ctx.fillStyle = "#b4c4df";
   ctx.textAlign = "left";
   ctx.fillText("X→", 6 * d, topH / 2 - 1 * d);
 }
@@ -214,7 +238,7 @@ function drawScaleBar(s) {
   for (const c of cands) { if (c * s <= 170 * d) chosen = c; }
   const len = chosen * s;
   const x1 = W - 14 * d, x0 = x1 - len, y = H - 16 * d;
-  ctx.fillStyle = "rgba(16,16,20,0.7)";
+  ctx.fillStyle = "rgba(6,15,32,0.7)";
   ctx.fillRect(x0 - 8 * d, y - 16 * d, len + 16 * d, 26 * d);
   ctx.fillStyle = "#eee";
   ctx.fillRect(x0, y, len, 3.5 * d);
@@ -315,7 +339,7 @@ document.getElementById("toSpawn").onclick = () => { view.cx = SPAWN.x; view.cz 
 document.getElementById("zin").onclick = () => { view.scale = Math.min(24, view.scale * 1.5); draw(); };
 document.getElementById("zout").onclick = () => { view.scale = Math.max(0.12, view.scale / 1.5); draw(); };
 const circleBtn = document.getElementById("circleBtn");
-circleBtn.onclick = () => { showCircle = !showCircle; circleBtn.classList.toggle("on", showCircle); draw(); };
+circleBtn.onclick = () => { showCircle = !showCircle; circleBtn.setAttribute("aria-pressed",String(showCircle)); circleBtn.classList.toggle("on", showCircle); draw(); };
 function flash(btn, text) {
   const orig = btn.textContent;
   btn.textContent = text;
@@ -367,7 +391,7 @@ function doSearch() {
     b.onclick = () => {
       view.cx = h.cx * 16 + 8; view.cz = h.cz * 16 + 8; view.scale = Math.max(view.scale, 4);
       identify(h.cx * 16 + 8, h.cz * 16 + 8);
-      document.getElementById("mapwrap").scrollIntoView({ behavior: "smooth", block: "center" });
+      document.getElementById("mapwrap").scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth", block: "center" });
     };
     box.appendChild(b);
   });

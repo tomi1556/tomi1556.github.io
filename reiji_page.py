@@ -1,6 +1,7 @@
 # 零時会の隠しページ（reiji.html）。サイトマップ・検索には入れない（noindex）。
 # 入口はフッターの小さな「0:00」と、遊び方「深層」の章の最後の句点だけ。
 # 物語の正本（真相つき）は repo の外で持つ。真相の文は data/reiji-sealed.json に封じてあり、平文はここにない。
+import hashlib
 import json
 from html import escape
 from pathlib import Path
@@ -189,6 +190,7 @@ def lamp_text():
 
 
 def build(out):
+    css_version = hashlib.sha1((Path(__file__).parent / "assets/reiji/reiji.css").read_bytes()).hexdigest()[:8]
     sealed = json.loads(Path(__file__).with_name("data").joinpath("reiji-sealed.json").read_text())
     moons = "".join(f'<li style="--n:{i}" data-night="{i}"><span class="nt-m" aria-hidden="true"></span><span class="nt-d">{KANJI[i]}夜目</span><span class="nt-w">{w}</span></li>' for i, w in enumerate(NIGHTS))
     contents = "".join(f'<li><a href="#{k}"><span>{escape(n)}</span><i aria-hidden="true"></i><span class="tc-n">{KANJI[j] if j < 7 else "八"}</span></a></li>' for j, (k, n) in enumerate(CONTENTS))
@@ -214,7 +216,7 @@ def build(out):
 <link rel="icon" href="assets/reiji/mark.svg" type="image/svg+xml">
 <link href="https://fonts.googleapis.com" rel="preconnect"><link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700&family=Klee+One:wght@600&family=Shippori+Mincho+B1:wght@500;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/reiji/reiji.css">
+<link rel="stylesheet" href="assets/reiji/reiji.css?v={css_version}">
 <script>document.documentElement.classList.add("js")</script>
 </head>
 <body class="rj">

@@ -259,3 +259,24 @@ html:not(.js) .ink-ctl{display:none}
   *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;transition:none!important}
   .rj-spin{animation:none}
 }
+
+/* 零時の文字盤。封の当たり判定と白黒反転には触れない。 */
+.rj-gate{isolation:isolate;overflow:clip;background:radial-gradient(ellipse at 50% 42%,color-mix(in srgb,var(--wh) 6%,var(--bk)),var(--bk) 66%)}
+.rj-gate::before{content:"";position:absolute;inset:20px;pointer-events:none;z-index:-1;
+  background:linear-gradient(var(--ln) 0 0) left top,linear-gradient(var(--ln) 0 0) right top,linear-gradient(var(--ln) 0 0) left bottom,linear-gradient(var(--ln) 0 0) right bottom;
+  background-size:32px 1px;background-repeat:no-repeat;border-inline:1px solid color-mix(in srgb,var(--wh) 9%,transparent);
+  mask-image:linear-gradient(black,transparent 28%,transparent 72%,black)}
+.rj-seal{width:min(70vw,48svh,480px)}
+.rj-seal::before,.rj-seal::after{content:"";position:absolute;border-radius:50%;pointer-events:none;inset:-6%;z-index:-1}
+.rj-seal::before{border:1px solid color-mix(in srgb,var(--wh) 16%,transparent);box-shadow:0 0 0 9px var(--bk),0 0 0 10px color-mix(in srgb,var(--wh) 8%,transparent)}
+.rj-seal::after{background:repeating-conic-gradient(var(--wh) 0 .42deg,transparent .42deg 6deg);mask-image:radial-gradient(closest-side,transparent 94%,black 94% 98%,transparent 98%);opacity:.4}
+.rj-clk{color:var(--mu);font-size:15px;letter-spacing:.34em}
+.rj-gate .cut{min-height:48px;border-color:var(--mu);position:relative;transition:color .28s,background-color .28s}
+.rj-sec h2{padding-top:30px;text-wrap:balance}
+.rj-sec .tc a{min-height:48px;border-bottom:1px solid color-mix(in srgb,var(--wh) 9%,transparent);padding-block:9px}
+@media(prefers-reduced-motion:no-preference){
+  .rj-seal::after{animation:rj-orbit 120s linear infinite}
+  .tc a:hover span:first-child{translate:5px}
+  .tc a span{transition:translate .25s}
+}
+@keyframes rj-orbit{to{rotate:-360deg}}

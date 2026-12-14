@@ -316,8 +316,105 @@
         box(x-1,y-17,2,2,'#fff3c2');haze(x,y-16,8,'#ffb355aa');
       }
     }
+    // 各地の目印。以下は 640×174 の対岸の座標で、最後に水面にも描き込む。
+    function gate(x,y){
+      var red='#ae3745', dark='#281934';
+      [-1,1].forEach(function(d){
+        var a=x+d*24;
+        box(a-4,y-50,8,51,red);box(a-4,y-50,2,51,'#ff8051');
+        box(a+2,y-50,2,51,'#742137');box(a-5,y-9,10,10,dark);
+        box(a-6,y-4,12,2,'#574455');
+        box(x+d*34-1,y-48,1,14,dark);
+        light(x+d*34,y-32);
+      });
+      box(x-36,y-38,72,4,red);box(x-36,y-38,72,1,'#ff9251');
+      box(x-40,y-50,80,5,red);box(x-40,y-46,80,1,'#ff9251');
+      box(x-42,y-53,84,4,dark);box(x-42,y-53,84,1,'#8987aa');
+      [-1,1].forEach(function(d){
+        box(x+d*39-4,y-55,9,5,dark);box(x+d*43-2,y-57,5,4,dark);
+      });
+      box(x-5,y-47,10,14,'#ffb256');box(x-4,y-46,8,12,'#462039');
+      box(x-1,y-44,2,8,'#ffb256');
+    }
+    function light(x,y){
+      box(x-3,y-4,7,9,'#311e30');box(x-4,y-5,9,2,'#1c182e');
+      box(x-2,y-3,5,6,'#ffb044');box(x-1,y-2,3,4,'#fff8cb');
+      haze(x,y,13,'#ff9d3ccc');
+    }
+    function mill(x,y){
+      hall(x,y,15,1);
+      box(x-10,y-41,20,41,'#381f35');
+      for(var i=0;i<5;i++) box(x-12+2*i,y-42-3*i,24-4*i,3,'#18213e');
+      for(var i=0;i<6;i++) box(x-8+i*3,y-34,2,6,'#fbac55');
+      // 羽根の小さなレイヤーだけを回し、山と水面は描き直さない。
+      var blades=document.createElement('canvas'), background=ctx;
+      blades.className='mill-sails';
+      blades.width=blades.height=90;
+      blades.style.left=(x/w*100)+'%';
+      blades.style.top=((y-42)/h*100)+'%';
+      ctx=blades.getContext('2d');
+      if (!ctx) { ctx=background; return; }
+      ctx.translate(45-x,45-y+42);
+      for(var i=0;i<4;i++){
+        var a=i*Math.PI/2+.52;
+        for(var j=2;j<=38;j++){
+          var u=x+Math.cos(a)*j,v=y-42+Math.sin(a)*j;
+          if(j>11) for(var m=1;m<9;m++) box(u-Math.sin(a)*m,v+Math.cos(a)*m,2,2,j%7===0?'#8c5642':'#ffd89c');
+          box(u-1,v-1,3,3,'#3e2332');
+        }
+      }
+      light(x,y-42);
+      ctx=background;
+      scene.appendChild(blades);
+    }
+    function ship(x,y){
+      for(var i=0;i<5;i++) box(x-43+i*3,y-13+i*3,86-i*6,3,i===1?'#c65043':'#251a33');
+      for(var m=-1;m<2;m++){
+        var mast=x+m*23,top=y-75+Math.abs(m)*17;
+        box(mast,top,2,y-top-12,'#261731');
+        for(var k=0;k<5;k++){
+          var width=9+k*3;
+          box(mast-width/2,top+6+6*k,width,6,m?'#be4557':'#ff9661');
+          box(mast-width/2,top+6+6*k,width,1,'#54223c');
+          box(mast-width/2,top+7+6*k,1,4,'#ffcc75');
+        }
+        box(mast+2,top,10,3,'#ffe58e');
+      }
+      for(var k=-3;k<=3;k++) light(x+k*11,y-16);
+    }
+    function observatory(x,y){
+      var blue='#172342';
+      box(x-23,y-28,46,30,blue);
+      for(var j=0;j<12;j++){
+        var span=Math.round(24*Math.sqrt(1-j*j/144));
+        box(x-span,y-29-j*2,span*2,2,j%4===0?'#6292ab':'#2a5073');
+        box(x+4,y-29-j*2,3,2,'#131931');
+      }
+      for(var j=-3;j<=3;j++) box(x+6*j-1,y-20,3,10,'#f5ae52');
+      box(x-27,y-26,54,2,'#fac96c');
+      for(var i=0;i<25;i++) box(x+6+i,y-42-i,i>19?10:7,8,i===23?'#e7be74':'#142039');
+      light(x+34,y-64);
+    }
+    function fireworks(x,y,colour){
+      var burst=document.createElement('span');
+      burst.className='burst';
+      burst.style.cssText='left:'+x+'%;top:'+y+'%;color:'+colour;
+      var sparks=[];
+      for(var i=0;i<48;i++){
+        var a=Math.PI*2*i/24,r=i<24?30+random()*13:13+random()*10;
+        sparks.push(Math.round(r*Math.cos(a))+'px '+Math.round(r*Math.sin(a))+'px 0 currentColor');
+      }
+      burst.style.boxShadow=sparks.join(',');
+      scene.appendChild(burst);
+    }
+    var land=document.body.dataset.land;
+    var palette={
+      gate:['#8539569f','#f99a76'], harbour:['#337fa49c','#ffbe83'],
+      stars:['#5244b087','#ac8de9'], mill:['#2483808f','#ffb962'],
+      festival:['#ad49888a','#ff9762'], village:['#9c55917d','#ff9568']
+    }[land] || ['#9c55917d','#ff9568'];
     var dusk=ctx.createLinearGradient(0,0,0,coast);
-    dusk.addColorStop(0,'#44369b00');dusk.addColorStop(.49,'#9c55917d');dusk.addColorStop(1,'#ff9568');
+    dusk.addColorStop(0,'#44369b00');dusk.addColorStop(.49,palette[0]);dusk.addColorStop(1,palette[1]);
     box(0,0,w,coast,dusk);
     for(var layer=0;layer<3;layer++){
       var colour=['#59477d','#373765','#232653'][layer];
@@ -329,11 +426,41 @@
     }
     for(var x=4;x<w;x+=24+Math.floor(random()*17)) hall(x,coast-2,5+Math.floor(random()*5),1);
     box(0,coast-5,w,5,'#151536');
-    hall(518,coast-6,14,3);
     hall(414,coast-3,10,2);
-    hall(588,coast-2,10,1);
-    grove(485,coast,19);grove(552,coast,21);
+    hall(596,coast-2,10,1);
     for(var i=0;i<18;i++) pine(338+random()*314,coast+1,3+random()*4,'#101532');
+    if(land==='gate'){
+      grove(453,coast,29); grove(581,coast,27);
+      gate(516,coast);
+    } else if(land==='harbour'){
+      ship(516,coast);
+      for(var j=0;j<7;j++){
+        var gleam=document.createElement('span');
+        gleam.className='water-shine';
+        gleam.style.cssText='left:'+(62+random()*32)+'%;top:'+(69+random()*8)+'%;animation-delay:'+(-j*.73)+'s';
+        scene.appendChild(gleam);
+      }
+    } else if(land==='mill'){
+      mill(520,coast-3);
+      pine(480,coast,12,'#101532');pine(563,coast,9,'#101532');
+    } else if(land==='stars'){
+      observatory(518,coast-2);
+      var path=[[410,31],[434,20],[461,30],[475,19],[508,27],[530,16]];
+      ctx.strokeStyle='#d9dcff70';
+      ctx.beginPath();
+      path.forEach(function (a) {
+        ctx.lineTo(a[0],a[1]);
+        haze(a[0],a[1],8,'#b395ffcc');
+        box(a[0]-1,a[1]-1,3,3,'#ffeefd');
+      });
+      ctx.stroke();
+    } else {
+      hall(518,coast-6,14,3);
+      grove(485,coast,19);grove(552,coast,21);
+      if(land==='festival'){
+        fireworks(71,28,'#ffb986'); fireworks(90,24,'#ff89bc'); fireworks(62,42,'#87dfff');
+      }
+    }
     // 折り返した灯りを行ごとにずらし、水面の波にする
     for(var row=0;row<h-coast;row++){
       var offset=Math.round((random()-.5)*(row*.27+2));
