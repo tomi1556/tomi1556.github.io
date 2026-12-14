@@ -1930,43 +1930,66 @@ GUIDE_SECTIONS = {
 }
 
 
+def _topic_sections(body, key):
+    """一つの長い section だった章を小見出しで分け、従来のリンク先を保つ。"""
+    from bs4 import BeautifulSoup
+    soup = BeautifulSoup(body, "html.parser")
+    sec = soup.select_one("section")
+    wrap = sec.select_one(".wrap")
+    for grid in wrap.select(":scope > .vgrid2"):
+        for col in grid.find_all("div", recursive=False):
+            if col.select_one(":scope > h3.vh3"):
+                col.unwrap()
+        grid.unwrap()
+    for i, h in enumerate(wrap.select(":scope > h3.vh3"), 1):
+        h["id"] = f"{key}-part-{i}"
+    if key == "night":
+        warning = wrap.select_one("p.note.warn")
+        title = warning.find("b").extract()
+        title.name, title["id"] = "h3", "red-moon"
+        warning.insert_before(title)
+    current = wrap
+    for node in list(wrap.children):
+        if node.name == "h3" and node.has_attr("id"):
+            nxt = soup.new_tag("section", attrs={"id": node["id"], "class": sec["class"]})
+            current = soup.new_tag("div", attrs={"class": "wrap"})
+            nxt.append(current)
+            soup.append(nxt)
+            node.name, node.attrs = "h2", {"class": "disp h2"}
+        if current is not wrap:
+            current.append(node.extract())
+    return str(soup)
+
+
 def chapter_contents(k, body):
     c = CH[k]
-    # 短い章では小見出しが目次になる。見出しの追加時にはラベル数も検査する。
-    section_ids = _re.findall(r'<section [^>]*id="([^"]+)"', body)
-    anchors = section_ids.copy()
+    pattern = r'<section [^>]*id="([^"]+)"'
+    anchors = _re.findall(pattern, body)
     if len(anchors) == 1:
-        def topic(m):
-            anchors.append(f'{c["id"]}-part-{len(anchors)}')
-            return f'<h3 id="{anchors[-1]}" ' + m[1]
-        body = _re.sub(r'<h3 (class="disp vh3")', topic, body)
-        if c["id"] == "night":
-            body = body.replace('<p class="note warn"><b>', '<p id="red-moon" class="note warn"><b>'
-                                f'<span class="topic-no" aria-hidden="true">{len(anchors)+1:02d}</span>', 1)
-            anchors.append("red-moon")
-    labels = GUIDE_SECTIONS[c["id"]].split()
-    items = list(zip(anchors, labels, strict=True))
-    links = "".join(f'<a href="#{id_}"><span aria-hidden="true">{i:02d}</span>{name}</a>'
-                    for i, (id_, name) in enumerate(items, 1))
-    # 説明の短い章では同じ番号を小見出しにも付ける。既存のリンク先は維持する。
-    numbers = {a: i for i, (a, _) in enumerate(items, 1)}
-
-    def number_heading(m):
-        return m[0] + f'<span class="topic-no" aria-hidden="true">{numbers[m[1]]:02d}</span>'
-    body = _re.sub(r'<h3 id="([^"]+)" class="disp vh3"[^>]*>', number_heading, body)
-    blocks = iter(section_ids)
+        body = _topic_sections(body, c["id"])
+        anchors = _re.findall(pattern, body)
+    items = list(zip(anchors, GUIDE_SECTIONS[c["id"]].split(), strict=True))
+    links = "".join(f'<a href="#{key}"><span aria-hidden="true">{i:02d}</span>{name}</a>'
+                    for i, (key, name) in enumerate(items, 1))
+    options = "".join(f'<option value="{key}">{i:02d}　{name}</option>'
+                      for i, (key, name) in enumerate(items, 1))
+    blocks = iter(enumerate(items, 1))
 
     def intro(m):
-        i = numbers[next(blocks)]
-        return f'<p class="read-label"><span aria-hidden="true">{i:02d}</span>{labels[i-1]}</p>' + m[0]
-    body = _re.sub(r'<h2 class="disp h2">', intro, body)
-    return f'''<div class="chapter-reader" id="chapter-notes" style="--accent:{c["c"]};--blocks:{len(section_ids)}">
-    <div class="topics"><nav class="wrap" aria-label="この章の目次">
-      <a href="wiki-guide.html" aria-label="遊び方Wikiの索引" class="topics-home">{icon("guide.html")}<span>Wikiの索引へ</span></a>
+        i, (_, label) = next(blocks)
+        return f'<p class="read-label"><span aria-hidden="true">{i:02d}</span>{label}</p>' + m[0]
+
+    body, count = _re.subn(r'<h2 class="disp h2">', intro, body)
+    if count != len(anchors):
+        raise ValueError(f'{c["id"]}: 項目と見出しの数が一致しません')
+    return f'''<div class="chapter-reader" id="chapter-notes" style="--accent:{c["c"]};--blocks:{len(anchors)}">
+    <div class="wiki-nav"><nav class="wrap" aria-label="この章の目次">
       <div class="read-title">{island_art(c["id"], "read-art")}<span>第{k+1}章<b>{c["t"]}</b></span></div>
       <div class="topics-links">{links}</div>
-      <button type="button" aria-label="右の項目を表示" hidden></button>
-    </nav></div>{body}</div>''', anchors
+      <select aria-label="項目を選ぶ" hidden>{options}</select>
+      <button class="read-mode" type="button" aria-pressed="false" hidden>全文を表示</button>
+    </nav></div>{body}
+    <nav class="read-step" aria-label="前後の項目" hidden><a></a><a></a></nav></div>''', anchors
 
 
 # 章の表紙から直接開ける項目。章内目次と同じ ID を使う。
@@ -2036,8 +2059,27 @@ def _cover(k, label=""):
       <span>{caption}</span><b>{action}</b></a>'''
 
 
+# ゲーム内の用語が分からなくても、知りたい項目へ直接移動できるようにする。
+_TOPIC_WORDS = {
+    "lantern": "灯籠 距離 範囲 16ブロック つながらない", "lantern-part-1": "レシピ 素材 ランタン",
+    "lantern-part-2": "守り 爆発 安全", "lantern-part-3": "半径 格 10ブロック",
+    "lantern-part-4": "置けない 制限 チャンク 経験値 何個", "higui": "青い火 復旧 灯し直す",
+    "higui-part-1": "時間 何秒", "night": "寝る ベッド 時間", "red-moon": "赤い月",
+    "buff-part-1": "確率 ドロップ", "buff-part-2": "解放 レベル", "tree": "覚える 技の種",
+    "hiwaza": "採掘 釣り 型 スキル waza", "gauge": "回復", "kari": "鉤縄 二段跳び",
+    "fish": "釣り 当たり 巻く 図鑑 isaribi", "conds": "夜 雨 季節 釣り", "grounds": "池 海",
+    "more-part-2": "コード 友達", "sato": "地図 土地", "found": "人数 庵 礎", "yoru": "朱月",
+    "jobs": "大工 灯守 商人 運び手", "musubi": "手紙 合流 小包 フレンド 組",
+    "sell": "手数料 出品 売ります 価格", "buy": "まとめ買い 値段", "zeni": "入手 残高 稼ぐ お金",
+    "kinds": "材料 部屋 店舗", "kizu": "回復 温泉", "hiraku": "日時 参加費 主催",
+    "boss-skill": "必殺技 予告 輪", "deep-run": "油 回復 泉", "deep-kit": "装備",
+    "deep-rooms": "罠 マップ 地図", "naoshi": "残る 消える リセット 熾", "prize": "コイン 交換",
+}
+
+
 def chapter_pages():
     """遊び方にはその場で使える答えだけ。本文と既存の節 ID は章別 Wiki に置く。"""
+    from html import escape as _esc
     pages, rows = [], []
     for k, c in enumerate(CH):
         key, name = c["id"], c["t"]
@@ -2064,16 +2106,23 @@ def chapter_pages():
           <h1>{name}<span> Wiki</span></h1><a href="wiki-guide.html">全章の索引</a></div></div>'''
         back = f'<nav class="book-back"><a href="{guide}">‹ {name}の遊び方</a><a href="wiki-guide.html">Wikiの索引へ ›</a></nav>'
         pages.append((wiki, f"{name}｜遊び方Wiki｜灯原", c["desc"], bar + contents + back))
-        # 目的別の別名も検索対象。節名で検索したときは直接その節に進める。
-        topics = "".join(f'<a href="{wiki}#{a}">{label}</a>' for a, label in zip(anchors, labels, strict=True))
-        aliases = " ".join(item[0] for item in guide_play.LESSONS[key])
-        rows.append(f'''<details data-words="{aliases} {GUIDE_GOALS[key][0]}">
-          <summary>{island_art(key, "book-art")}<span>{name}</span></summary>
-          <div><a href="{wiki}">章全体</a>{topics}</div></details>''')
+        # 検索できる語を実際の見出しと、プレイヤーが使う言い方から作る。
+        heads = _re.findall(r'<h2 class="disp h2">(.*?)</h2>', contents, _re.S)
+        topics = ""
+        for a, label, head in zip(anchors, labels, heads, strict=True):
+            aliases = [item[0] for item in guide_play.LESSONS[key] if anchors[item[4]-1] == a]
+            words = " ".join([_re.sub("<[^>]+>", "", head), _TOPIC_WORDS.get(a, ""), *aliases])
+            topics += f'<a href="{wiki}#{a}" data-words="{_esc(words, quote=True)}">{label}</a>'
+        rows.append(f'''<article data-group="{c['layer']}" data-words="{GUIDE_GOALS[key][0]}">
+          <a class="book-name" href="{wiki}">{island_art(key, "book-art")}<h2>{name}</h2></a>
+          <div>{topics}</div></article>''')
+    groups = "".join(f'<button type="button" data-group="{i}" aria-pressed="false">{name}</button>'
+                     for i, name in enumerate(["最初の夜", "技と装備", "収集と装飾", "里と暮らし", "冒険と遊び"]))
     index = f'''<div class="book-index" id="content">
       <a href="guide.html">‹ 遊び方の一覧</a>
-      <h1 class="disp">遊び方<span>Wiki</span></h1>
-      <label hidden>章・項目を検索<input type="search" aria-label="章・項目を検索" placeholder="例　設置条件、釣り場、転職" autocomplete="off"></label>
+      <div class="book-search"><h1 class="disp">遊び方<span>Wiki</span></h1>
+      <label hidden><input type="search" aria-label="章・項目を検索" placeholder="例　灯籠、手数料、転職" autocomplete="off"></label></div>
+      <nav class="book-groups" aria-label="分野を選ぶ" hidden><button type="button" data-group="" aria-pressed="true">すべて</button>{groups}</nav>
       <p hidden role="status">見つかりません。短い言葉で試してください。</p>
       <div class="book-rows">{"".join(rows)}</div></div>'''
     pages.append(("wiki-guide.html", "遊び方Wiki｜灯原", "遊び方の詳細な手順・条件・数値を章や項目から探す。", index))
