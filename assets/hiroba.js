@@ -503,7 +503,7 @@
       if (!d.voices.length) vl.appendChild(el('li', 'hb-empty', 'まだ声はありません。'));
       d.voices.forEach(function (v) {
         var a = el('a', 'hb-item link');
-        a.href = 'iken.html#feat';
+        a.href = 'iken.html#voice/' + encodeURIComponent(v.feat) + '/' + v.id;
         var tags = el('div', 'hb-tags');
         tags.appendChild(el('span', 'hb-tag k-' + v.kind, KIND[v.kind] || ''));
         if (v.anon) tags.appendChild(el('span', 'hb-tag', '名を伏せて'));
@@ -512,7 +512,7 @@
         if (v.state) tags.appendChild(el('span', 'hb-tag' + (v.state === 'done' ? ' ok' : ''), VST[v.state] || ''));
         var inner = add(el('div'), el('b', null, v.featName), el('p', null, v.body));
         if (v.reply) inner.appendChild(el('p', 'hb-reply', '運営より：' + v.reply));
-        inner.appendChild(el('small', null, ago(v.at) + '・わかる ' + v.agrees));
+        inner.appendChild(el('small', null, ago(v.at) + '・わかる ' + v.agrees + (v.replies ? '・返信 ' + v.replies + '件' : '')));
         vl.appendChild(add(a, inner, tags));
       });
       box.appendChild(add(el('section', 'hb-block'), el('h2', 'disp', 'いまの機能への声'), vl));
