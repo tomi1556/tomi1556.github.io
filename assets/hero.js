@@ -489,9 +489,13 @@
       flat in vec3 face;
       flat in float kind;
       flat in vec4 light;
+      uniform bool closeUp;
+      uniform float ignition;
       out vec4 o;
       void main(){
+        // 最初の灯路と同じ時計で、芯から和紙、木枠へ明るさを広げる。
         float lamp=light.a;
+        if(closeUp) lamp*=smoothstep(.12,.82,ignition);
         vec2 uv=abs(face.x)>.5?loc.zy:loc.xy;
         float lit=face.y>.5?1.0:abs(face.x)>.5?.58:.9;
         float grain=h21(floor(uv*vec2(1.,.33)));
@@ -510,7 +514,15 @@
           c*=.93+.07*h21(cell);
           if(abs(uv.y)>5.6&&abs(uv.y)<6.1)c*=.45;
           if(abs(uv.x)>3.65&&abs(uv.y)>4.2)c*=.50;
-          c*=lamp*light.rgb*mix(.85,1.,lit);
+          if(closeUp && ignition<1.){
+            float radius=length((uv-vec2(0.,-1.2))*vec2(1.12,.86));
+            float burn=smoothstep(0.,.36,ignition-radius*.055);
+            vec3 paper=vec3(.116,.133,.184)*(.85+.15*h21(cell))*lit;
+            float flare=1.+.20*sin(3.14159*ignition)*glow;
+            c=mix(paper,c*light.a*mix(.85,1.,lit)*flare,burn);
+          }else{
+            c*=lamp*light.rgb*mix(.85,1.,lit);
+          }
         }
         o=vec4(c,1.);
       }`);
@@ -550,6 +562,8 @@
       var drift = RM ? 0 : ptr.sx;
       gl.uniform4f(material.u.frame, (small ? .69 : .72) - drift * .022,
         (small ? -.26 : -.43) - (RM ? 0 : ptr.sy * .018), 2 * unit / cw, 2 * unit / ch);
+      // 暗い状態から0.64秒で灯す。動きを減らす設定では初めから点灯。
+      gl.uniform1f(material.u.ignition, RM ? 1 : Math.max(0, Math.min(1, (t-T0)/.64)));
       gl.uniform1f(material.u.yaw, .51 + drift * .045);
       gl.drawArraysInstanced(gl.TRIANGLES,0,count,1);
     };
@@ -675,8 +689,9 @@
   }
 
   // ───────── 状態 ─────────
-  var start = performance.now();
-  function now() { return FIX !== null ? FIX : RM ? 60 : (performance.now() - start) / 1000; }
+  // 初回の描画準備に時間がかかっても、未点灯の一枚目から始める。
+  var start = null;
+  function now() { return FIX !== null ? FIX : RM ? 60 : start === null ? 0 : (performance.now() - start) / 1000; }
   var running = false, visible = true, scrollP = 0;
   var ptr = { on: false, x: 0, y: 0, sx: 0, sy: 0, cell: null };
   var flash = [], embers = [], user = 0;
@@ -974,6 +989,7 @@
   var lastF = 0, frame = 0;
   function loop(ts) {
     if (!running) return;
+    if (start === null) start = performance.now();
     if (lastF && ts) {
       var ft = ts - lastF;
       if (ft < 200) { frames++; if (ft > 26) slow++; }
