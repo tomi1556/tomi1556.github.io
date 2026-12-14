@@ -29,7 +29,7 @@
   };
   var STEPS = ['new', 'look', 'fix', 'done', 'live'];
   var OPEN = ['new', 'look', 'fix'], FIXED = ['done', 'live'];
-  var OFTEN = { always: '毎回', some: 'ときどき', once: '一度だけ' };
+  var OFTEN = { always: '毎回', some: 'ときどき', once: '一度だけ', unknown: 'わからない' };
   var ED = { java: 'Java 版', bedrock: '統合版', both: 'どちらも' };
 
   // ───────── ログインから戻ったとき ─────────
@@ -144,14 +144,14 @@
     return m ? n / m : 0;
   }
   function maybes() {
-    var f = form(), text = norm(f.title + ' ' + f.did + ' ' + f.saw);
-    if (norm(f.title).length < 2) return { known: [], same: [] };
+    var f = form(), text = norm(f.saw + ' ' + f.did);
+    if (text.length < 4) return { known: [], same: [] };
     var known = (S.known || []).map(function (k) {
       var hit = k.words.filter(function (w) { return text.indexOf(norm(w)) >= 0; }).length;
       return { k: k, score: hit + (hit && k.place === f.place ? 0.5 : 0) };
     }).filter(function (x) { return x.score >= 1; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 2).map(function (x) { return x.k; });
     var same = S.list.filter(function (b) { return b.title && !b.mine && b.s !== 'dup' && OPEN.concat(FIXED).indexOf(b.s) >= 0; })
-      .map(function (b) { return { b: b, score: near(f.title, b.title) + (b.place === f.place ? 0.12 : 0) }; })
+      .map(function (b) { return { b: b, score: near(f.saw, b.title) + (b.place === f.place ? 0.12 : 0) + (b.place === f.place && b.kind && b.kind === f.kind ? 0.25 : 0) }; })
       .filter(function (x) { return x.score >= 0.3; }).sort(function (a, b) { return b.score - a.score; }).slice(0, 3).map(function (x) { return x.b; });
     return { known: known, same: same };
   }
@@ -175,7 +175,7 @@
     cheer();
     fixedRow();
     lists();
-    if (step === 2) showMaybe();
+    if (step === 3) showMaybe();
   }
 
   function count(el2, to) {
@@ -217,26 +217,69 @@
     }
   }
 
-  // 最初の段：場所の札
+  // 最初の2段：押すと一覧が出る札（場所・種類）
   var placesDone = false;
   function places() {
     if (placesDone) return;
     placesDone = true;
-    var box = $('.fg-places');
-    S.places.forEach(function (p) {
-      var l = el('label', 'fg-place');
-      var i = el('input'); i.type = 'radio'; i.name = 'place'; i.value = p.id;
-      var c = el('span', 'fg-place-in');
-      var ic = el('span', 'fg-place-ic'); ic.appendChild(icon(p.icon));
-      c.appendChild(ic); c.appendChild(el('b', null, p.title));
-      l.appendChild(i); l.appendChild(c);
-      box.appendChild(l);
-    });
+    picker('place', S.places.map(function (p) { return { id: p.id, t: p.title, icon: p.icon }; }));
+    picker('kind', (S.kinds || []).map(function (k) { return { id: k.id, t: k.t, sub: k.sub, icon: KIND_IC[k.id] || 'dots', secret: k.secret }; }));
     var sel = $('.fg-find select');
     S.places.forEach(function (p) { var o = el('option', null, p.title); o.value = p.id; sel.appendChild(o); });
     restoreDraft();
     gate();
   }
+  var KIND_IC = { work: 'dots', stay: 'cycle', item: 'box', count: 'coin', skip: 'stairs', look: 'book', stop: 'info', other: 'ask' };
+  var PICK = {};
+  function picker(name, items) {
+    var wrap = $('.fg-pick[data-pick="' + name + '"]'), btn = wrap.querySelector('.fg-pick-btn'), list = wrap.querySelector('.fg-pick-list');
+    var p = PICK[name] = { items: items, btn: btn, list: list, wrap: wrap };
+    items.forEach(function (it) {
+      var o = el('button', 'fg-opt'); o.type = 'button'; o.setAttribute('role', 'option'); o.setAttribute('data-id', it.id);
+      var ic = el('span', 'fg-opt-ic'); ic.appendChild(icon(it.icon)); o.appendChild(ic);
+      var tx = el('span', 'fg-opt-t'); tx.appendChild(el('b', null, it.t)); if (it.sub) tx.appendChild(el('small', null, it.sub)); o.appendChild(tx);
+      o.addEventListener('click', function () { choose(name, it.id, true); });
+      list.appendChild(o);
+    });
+    btn.addEventListener('click', function () { openPick(name, list.hidden); });
+    list.addEventListener('keydown', function (e) {
+      var os = $$('.fg-opt', list), i = os.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') { e.preventDefault(); var n = os[Math.max(0, Math.min(os.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)))]; if (n) n.focus(); }
+      if (e.key === 'Escape') { e.preventDefault(); openPick(name, false); btn.focus(); }
+    });
+  }
+  function openPick(name, on) {
+    var p = PICK[name];
+    if (!p) return;
+    p.list.hidden = !on;
+    p.btn.setAttribute('aria-expanded', on ? 'true' : 'false');
+    p.wrap.classList.toggle('open', on);
+    if (on) {
+      var cur = p.list.querySelector('.fg-opt[aria-selected="true"]') || p.list.querySelector('.fg-opt');
+      if (cur) setTimeout(function () { cur.focus({ preventScroll: true }); cur.scrollIntoView({ block: 'nearest' }); }, 30);
+    }
+  }
+  function choose(name, id, advance) {
+    var p = PICK[name], it = p && p.items.filter(function (x) { return x.id === id; })[0];
+    if (!it) return;
+    F.elements[name].value = id;
+    $$('.fg-opt', p.list).forEach(function (o) { o.setAttribute('aria-selected', o.getAttribute('data-id') === id ? 'true' : 'false'); });
+    var ic = p.wrap.querySelector('.fg-pick-ic'); ic.textContent = ''; ic.appendChild(icon(it.icon));
+    var t = p.wrap.querySelector('.fg-pick-t'); t.textContent = ''; t.appendChild(el('b', null, it.t)); t.appendChild(el('small', null, 'ほかを選ぶときは、もう一度押す'));
+    p.wrap.classList.add('chosen');
+    openPick(name, false);
+    if (name === 'kind' && it.secret && advance && !secretTouched) F.elements.secret.checked = true;
+    gate();
+    saveDraft();
+    if (advance) {
+      var n = name === 'place' ? 1 : 2;
+      setTimeout(function () { if (step === n && !why(n)) goStep(n + 1, true); }, RM ? 0 : 200);
+    }
+  }
+  var secretTouched = false;
+  document.addEventListener('click', function (e) {
+    Object.keys(PICK).forEach(function (k) { if (!PICK[k].list.hidden && !PICK[k].wrap.contains(e.target)) openPick(k, false); });
+  });
 
   // ───────── 直った知らせ（自分の報告） ─────────
   function seen() { try { return JSON.parse(localStorage.getItem(SEEN) || '{}'); } catch (_) { return {}; } }
@@ -364,6 +407,7 @@
     var pl = placeOf(b.place);
     var tag = el('span', 'fg-tag'); tag.appendChild(icon(pl.icon)); tag.appendChild(document.createTextNode(pl.title));
     top.appendChild(tag);
+    if (b.urgent) top.appendChild(el('span', 'fg-tag hot', '急ぎ'));
     if (b.mine) top.appendChild(el('span', 'fg-tag me', 'あなた'));
     if (b.secret) { var lk = el('span', 'fg-tag lock'); lk.appendChild(icon('lock')); lk.appendChild(document.createTextNode('伏せた報告')); top.appendChild(lk); }
     if (b.hidden) top.appendChild(el('span', 'fg-tag op', '隠した'));
@@ -491,8 +535,8 @@
     var d = el('div', 'fg-detail');
     var dl = el('dl');
     function row(k, v) { if (!v) return; dl.appendChild(el('dt', null, k)); var dd = el('dd', null, v); dl.appendChild(dd); return dd; }
-    row('何をしたら', b.did);
-    row('どうなったか', b.saw);
+    row('起きたこと', b.saw);
+    row('その前に', b.did);
     row('どうなるはず', b.want);
     row('回数', OFTEN[b.often]);
     row('版', ED[b.ed]);
@@ -559,17 +603,15 @@
   function form() {
     var g = function (n) { var e = F.elements[n]; return e ? (e.value || '').trim() : ''; };
     var r = function (n) { var e = F.querySelector('input[name="' + n + '"]:checked'); return e ? e.value : ''; };
-    return { place: r('place'), title: g('title'), did: g('did'), saw: g('saw'), want: g('want'), often: r('often'), ed: r('ed'), game: g('game'), pic: g('pic'), secret: F.elements.secret.checked };
+    return { place: g('place'), kind: g('kind'), did: g('did'), saw: g('saw'), often: r('often'), ed: r('ed'), game: g('game'), urgent: F.elements.urgent.checked, secret: F.elements.secret.checked };
   }
   function len(s) { return Array.from(s).length; }
   function why(n) {
     var f = form();
     if (n === 1 && !f.place) return '場所を1つ選んでください';
-    if (n === 2 && len(f.title) < 4) return '題を4字以上で';
+    if (n === 2 && !f.kind) return '種類を1つ選んでください';
     if (n === 3) {
-      if (len(f.did) < 5) return '「何をしたら」を5字以上で';
-      if (len(f.saw) < 5) return '「どうなったか」を5字以上で';
-      if (f.pic && !/^https:\/\/\S{4,}$/.test(f.pic)) return '画面の写しは https:// で始まるリンクを';
+      if (len(f.saw) < 5) return '「何が起きましたか」を5字以上で';
       if (f.game && !/^\.?[A-Za-z0-9_]{3,16}$/.test(f.game)) return 'ゲームの名前は英数字と _ の3〜16字';
     }
     return '';
@@ -599,12 +641,14 @@
     $('.fg-back').hidden = n === 1;
     $('.fg-next').hidden = n === 4;
     $('.fg-go').hidden = n !== 4;
-    if (n === 2) showMaybe();
+    if (n === 3) showMaybe();
     if (n === 4) review();
+    if (n !== 1) openPick('place', false);
+    if (n !== 2) openPick('kind', false);
     gate();
     saveDraft();
     if (focus) {
-      var first = $('.fg-step[data-step="' + n + '"] input:not([type=radio]), .fg-step[data-step="' + n + '"] textarea');
+      var first = $('.fg-step[data-step="' + n + '"] textarea, .fg-step[data-step="' + n + '"] .fg-pick-btn');
       if (first && n !== 4) setTimeout(function () { first.focus({ preventScroll: true }); }, RM ? 0 : 260);
       var top = F.getBoundingClientRect().top + scrollY - 150;
       if (scrollY > top) scrollTo({ top: top, behavior: RM ? 'auto' : 'smooth' });
@@ -668,23 +712,25 @@
     var top = el('div', 'fg-rv-top');
     var pl = placeOf(f.place);
     var tg = el('span', 'fg-tag'); tg.appendChild(icon(pl.icon)); tg.appendChild(document.createTextNode(pl.title)); top.appendChild(tg);
+    if (f.urgent) top.appendChild(el('span', 'fg-tag hot', '急ぎ'));
     if (f.secret) { var lk = el('span', 'fg-tag lock'); lk.appendChild(icon('lock')); lk.appendChild(document.createTextNode('ほかの人には伏せる')); top.appendChild(lk); }
     c.appendChild(top);
-    c.appendChild(el('h3', 'fg-title', f.title));
+    var kd = PICK.kind && PICK.kind.items.filter(function (x) { return x.id === f.kind; })[0];
+    c.appendChild(el('h3', 'fg-title', kd ? kd.t : ''));
     var dl = el('dl');
-    [['何をしたら', f.did], ['どうなったか', f.saw], ['どうなるはず', f.want], ['回数', OFTEN[f.often]], ['版', ED[f.ed]], ['ゲームの名前', f.game], ['画面の写し', f.pic]].forEach(function (x) {
+    [['起きたこと', f.saw], ['その前に', f.did], ['起こせるか', OFTEN[f.often]], ['版', ED[f.ed]], ['ゲームの名前', f.game]].forEach(function (x) {
       if (!x[1]) return; dl.appendChild(el('dt', null, x[0])); dl.appendChild(el('dd', null, x[1]));
     });
     c.appendChild(dl);
     var edit = el('div', 'fg-rv-edit');
-    [['どこで', 1], ['題', 2], ['くわしく', 3]].forEach(function (x) {
+    [['どこで', 1], ['種類', 2], ['ひとこと', 3]].forEach(function (x) {
       var b = el('button', 'fg-ghost sm', x[0] + 'を直す'); b.type = 'button';
       b.addEventListener('click', function () { goStep(x[1], true); });
       edit.appendChild(b);
     });
     c.appendChild(edit);
     box.appendChild(c);
-    if (!f.often || !f.ed) box.appendChild(el('p', 'fg-help', 'こつ：「何回起きるか」と「版」があると、早く直せます（なくても送れます）。'));
+    if (!f.did || !f.often || !f.ed) box.appendChild(el('p', 'fg-help', 'こつ：「その前に何をしていたか」「起こせるか」「版」があると、早く直せます（なくても送れます）。'));
     if (!S || !S.me) box.appendChild(el('p', 'fg-help strong', '送るときに Discord でログインします（書いたものは残ります）。'));
   }
 
@@ -736,15 +782,26 @@
     try { d = JSON.parse(sessionStorage.getItem(DRAFT) || 'null'); } catch (_) { d = null; }
     if (!d || !d.f) { goStep(1); return; }
     var f = d.f;
-    ['title', 'did', 'saw', 'want', 'game', 'pic'].forEach(function (n) { if (F.elements[n] && f[n]) F.elements[n].value = f[n]; });
-    ['place', 'often', 'ed'].forEach(function (n) { var e = f[n] && F.querySelector('input[name="' + n + '"][value="' + f[n] + '"]'); if (e) e.checked = true; });
+    ['did', 'saw', 'game'].forEach(function (n) { if (F.elements[n] && f[n]) F.elements[n].value = f[n]; });
+    ['often', 'ed'].forEach(function (n) { var e = f[n] && F.querySelector('input[name="' + n + '"][value="' + f[n] + '"]'); if (e) e.checked = true; });
+    if (f.place) choose('place', f.place, false);
+    if (f.kind) choose('kind', f.kind, false);
     F.elements.secret.checked = !!f.secret;
+    F.elements.urgent.checked = !!f.urgent;
     var n = Math.max(1, Math.min(4, d.step || 1));
     for (var k = 1; k < n; k++) if (why(k)) { n = k; break; }
     goStep(n);
   }
   function clearForm(keep) {
     F.reset();
+    F.elements.place.value = ''; F.elements.kind.value = ''; secretTouched = false;
+    Object.keys(PICK).forEach(function (k) {
+      var p = PICK[k];
+      p.wrap.classList.remove('chosen');
+      $$('.fg-opt', p.list).forEach(function (o) { o.setAttribute('aria-selected', 'false'); });
+      p.wrap.querySelector('.fg-pick-ic').textContent = '';
+      var t = p.wrap.querySelector('.fg-pick-t'); t.textContent = ''; t.appendChild(el('b', null, k === 'place' ? '場所を選ぶ' : '種類を選ぶ')); t.appendChild(el('small', null, '押すと一覧が出ます'));
+    });
     sessionStorage.removeItem(DRAFT);
     $('.fg-maybe').textContent = '';
     if (!keep) goStep(1, true); else { step = 1; }
@@ -753,11 +810,12 @@
   F.addEventListener('input', function (e) {
     gate();
     saveDraft();
-    if (e.target.name === 'title') { clearTimeout(mt); mt = setTimeout(showMaybe, 180); }
+    if (e.target.name === 'saw' || e.target.name === 'did') { clearTimeout(mt); mt = setTimeout(showMaybe, 220); }
   });
   F.addEventListener('change', function (e) {
+    if (e.target.name === 'secret') secretTouched = true;
     gate();
-    if (e.target.name === 'place' && step === 1) setTimeout(function () { if (!why(1)) goStep(2, true); }, RM ? 0 : 220);
+    saveDraft();
   });
   F.addEventListener('keydown', function (e) {
     if (e.key === 'Enter' && e.target.tagName === 'INPUT' && e.target.type !== 'radio' && e.target.type !== 'checkbox') {
