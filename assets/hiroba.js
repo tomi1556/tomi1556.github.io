@@ -431,6 +431,31 @@
   }
 
   // ───────── 自分の帳面 ─────────
+  /** 灯り・わかる・返信・運営の返事を、Discord の DM で受け取るか。押すとすぐ切りかわる。 */
+  function dmRow(on) {
+    var row = el('div', 'hb-dm' + (on ? ' on' : ''));
+    var sw = el('button', 'hb-sw');
+    sw.type = 'button';
+    sw.setAttribute('role', 'switch');
+    var txt = el('div');
+    function draw() {
+      row.classList.toggle('on', on);
+      sw.setAttribute('aria-checked', on ? 'true' : 'false');
+      sw.setAttribute('aria-label', 'Discord の DM で知らせる');
+      txt.textContent = '';
+      add(txt, el('b', null, on ? 'Discord の DM で知らせます' : 'Discord の DM では知らせません'),
+        el('small', null, '自分の案・声・報告に、灯り・わかる・返信・運営の返事がついたとき（1分ごとにまとめて）。'));
+    }
+    sw.appendChild(el('i'));
+    sw.addEventListener('click', function () {
+      sw.disabled = true;
+      api('/api/dm', { on: !on }).then(function (r) { on = !!r.dm; draw(); toast(on ? 'DM で知らせます。' : 'DM の知らせを止めました。'); },
+        function (e) { toast(e.message, true); }).then(function () { sw.disabled = false; });
+    });
+    draw();
+    return add(row, txt, sw);
+  }
+
   function techo() {
     var box = $('[data-techo]');
     if (!token()) {
@@ -447,6 +472,8 @@
       add(link, add(el('div'), el('b', null, d.game ? 'ゲームとつながっています：' + d.game : 'ゲームとまだつながっていません'),
         el('small', null, d.game ? 'お礼はゲームに届きます（入っていないときは、次に入ったときに）。' : 'ゲームの中で /link をすると、お礼を受け取れます。つなぐまで、お礼はここで待っています。')));
       box.appendChild(link);
+      // Discord の DM での知らせ（受け取り役 1.11.0〜）
+      if (typeof d.me.dm === 'boolean') box.appendChild(dmRow(d.me.dm));
       // ゲームの自分
       if (d.profile) box.appendChild(gameBlock(d.profile));
       // 数
@@ -495,7 +522,9 @@
           });
           tags.appendChild(wd);
         }
-        il.appendChild(add(a, add(el('div'), el('b', null, i.title), el('small', null, ago(i.at) + '・灯り ' + i.lights + '・ひとこと ' + i.comments)), tags));
+        var tt = el('b', null, i.title);
+        if (!i.withdrawn && !i.hidden) { tt = add(el('b'), el('a', 'hb-to', i.title)); tt.firstChild.href = 'iken.html#idea/' + i.id; }
+        il.appendChild(add(a, add(el('div'), tt, el('small', null, ago(i.at) + '・灯り ' + i.lights + '・ひとこと ' + i.comments)), tags));
       });
       box.appendChild(add(el('section', 'hb-block'), el('h2', 'disp', '出した案'), il));
       // 声

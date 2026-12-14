@@ -33,6 +33,7 @@
     if (h.indexOf('#iken_') === 0) { history.replaceState(null, '', location.pathname + location.search + (back ? '#' + back : '')); }
     var v = location.hash.slice(1);
     if (VIEWS.indexOf(v) >= 0) view = v;
+    if (/^idea\/\d+$/.test(v)) view = 'ideas'; // Discord の知らせから：その案へ
   })();
 
   function token() { return localStorage.getItem(KEY); }
@@ -218,7 +219,11 @@
     $$('.ik-seg button').forEach(function (b) {
       b.addEventListener('click', function () { setView(b.dataset.view, {scroll: true}); });
     });
-    addEventListener('hashchange', function () { var v = location.hash.slice(1); if (VIEWS.indexOf(v) >= 0 && v !== view) setView(v, { scroll: true }); });
+    addEventListener('hashchange', function () {
+      var v = location.hash.slice(1);
+      if (VIEWS.indexOf(v) >= 0 && v !== view) setView(v, { scroll: true });
+      else if (/^idea\/\d+$/.test(v)) focusIdea(Number(v.slice(5)));
+    });
   }
 
   function chips(group, cur, on) {
@@ -1031,6 +1036,18 @@
     if (fresh) setTimeout(function () { fresh = 0; }, 3000);
   }
 
+  /** 案の番号の場所へ（Discord の知らせ・チャンネルの札から）。見つからなければ、みんなの案の頭へ。 */
+  function focusIdea(id) {
+    if (!S) return;
+    setView('ideas', {});
+    if (isort === 'official' && !S.ideas.some(function (i) { return i.id === id && i.official; })) { isort = 'lights'; chips('isort', isort, onIsort); }
+    fresh = id;
+    renderIdeas();
+    var c = $('.ik-ideas').querySelector('.ik-idea[data-id="' + id + '"]');
+    (c || $('#p-ideas')).scrollIntoView({ behavior: RM ? 'instant' : 'smooth', block: c ? 'center' : 'start' });
+    if (!c) toast('この案は、いまは見られません（取り下げ・非表示）。', true);
+  }
+
   function light(it, lamp) {
     if (!S.me) { toast('灯すには、Discord でログインしてください。', true); return; }
     lamp.disabled = true;
@@ -1266,6 +1283,8 @@
   load().then(function () {
     var ref = /^#voice\/([a-zA-Z0-9_-]+)\/([0-9]+)$/.exec(location.hash);
     if (S && ref && S.features.some(function (f) { return f.id === ref[1]; })) openSheet(ref[1], false, Number(ref[2]));
+    var iref = /^#idea\/([0-9]+)$/.exec(location.hash);
+    if (S && iref) { focusIdea(Number(iref[1])); return; }
     if (S && location.hash === '#' + view && !scrollY) $('.ik-bar').scrollIntoView({block:'start', behavior:'instant'});
   });
   // ほかの人の★や案も、ときどき取りこむ（開いているあいだ・1分ごと）
