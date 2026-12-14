@@ -242,6 +242,116 @@
     document.addEventListener('pointerleave', function () { glow.classList.remove('on'); });
   }
 
+  // 稜線の向こう側。同じ里を対岸から見る。絵は初回のみ描画、流星と天灯はCSSで動かす。
+  (function () {
+    var sky = $('.hero:not(.hero-top) .sky');
+    var ridge = sky && $(':scope > .ridge', sky.parentElement);
+    if (!ridge) return;
+    var canvas = document.createElement('canvas'), ctx = canvas.getContext('2d');
+    if (!ctx) return;
+    var w=canvas.width=640, h=canvas.height=174;
+    var scene = document.createElement('div');
+    scene.className='far-bank';
+    scene.setAttribute('aria-hidden','true');
+    scene.appendChild(canvas);
+    var seed=104, coast=118;
+    function random(){seed=seed*16807%2147483647; return seed/2147483647;}
+    function box(x,y,width,height,paint){
+      ctx.fillStyle=paint;
+      ctx.fillRect(Math.round(x),Math.round(y),Math.ceil(width),Math.ceil(height));
+    }
+    function haze(x,y,r,tint){
+      var glow=ctx.createRadialGradient(x,y,0,x,y,r);
+      glow.addColorStop(0,tint);glow.addColorStop(1,'transparent');
+      box(x-r,y-r,2*r,2*r,glow);
+    }
+    function pine(x,y,r,col){
+      box(x-1,y-r*2,2,r*2,col);
+      for(var j=0;j<4;j++) {
+        var a=r*(1-.22*j);
+        box(x-a,y-r*(1+j*.59),2*a,a*.9+1,col);
+      }
+    }
+    function grove(x,y,size){
+      box(x-2,y-size,4,size,'#241834');
+      for(var j=0;j<34;j++){
+        var angle=random()*Math.PI*2, r=random()*size*.94;
+        var u=x+Math.cos(angle)*r, v=y-size+Math.sin(angle)*r*.55;
+        box(u-4,v,9,6,v>y-size?'#592752':'#9f4468');
+        box(u-4,v,9,2,random()>.5?'#be537d':'#783569');
+        box(u-2,v,2,1,'#ff9c97');
+      }
+    }
+    function hall(x,y,r,floors){
+      var wood='#381d30', roof='#12152e';
+      for(var j=0;j<floors;j++) {
+        var tall=Math.round(r*.69);
+        box(x-r-2,y-2,2*r+4,3,roof);
+        box(x-r,y-tall,2*r,tall-2,wood);
+        for(var u=-r+1;u<r-1;u+=3){
+          box(x+u,y-tall+1,2,tall-4,random()>.22?'#ffad58':'#bb5435');
+          box(x+u,y-tall+1,2,2,'#ffe190');
+          box(x+u,y-5,2,1,'#ce673e');
+        }
+        y-=tall;
+        box(x-r-4,y-2,2*r+8,2,'#81373a');
+        box(x-r-4,y-1,2*r+8,1,'#ff9957');
+        haze(x,y+3,r*1.7,'#ff83277a');
+        for(var a=0;a<r+5;a+=3){
+          var span=r+6-a;
+          box(x-span,y-4,span*2,3,roof);
+          box(x-span,y-4,span*2,1,'#41426a');
+          y-=2;
+        }
+        [-1,1].forEach(function(s){
+          var cx=x+s*(r+6),cy=y+2*Math.ceil((r+5)/3);
+          box(cx-2,cy-6,4,4,roof);box(cx-1,cy-7,2,1,'#f49e6b');
+          box(cx-1,cy,2,3,'#ffac5e');haze(cx,cy,6,'#ffa339ae');
+        });
+        r=Math.max(6,r-2);
+      }
+      if(floors>1){
+        box(x-1,y-16,2,15,roof);
+        for(var i=0;i<4;i++) box(x-3,y-4-3*i,6,1,'#da7748');
+        box(x-1,y-17,2,2,'#fff3c2');haze(x,y-16,8,'#ffb355aa');
+      }
+    }
+    var dusk=ctx.createLinearGradient(0,0,0,coast);
+    dusk.addColorStop(0,'#44369b00');dusk.addColorStop(.49,'#9c55917d');dusk.addColorStop(1,'#ff9568');
+    box(0,0,w,coast,dusk);
+    for(var layer=0;layer<3;layer++){
+      var colour=['#59477d','#373765','#232653'][layer];
+      for(var x=0;x<w;x+=4){
+        var y=76+layer*16+Math.sin(x/19+layer)*10+Math.cos(x/8)*3+random()*4;
+        box(x,y,4,coast-y,colour);
+        if(layer && random()>.45) pine(x,y+6,random()*5,colour);
+      }
+    }
+    for(var x=4;x<w;x+=24+Math.floor(random()*17)) hall(x,coast-2,5+Math.floor(random()*5),1);
+    box(0,coast-5,w,5,'#151536');
+    hall(518,coast-6,14,3);
+    hall(414,coast-3,10,2);
+    hall(588,coast-2,10,1);
+    grove(485,coast,19);grove(552,coast,21);
+    for(var i=0;i<18;i++) pine(338+random()*314,coast+1,3+random()*4,'#101532');
+    // 折り返した灯りを行ごとにずらし、水面の波にする
+    for(var row=0;row<h-coast;row++){
+      var offset=Math.round((random()-.5)*(row*.27+2));
+      ctx.drawImage(canvas,0,coast-1-row,w,1,offset,coast+row,w,1);
+      box(0,coast+row,w,1,'rgba(24,33,72,'+(.32+row*.01)+')');
+    }
+    for(var j=0;j<170;j++) box(308+random()*335,coast+random()*34,random()*8,1,random()>.67?'#ffa45996':'#626ca084');
+    for(var j=0;j<13;j++){
+      var lamp=document.createElement('i');
+      lamp.style.left=(50+random()*47)+'%';
+      lamp.style.bottom=(36+random()*45)+'%';
+      lamp.style.setProperty('--drift', (7+random()*8).toFixed(2)+'s');
+      lamp.style.animationDelay=(-random()*9)+'s';
+      scene.appendChild(lamp);
+    }
+    sky.parentElement.insertBefore(scene,ridge);
+  })();
+
   // ── 星 ──
   $$('.stars').forEach(function (box) {
     // トップの3Dの夜空と同じ：小さな四角い星を多めに、明るい星だけ少しにじませる
