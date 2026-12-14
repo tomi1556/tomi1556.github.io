@@ -4,6 +4,7 @@ from cast import CAST, BY, SCARF, CLOAK, fig, eater, reds, ridge, say_box
 from viz import ic, more, cards, steps, stats, bars, scale, dodont, timeline, daynight, lantern_map, craft, chain, swatches, eq
 from guide_deep import deep_sec
 import fuguai_page
+import guide_play
 
 ADDR = "tomoshibara.life"
 DISCORD = "https://discord.gg/wAKGQBHmPS"
@@ -247,7 +248,7 @@ def _guide_version(*files):
 
 _ART_V = _guide_version("chapter-art.svg", "first-light.svg")
 _GUIDE_V = _guide_version("guide.css")
-_READER_V = _guide_version("reader.css", "reader.js")
+_READER_V = _guide_version("reader.css", "reader.js", "lesson.css", "lesson.js", "lesson-forest.svg")
 _DISCOVER_V = _guide_version("discover.css")
 
 
@@ -263,6 +264,7 @@ def page(file, title, desc, body, hero_min=""):
         extra_css = f'<link rel="stylesheet" href="assets/guide.css?v={_GUIDE_V}">'
         if file.startswith("guide-"):
             extra_css += f'<link rel="stylesheet" href="assets/reader.css?v={_READER_V}"><script defer src="assets/reader.js?v={_READER_V}"></script>'
+            extra_css += f'<link rel="stylesheet" href="assets/lesson.css?v={_READER_V}"><script defer src="assets/lesson.js?v={_READER_V}"></script>'
     elif is_top:
         extra_css = f'<link rel="stylesheet" href="assets/discover.css?v={_DISCOVER_V}">'
     if plaza and file != "hiroba.html":
@@ -537,6 +539,10 @@ def islet():
       <path fill="#101526" opacity=".55" d="M18 21 50 8l32 13-32 13z"/>
       <path d="M11 19h5v5h-5zm66 10h4v4h-4zm-47 7h3v3h-3zm30 12h3v3h-3z"/>
     </svg>'''
+
+
+def lantern_recipe():
+    return craft([None, ("アメジスト", "#A57BE8"), None, ("金", "#F7D84A"), ("ランタン", "#F2B544"), ("金", "#F7D84A"), None, ("アメジスト", "#A57BE8"), None])
 
 
 def island_art(key, cls):
@@ -931,7 +937,7 @@ _guide_src = f'''
     <div class="recipe">
       <div class="ingredients">
         <ul><li>アメジストの欠片<b>2個</b></li><li>金インゴット<b>2個</b></li><li>ランタン<b>1個</b></li></ul>
-        {craft([None, ("アメジスト", "#A57BE8"), None, ("金", "#F7D84A"), ("ランタン", "#F2B544"), ("金", "#F7D84A"), None, ("アメジスト", "#A57BE8"), None])}
+        {lantern_recipe()}
         <div class="craft-result">{island_art("lantern","craft-art")}<b>灯籠</b></div>
       </div>
     </div>
@@ -1865,25 +1871,25 @@ def _body(k):
 
 # 目的から選ぶ。一覧には操作を、記事の中にはその章だけの目次を出す。
 GUIDE_GOALS = {
-    "lantern": ("灯籠を置く", "拠点を守る最初の一歩", "最初にもらう3基のうち、1基を拠点に。次の灯籠は16ブロック以内に置くと、光の道でつながります。"),
-    "night": ("夜に備える", "昼は4分、夜は24分", "昼の4分で拠点に灯籠を置いておこう。夜は24分続き、ベッドでは飛ばせません。"),
-    "higui": ("灯喰いから守る", "狙われた灯籠を助ける", "知らせが届いたら、光の道の端へ。灯喰いは守りの中に入り、灯籠を狙います。"),
-    "buff": ("加護を得る", "かけらを集めて強くなる", "敵を倒してかけらを集め、灯籠の近くで働く加護を解放しよう。"),
-    "hiwaza": ("技を育てる", "採掘や釣りで育つ10の道", "採掘や釣りなど、いつもの遊びで10の道が育ちます。まずは自分の道を見つけよう。"),
-    "himon": ("紋を刻む", "道具に好きな力を加える", "最初は旅立ちの紋を1つ。慣れたら紋書を引いて、道具に好きな力を刻もう。"),
-    "fish": ("灯魚を釣る", "釣り場と時間で変わる魚", "まずは近くの水辺で竿を振ろう。釣り場と時間で出会える魚が変わります。"),
-    "akashi": ("実績を集める", "次の目標と報酬を探す", "掘る、作る、旅をする。いつもの遊びで達成した実績は /akashi で確認できます。"),
-    "more": ("灯籠を彩る", "名前・灯りの色・友達の招待", "灯籠に名前をつけて行き来しよう。灯りの色を変える方法や友達の招待もここから。"),
-    "sato": ("里を開く", "仲間3人で始める里づくり", "仲間が3人そろったら /sato を開こう。灯籠をつなぐと里の土地が広がります。"),
-    "shoku": ("仕事を選ぶ", "5つの職と里からの依頼", "里で5つの職から1つ選ぼう。里に足りないものが依頼として届きます。"),
-    "musubi": ("友達と遊ぶ", "合流・手紙・小包の送り方", "フレンドと組を作ったり、離れた仲間に手紙や小包を送ったりできます。"),
-    "ichiba": ("市場で売買する", "灯銭のため方と出品の手順", "市場では人から品を買い、自分でも出品できます。使う灯銭は日々の務めでたまります。"),
-    "mise": ("店を開く", "部屋にそろえる物と店番", "部屋に置くもので店の種類が決まります。まずは開きたい店に必要なものを確認しよう。"),
-    "moyooshi": ("催しを開く", "人を集めて遊ぶ・遊びに行く", "腕比べでも、建築の集まりでも。日時と賞品を決めて開けば、みんなに知らせが届きます。"),
-    "boss": ("ボスに挑む", "技の予告を見てよける", "章ごとにボスを倒し、最後の「夜そのもの」へ。技の予告を見て、攻撃をよけよう。"),
-    "deep": ("深層に潜る", "毎回変わるダンジョンへ", "持ち物を預けて、入るたびに形の変わる深層へ。中で拾った品で先に進もう。"),
-    "casino": ("カジノで遊ぶ", "スロット・大輪・灯魚レース", "会場で遊びたい台を右クリック。スロットや大輪、灯魚レースで遊べます。"),
-    "naoshi": ("灯し直す", "熾と灯宝、失うものを確認", "育てたものを熾に変え、灯宝を手に入れます。始める前に消えるものを確認しよう。"),
+    "lantern": ("灯籠を置く", "拠点を守る最初の一歩"),
+    "night": ("夜に備える", "昼は4分、夜は24分"),
+    "higui": ("灯喰いから守る", "狙われた灯籠を助ける"),
+    "buff": ("加護を得る", "かけらを集めて強くなる"),
+    "hiwaza": ("技を育てる", "採掘や釣りで育つ10の道"),
+    "himon": ("紋を刻む", "道具に好きな力を加える"),
+    "fish": ("灯魚を釣る", "釣り場と時間で変わる魚"),
+    "akashi": ("実績を集める", "次の目標と報酬を探す"),
+    "more": ("灯籠を彩る", "名前・灯りの色・友達の招待"),
+    "sato": ("里を開く", "仲間3人で始める里づくり"),
+    "shoku": ("仕事を選ぶ", "5つの職と里からの依頼"),
+    "musubi": ("友達と遊ぶ", "合流・手紙・小包の送り方"),
+    "ichiba": ("市場で売買する", "灯銭のため方と出品の手順"),
+    "mise": ("店を開く", "部屋にそろえる物と店番"),
+    "moyooshi": ("催しを開く", "人を集めて遊ぶ・遊びに行く"),
+    "boss": ("ボスに挑む", "技の予告を見てよける"),
+    "deep": ("深層に潜る", "毎回変わるダンジョンへ"),
+    "casino": ("カジノで遊ぶ", "スロット・大輪・灯魚レース"),
+    "naoshi": ("灯し直す", "熾と灯宝、失うものを確認"),
 }
 
 # 章ごとの行き先。複数セクションの章は既存の URL をそのまま使う。
@@ -1940,7 +1946,7 @@ def chapter_contents(k, body):
         i = numbers[next(blocks)]
         return f'<p class="read-label"><span aria-hidden="true">{i:02d}</span>{labels[i-1]}</p>' + m[0]
     body = _re.sub(r'<h2 class="disp h2">', intro, body)
-    return f'''<div class="chapter-reader" style="--accent:{c["c"]};--blocks:{len(section_ids)}">
+    return f'''<div class="chapter-reader" id="chapter-notes" style="--accent:{c["c"]};--blocks:{len(section_ids)}">
     <div class="topics"><nav class="wrap" aria-label="この章の目次">
       <a href="guide.html" aria-label="遊び方の一覧" class="topics-home">{icon("guide.html")}<span>遊び方の一覧へ</span></a>
       <div class="read-title">{island_art(c["id"], "read-art")}<span>第{k+1}章<b>{c["t"]}</b></span></div>
@@ -2000,22 +2006,19 @@ def _picks(key, prefix=""):
                    for anchor, icon_key, title, note in GUIDE_PICKS[key])
 
 
-def _cover(k, label="", first_topic=None):
+def _cover(k, label=""):
     c = CH[k]
     key = c["id"]
-    title, caption, intro = GUIDE_GOALS[key]
+    title, caption = GUIDE_GOALS[key]
     art = island_art(key, "isle-art")
-    if first_topic:
-        heading, href = "h1", "#" + first_topic
-        action = {"shoku": "職を選ぶ", "deep": "深層を知る", "naoshi": "注意点を確認"}.get(
-            key, GUIDE_SECTIONS[key].split()[0] + "を見る")
-        caption = intro
-    else:
-        heading, href = "strong", f"guide-{key}.html"
-        action = "ここから始める" if k == 0 and label == "最初の夜" else "この章を読む"
+    href = f"guide-{key}.html"
+    start = k == 0 and label == "最初の夜"
+    if start:
+        href += "?start=1"
+    action = "ここから始める" if start else "この章を開く"
     tag = f"{label}　/　第{k+1}章" if label else f"第{k+1}章　/　{c['t']}"
     return f'''<a class="isle isle-{key}" style="--c:{c["c"]}" href="{href}">
-      {art}<small>{tag}</small><{heading}>{title}</{heading}>
+      {art}<small>{tag}</small><strong>{title}</strong>
       <span>{caption}</span><b>{action}</b></a>'''
 
 
@@ -2025,20 +2028,8 @@ def chapter_page(k):
     contents, anchors = chapter_contents(k, _body(k))
     if any(a not in anchors for a, *_ in GUIDE_PICKS[key]):
         raise ValueError(f"{key}: 表紙のリンク先が目次にありません")
-    picks = _picks(key)
-    if len(GUIDE_PICKS[key]) == 1:
-        if k + 1 < len(CH):
-            nxt = CH[k + 1]["id"]
-            picks += _way(f"guide-{nxt}.html", nxt, GUIDE_GOALS[nxt][0], f"次の章　/　第{k+2}章")
-        else:
-            picks += _way("guide.html", "lantern", "遊び方に戻る", "全章とWikiの一覧")
-    hero = f'''<div class="hero ch-hero field-guide" style="--c:{c["c"]}">
-  <div class="sky"></div><div class="stars" aria-hidden="true"></div>
-  <div class="wrap phead" id="content">
-    <nav class="crumb" aria-label="現在地"><a href="guide.html">遊び方</a><span aria-hidden="true">›</span><span>{c["t"]}</span></nav>
-    <div class="isle-set">{_cover(k, first_topic=anchors[0])}{picks}</div>
-  </div>
-</div>'''
+    hero = guide_play.render(c, anchors, GUIDE_SECTIONS[key].split(), island_art, HW,
+                             f"assets/first-light.svg?v={_ART_V}", lantern_recipe() if key == "lantern" else "")
     neighbors = "".join(_cover(i, direction) for i, direction in [(k-1, "前の章"), (k+1, "次の章")] if 0 <= i < len(CH))
     pager = f'''<section class="stratum s-rock pager-s">
   <div class="edge"></div>
@@ -3205,7 +3196,7 @@ def _hs_mat(d):
 
 
 def _hs_land_demo():
-    return '''<div class="demo hs-demo" data-sato>
+    return '''<div class="demo hs-demo" id="land-demo" data-sato>
       <div class="pn demo-main hs-demo-main">
         <div class="btns" style="margin-bottom:14px"><button type="button" class="pbtn sm" data-eat>灯喰いの夜</button><button type="button" class="gbtn sm" data-far>遠灯し（灯守の棟梁）</button><button type="button" class="gbtn sm" data-reset>最初の形に戻す</button></div>
         <div class="grid-scroll"><div class="grid hs-grid"></div></div>
