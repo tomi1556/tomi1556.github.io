@@ -210,7 +210,7 @@
       w.appendChild(el('b', null, S.me.name));
       if (S.me.admin) w.appendChild(el('span', 'fg-tag op', '運営'));
     } else {
-      var b = el('button', 'fg-login', 'Discord でログイン');
+      var b = el('button', 'fg-login', 'Discord でログイン'); b.classList.add('dc'); b.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#discord-logo"/></svg>');
       b.type = 'button';
       b.addEventListener('click', login);
       w.appendChild(b);
@@ -341,7 +341,7 @@
       mb.textContent = '';
       var e = el('div', 'fg-empty');
       e.appendChild(el('p', null, 'ログインすると、自分の報告の進みが見られます。'));
-      var b = el('button', 'fg-go sm', 'Discord でログイン'); b.type = 'button'; b.addEventListener('click', login);
+      var b = el('button', 'fg-go sm', 'Discord でログイン'); b.classList.add('dc'); b.insertAdjacentHTML('afterbegin', '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#discord-logo"/></svg>'); b.type = 'button'; b.addEventListener('click', login);
       e.appendChild(b);
       mb.appendChild(e);
     } else fill(mb, mine, 'まだ報告していません。おかしな所を見つけたら「知らせる」から。');

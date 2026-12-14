@@ -23,6 +23,65 @@
 
   // ── ヘッダー：スクロールしたら背景をつけ、スマホでは下へ進むと隠して、少し戻すと出す ──
   var hdr = $('.hdr');
+  // タップした同じ操作の中で検索欄にフォーカスし、端末のキーボードを開けるようにする。
+  var findHere = $('.find-first a[href="#all"]');
+  if (findHere) findHere.addEventListener('click', function (e) {
+    if (e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+    var input = $('#all + .finder input[type=search]');
+    if (!input) return;
+    e.preventDefault();
+    if (location.hash !== '#all') history.pushState(null, '', '#all');
+    input.focus({preventScroll:true});
+    $('#all').scrollIntoView({behavior:'instant'});
+  });
+
+  // 章内の現在地だけを強調。横に収まらない目次は、表示中の項目を追う。
+  var topics = $('.topics');
+  if (topics) {
+    var strip = $('.topics-links', topics), nextTopics = $('button', topics);
+    var topicsLinks = $$('a', strip);
+    var targets = topicsLinks.map(function (link) { return document.getElementById(link.hash.slice(1)); });
+    var activeTopic = -1, queued = false;
+    function showMore() {
+      var end = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 2;
+      nextTopics.classList.toggle('back', end);
+      nextTopics.setAttribute('aria-label', end ? '最初の項目に戻る' : '右の項目を表示');
+    }
+    function trackTopic() {
+      queued = false;
+      var line = parseFloat(getComputedStyle(hdr).height) + topics.offsetHeight + 32;
+      var index = 0;
+      targets.forEach(function (el, i) {
+        if (el && el.getBoundingClientRect().top <= line) index = i;
+      });
+      if (index === activeTopic) return;
+      if (activeTopic >= 0) topicsLinks[activeTopic].removeAttribute('aria-current');
+      activeTopic = index;
+      var link = topicsLinks[index];
+      link.setAttribute('aria-current', 'location');
+      var box = link.getBoundingClientRect(), frame = strip.getBoundingClientRect();
+      if (box.left < frame.left || box.right > frame.right) strip.scrollLeft += box.left - frame.left - 12;
+    }
+    nextTopics.addEventListener('click', function () {
+      strip.scrollLeft = nextTopics.classList.contains('back') ? 0 : strip.scrollLeft + strip.clientWidth * .76;
+    });
+    strip.addEventListener('scroll', showMore, {passive:true});
+    window.addEventListener('scroll', function () {
+      if (!queued) { queued = true; requestAnimationFrame(trackTopic); }
+    }, {passive:true});
+    function fitTopics() {
+      nextTopics.hidden = true;
+      nextTopics.hidden = strip.scrollWidth <= strip.clientWidth + 1;
+      showMore();
+      activeTopic = -1;
+      topicsLinks.forEach(function (el) { el.removeAttribute('aria-current'); });
+      trackTopic();
+    }
+    window.addEventListener('resize', fitTopics);
+    if (document.fonts) document.fonts.ready.then(fitTopics);
+    fitTopics();
+  }
+
   if (hdr) {
     var lastY = window.scrollY, up = 0, ticking = false;
     var mobile = window.matchMedia('(max-width: 760px)');
@@ -528,7 +587,7 @@
 
   // 章・Wiki を移動しても、横に長いナビの現在地を画面内に置く
   function centerLinks() {
-    $$('.rail, .wsw, .wside').forEach(function (nav) {
+    $$('.wsw, .wside').forEach(function (nav) {
       var current = $('a[aria-current]', nav);
       if (!current || nav.scrollWidth <= nav.clientWidth) return;
       var r = current.getBoundingClientRect();

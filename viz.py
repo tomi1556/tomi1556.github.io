@@ -145,21 +145,36 @@ def daynight(day=4, night=24):
 
 
 def lantern_map():
-    """灯籠2基と、守りの円・灯路。"""
-    def lan(x, y):
-        return f'<g transform="translate({x - 6},{y - 11})"><rect x="3" y="0" width="6" height="2" fill="#2A1A08"/><rect x="2" y="2" width="8" height="8" fill="#2A1A08"/><rect x="3" y="3" width="6" height="6" fill="#FFD98A"/><rect x="5" y="10" width="2" height="8" fill="#2A1A08"/></g>'
-    return f'''<figure class="vfig vlm"><svg viewBox="0 0 360 200" role="img" aria-label="灯籠のまわり半径10ブロックが安全。16ブロック以内の灯籠は灯路でつながる">
-  <defs><radialGradient id="vg"><stop offset="0" stop-color="#F2B544" stop-opacity=".45"/><stop offset="1" stop-color="#F2B544" stop-opacity=".06"/></radialGradient></defs>
-  <rect width="360" height="200" fill="#0E1730"/>
-  <circle cx="110" cy="105" r="70" fill="url(#vg)" stroke="#F2B544" stroke-dasharray="4 4"/>
-  <circle cx="250" cy="105" r="70" fill="url(#vg)" stroke="#F2B544" stroke-dasharray="4 4"/>
-  <line x1="110" y1="112" x2="250" y2="112" stroke="#FFD98A" stroke-width="3" stroke-dasharray="3 5"/>
-  {lan(110, 112)}{lan(250, 112)}
-  <line x1="110" y1="150" x2="180" y2="150" stroke="#E9EEF6"/><text x="145" y="172" text-anchor="middle" class="t3">半径10</text>
-  <text x="180" y="100" text-anchor="middle" class="t4">灯路</text>
-  <g fill="#FF3B30"><rect x="16" y="40" width="5" height="3"/><rect x="26" y="40" width="5" height="3"/><rect x="330" y="168" width="5" height="3"/><rect x="340" y="168" width="5" height="3"/></g>
-  <text x="24" y="62" text-anchor="middle" class="t5">敵</text>
-</svg><figcaption><span><i style="background:#F2B544"></i>灯りの中＝安全</span><span><i style="background:#FFD98A"></i>灯路＝足が速い</span><span><i style="background:#FF3B30"></i>敵は入れない</span></figcaption></figure>'''
+    """1ブロック = 8px。16離しても半径10の守りは重なる。"""
+    def lamp(x):
+        return f'''<g transform="translate({x} 106)" shape-rendering="crispEdges">
+          <path fill="#4c2b29" d="M-4 0v-21h8V0h4v4H-8V0z"/>
+          <path fill="#b2753a" d="M-2-21h2V1h-2z"/>
+          <rect x="-13" y="-35" width="26" height="24" fill="#653924"/>
+          <path fill="#ffda76" d="M-10-33h20v19h-20z"/>
+          <path fill="#fff9c4" d="M-8-31H8v15H-8z"/>
+          <path fill="#cc832f" d="M-1-34h2v21h-2zM-11-24h22v2h-22z"/>
+          <path fill="#212036" d="M-17-34v-4h5v-4h7v-4H5v4h7v4h5v4z"/>
+          <path fill="#ec9b45" d="M-16-35h32v2h-32zM-2-49h4v4h-4z"/>
+        </g>'''
+    return f'''<figure class="vfig vlm"><svg viewBox="0 0 360 210" role="img" aria-label="半径10ブロックの守り。灯籠どうしの間隔が16ブロック以内なら光の道がつながる">
+  <defs>
+    <radialGradient id="vg"><stop stop-color="#ffba4e" stop-opacity=".7"/><stop offset=".55" stop-color="#ffb245" stop-opacity=".22"/><stop offset="1" stop-color="#ffb245" stop-opacity=".08"/></radialGradient>
+    <pattern id="plots" width="16" height="16" patternUnits="userSpaceOnUse" x="4" y="10"><path d="M16 0H0V16" fill="none" stroke="#8aa6dd" stroke-opacity=".15"/></pattern>
+  </defs>
+  <rect width="360" height="210" fill="#0a1428"/>
+  <rect width="360" height="210" fill="url(#plots)"/>
+  <g fill="url(#vg)" stroke="#ffc65c" stroke-dasharray="4 4">
+    <circle cx="116" cy="106" r="80"/><circle cx="244" cy="106" r="80"/>
+  </g>
+  <path class="light-thread" d="M116 106H244" fill="none" stroke="#ffe599" stroke-width="4" stroke-dasharray="4 4"/>
+  {lamp(116)}{lamp(244)}
+  <text x="180" y="92" text-anchor="middle" class="t4">光の道</text>
+  <path d="M116 121v7m0-3h128m0-4v7" stroke="#fff4cb"/>
+  <text x="180" y="146" text-anchor="middle" class="t3">16ブロック</text>
+  <path fill="#ff7063" d="M14 55h6v4h-6zm10 0h6v4h-6zm306 98h6v4h-6zm10 0h6v4h-6z"/>
+  <text x="22" y="79" text-anchor="middle" class="t5">敵</text>
+</svg><figcaption><span><i style="background:#F2B544"></i>守りの半径は10ブロック</span><span><i style="background:#FFF0B9"></i>光の道では足が速くなる</span></figcaption></figure>'''
 
 
 def esc(s):
@@ -168,7 +183,13 @@ def esc(s):
 
 def craft(grid):
     """作業台の 3×3。grid: 9個の (名前, 色) か None。"""
-    cells = "".join(f'<span class="vcr-s"><i style="background:{c}"></i><small>{n}</small></span>' if g else '<span class="vcr-s"></span>' for g in grid for n, c in ([g] if g else [("", "")]))
+    # 作業台の素材を形でも区別する
+    shapes = {
+        "アメジスト": '<path fill="#9867e4" d="M2 9h3V5h2V2h6v8h-2v3H8v2H2z"/><path fill="#ebceff" d="M4 9h2V6h2V3h3v2H9v3H7v3H4z"/><path fill="#633cb0" d="M12 5h2v5h-3v3H8v2H5v-2h2v-2h3V8h2z"/>',
+        "金": '<path fill="#e48b1c" d="M1 8h2V6h2V4h10v7h-2v2H1z"/><path fill="#ffe168" d="M1 8h2V6h2V4h10v2h-2v2h-2v2H1z"/><path fill="#fff4c7" d="M5 5h8v1H5zm-2 2h3v2H3z"/>',
+        "ランタン": '<path fill="#99abdc" d="M3 14V5h2V3h2V1h2v2h2v2h2v9z"/><path fill="#ff9f28" d="M4 6h8v7H4z"/><path fill="#fff1a2" d="M5 7h2v5H5zm4 0h2v5H9z"/>',
+    }
+    cells = "".join(f'<span class="vcr-s"><svg viewBox="0 0 16 16" aria-hidden="true">{shapes.get(n, f"""<rect x="2" y="2" width="12" height="12" fill="{c}"/>""")}</svg><small>{n}</small></span>' if g else '<span class="vcr-s"></span>' for g in grid for n, c in ([g] if g else [("", "")]))
     return f'<div class="vcr">{cells}</div>'
 
 
