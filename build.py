@@ -214,6 +214,21 @@ _LIVE_V = _hl.sha1((pathlib.Path(__file__).parent / "assets" / "live.js").read_b
 _LIVE_JS = f'<script src="assets/live.js?v={_LIVE_V}" data-api="{_LIVE_API}" defer></script>'
 
 
+def landscape(file):
+    stem = file.removesuffix(".html")
+    if stem in {"events", "guide-casino", "guide-ichiba", "guide-mise"}:
+        return "festival"
+    if stem in {"wiki-hiuo", "wiki-fish", "guide-fish", "satos", "guide-sato", "hiroba", "iken", "techo", "support"}:
+        return "harbour"
+    if stem.startswith(("akashi", "himon", "hisato")) or stem in {"guide-night", "guide-akashi", "guide-himon", "patch"}:
+        return "stars"
+    if stem.startswith("wiki") or stem in {"guide-shoku", "guide-hiwaza", "guide-buff", "words", "commands"}:
+        return "mill"
+    if stem in {"guide", "rules", "guide-lantern", "guide-deep", "guide-boss", "guide-higui", "guide-naoshi", "guide-musubi"}:
+        return "gate"
+    return "village"
+
+
 def page(file, title, desc, body, hero_min=""):
     cur = file if file in dict(NAV) else "hiroba.html" if file in ("iken.html", "techo.html", "satos.html", "fuguai.html") else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
     body = _with_ridge(file, body)
@@ -244,7 +259,7 @@ def page(file, title, desc, body, hero_min=""):
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=DotGothic16&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <link rel="stylesheet" href="assets/site.css?v={_ASSET_V}">
 </head>
-<body{' class="spined"' if file in SPINED else ''}>
+<body data-land="{landscape(file)}"{' class="spined"' if file in SPINED else ''}>
 {header(cur)}
 <main>
 {body}

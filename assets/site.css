@@ -3036,7 +3036,7 @@ html{scroll-padding-top:calc(var(--hdr-h) + 16px)}
   background:radial-gradient(ellipse at 80% 54%,#3554a071,transparent 50%),linear-gradient(#060d22,#172249 58%,#503962)
 }
 .far-bank{width:100%;height:clamp(285px,27vw,450px);position:absolute;bottom:36px;right:0;pointer-events:none;z-index:0;mask-image:linear-gradient(90deg,#0004,#0007 35%,#000 70%)}
-.far-bank canvas{width:100%;height:100%;image-rendering:pixelated;display:block}
+.far-bank canvas:first-child{width:100%;height:100%;image-rendering:pixelated;display:block}
 .far-bank i{position:absolute;width:5px;height:7px;border-block:1px solid #fa8143;background:#ffe39c;box-shadow:0 0 9px 2px #ff9e5eb0}
 .far-bank i:nth-child(3n){width:3px;height:4px}
 .hero:not(.hero-top) .moon{box-shadow:0 0 42px #95bcff57,0 0 100px 32px #9b91f73a}
@@ -3109,3 +3109,144 @@ html{scroll-padding-top:calc(var(--hdr-h) + 16px)}
   .first-night a::after{transition:translate .25s}
 }
 @keyframes float-icon{50%{translate:0 -5px}}
+
+/* 灯原の地方色。本文では見出し・位置表示だけに色を引き継ぐ。 */
+:where(body[data-land]){--local:#ffd386;--mist:#64458a;--sheet:#151e32;--ink:#edf2ff}
+[data-land="gate"]{--local:#ffb18c;--mist:#8a415c}
+[data-land="harbour"]{--local:#8ce7ee;--mist:#126286}
+[data-land="stars"]{--local:#d9b8ff;--mist:#6648b9}
+[data-land="mill"]{--local:#8fe6c5;--mist:#216962}
+[data-land="festival"]{--local:#ffb1ca;--mist:#883b84}
+body[data-land] .hero:not(.hero-top) .sky{
+  background:radial-gradient(ellipse 66% 72% at 86% 84%,color-mix(in srgb,var(--mist) 80%,transparent),transparent),
+    radial-gradient(ellipse 100% 110% at 21% 112%,#1d335a,transparent),linear-gradient(#050a19,#101e3c 65%,#302e59)
+}
+.hero:not(.hero-top) .moon{
+  background:linear-gradient(145deg,#fffdf3,#cfd8ff);
+  box-shadow:0 0 0 8px #dceaff08,0 0 26px #bbcdff73,0 0 110px 25px #9b91f748
+}
+.phead .h1-sub{color:#fff9eb;text-wrap:balance;letter-spacing:.012em}
+.phead .lead{color:#e0e7f8;line-height:1.9;text-wrap:pretty}
+.phead .crumb{color:var(--local);font-weight:700}
+.phead .ch-head .ch-ic{filter:drop-shadow(0 0 16px color-mix(in srgb,var(--local) 35%,transparent))}
+.phead .toc a,.phead .rail a{background:#0c152bea;border-color:#aac2f042;box-shadow:inset 0 1px #ffffff06}
+.phead .toc a:is(:hover,:focus-visible){color:#fff;border-color:var(--local);background:#213556}
+.phead .rail a:is(:hover,:focus-visible,[aria-current]){border-color:var(--rc);background:color-mix(in srgb,var(--rc) 21%,#0c1326)}
+.phead .toc a::after{content:"";margin-left:10px;width:6px;height:6px;border-right:1.5px solid var(--local);border-bottom:1.5px solid var(--local);transform:translateY(-1px) rotate(45deg)}
+.phead .rail,.phead .wsw,.wside{scrollbar-width:thin;scrollbar-color:#7686aa54 transparent}
+.phead .wsw a{border-radius:8px;box-shadow:none;border:1px solid #aabde437;background:#0e192e}
+.phead .wsw a[aria-current]{border-color:var(--c);background:color-mix(in srgb,var(--c) 16%,#0e192e)}
+.phead .wsw a:hover{border-color:var(--c)}
+.phead .wsw a small{font-size:12px}
+.phead .rail a{line-height:1.55}
+.phead .first-night a{background:linear-gradient(116deg,color-mix(in srgb,var(--c) 17%,#111931),#101a32 78%)}
+.phead .first-night a:hover{box-shadow:0 8px 24px color-mix(in srgb,var(--c) 10%,transparent)}
+/* 遠景にも同じ瓦の笠、木枠と金具 */
+.ridge .rl-c{width:calc(var(--u)*2.45);height:calc(var(--u)*1.02);background:linear-gradient(#ffcd77 0 16%,#374365 16% 39%,#1f2946 39% 64%,#11162a 64% 86%,#a57440 86%);clip-path:polygon(44% 0,56% 0,56% 20%,70% 20%,70% 40%,82% 40%,82% 62%,100% 62%,100% 100%,0 100%,0 62%,18% 62%,18% 40%,30% 40%,30% 20%,44% 20%)}
+.ridge .rl-h{width:calc(var(--u)*1.75);height:calc(var(--u)*1.92);border:calc(var(--u)*.22) solid #492a1b;box-shadow:0 0 0 1px #241511;position:relative}
+.ridge .rl-h::after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse,#fffdd3,#ffe387 52%,#ed8a25);opacity:.83}
+.ridge .rl-p{background:linear-gradient(#a86a2c 0 10%,#38241c 10%);width:calc(var(--u)*.44)}
+.ridge .rl-p::before{content:"";display:block;position:absolute;width:calc(var(--u)*2);height:calc(var(--u)*.37);left:50%;transform:translateX(-50%);background:#301b18;border-top:1px solid #b17c3b}
+.far-bank .burst{position:absolute;width:3px;height:3px;opacity:.85}
+.far-bank .burst:nth-child(3){animation-delay:-3.6s}
+.far-bank .burst:nth-child(4){animation-delay:-1.8s}
+@keyframes sky-bloom{
+  0%,8%{opacity:0;transform:translateY(22px) scale(.02)}
+  12%{opacity:1;transform:translateY(0) scale(.28)}
+  28%{opacity:.94;transform:scale(1)}
+  51%,100%{opacity:0;transform:translateY(14px) scale(1.14)}
+}
+
+/* 読む面は暗い藍、地層ごとの質感は最上部と縁に残す */
+.stratum:is(.s-soil,.s-stone,.s-rock,.s-deep,.s-dusk,.s-blood):not(.og){
+  --mu:#c0cce1;--pn:#111a2b;color:var(--ink);background-color:#0b1221;
+  background-image:radial-gradient(ellipse 100% 520px at 14% 0,var(--layer,#192136),transparent),linear-gradient(#101829,#0b1221 90%);
+  background-size:auto;
+}
+.stratum.s-soil{--layer:#412e26}
+.stratum.s-stone{--layer:#333c51}
+.stratum.s-deep{--layer:#212b41}
+.stratum.s-dusk{--layer:#33244e}
+.stratum.s-blood{--layer:#431d32}
+.stratum .edge{background:linear-gradient(90deg,var(--layer,#192136),#111a2c)}
+.stratum .h2,.wk-main .wk-h{color:#fff8e9;letter-spacing:.005em;text-wrap:balance}
+.stratum .lead,.wk-main .wk-p{color:#d6dfed;line-height:1.9}
+.stratum .lead{max-width:42em}
+.stratum .vc,.stratum .vfact,.chs .ch,.stratum .pn,.stratum .vmore,.wk-main .akc,.stratum .tbl-wrap,.stratum .sks{
+  border:1px solid #a0b9dd33;border-radius:13px;
+  background:linear-gradient(138deg,#1b263bde,#101929eb);
+  box-shadow:inset 0 1px #ffffff05,0 6px 20px #02071421
+}
+.stratum :is(.vc,.vfact,.ch,.akc){
+  background:radial-gradient(ellipse 90% 150px at 0 0,color-mix(in srgb,var(--c,var(--local)) 10%,transparent),transparent),linear-gradient(130deg,#172136,#111a2b)
+}
+.stratum :is(a.vc,a.akc,.chs .ch):is(:hover,:focus-visible){
+  border-color:var(--c,var(--local));box-shadow:0 8px 26px #0003,inset 0 0 24px color-mix(in srgb,var(--c) 6%,transparent)
+}
+.stratum :is(.vc-i,.vs-i,.akc-k){
+  border-radius:11px;border:1px solid color-mix(in srgb,var(--c) 35%,#182035);
+  background:radial-gradient(ellipse at 50% 60%,color-mix(in srgb,var(--c) 15%,#10192e),#0b1325);
+  box-shadow:none
+}
+.stratum .vc-p,.stratum .vfact p,.stratum .vs-p,.ch p{color:#c9d4e7;line-height:1.8}
+.stratum .vmore>summary{min-height:52px}
+.stratum .vmore[open]{border-color:#b3c3e061}
+.stratum .vfig.vlm svg,.stratum .find,.stratum .finder input{border-radius:10px}
+.stratum .find{background:#0a1122;border:1px solid #97aece61;box-shadow:none}
+.stratum .find:focus-within{border-color:var(--local);box-shadow:0 0 0 3px #819fce30}
+.stratum :is(.vtag,.kbd){border-radius:5px}
+.stratum .tbl-wrap th{background:#1d2b43;color:#e4ebf7}
+.stratum .tbl-wrap td{border-color:#91a9d12b}
+#patch .pt.big{background:linear-gradient(130deg,#252337,#111c31 60%);border-radius:14px}
+#patch .pt-legend{color:var(--paper)}
+.phead .cd-u{border-radius:10px;border:1px solid #d2c1ea42;background:linear-gradient(#1e1b3f,#0d1429)}
+.phead .cd-u b{font-variant-numeric:tabular-nums;color:#ffdda4}
+.phead .pn{border-radius:14px;border:1px solid #fac4de42}
+.wk-in .wside{background:#0c1426e8;border:1px solid #859ac641;box-shadow:0 8px 24px #02081933;border-radius:14px}
+.wk-in .wside a{border-radius:7px}
+.wk-in .wside a[aria-current]{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--c) 32%,transparent)}
+.wk-in .wk-stats{background:#182438;border:1px solid #9ab5db3b;gap:1px;overflow:hidden;border-radius:14px}
+.wk-in .wk-stats div{background:linear-gradient(145deg,color-mix(in srgb,var(--c) 9%,#151e30),#101929 82%)}
+.wk-in .wk-stats b{color:color-mix(in srgb,var(--c) 73%,white);text-shadow:none}
+.wk-in .wk-stats span{font-size:14px;color:#d1dced}
+.stratum .sks{background:#243047;gap:1px}
+.stratum .sks :is(.sk,.ak){background:#101a2c}
+.stratum .sks :is(.sk,.ak):hover{background:#1b2940}
+.stratum .sk-n small{color:#b6c3db}
+.wk-in .tree,.wk-in .rks li{border-radius:10px}
+@media(max-width:760px){
+  .stratum:not(.pager-s,.og,.wk){padding-block:52px 72px}
+  .stratum.wk{padding-block:28px 64px}
+  .stratum .h2{font-size:clamp(24px,6.8vw,32px);line-height:1.42}
+  .phead .lead{font-size:16px}
+  .phead .toc a{justify-content:space-between;text-align:left;padding-inline:12px}
+  .phead .toc a::after{flex:none;margin-left:6px}
+  .phead .wsw a{gap:6px;padding:6px 10px}
+  .wk-in .wk-stats div{padding:15px 14px;gap:6px}
+  .wk-in .wk-stats b{font-size:32px}
+  .wk-in .wk-stats span{font-size:13px}
+  .wk-in .wside{padding:6px}
+  .stratum .vc{padding:17px}
+}
+@media(prefers-reduced-motion:no-preference){
+  .far-bank .burst{animation-name:sky-bloom;animation-duration:6.4s;animation-iteration-count:infinite}
+  .phead .toc a::after{transition:translate .2s}
+  .phead .toc a:hover::after{translate:0 3px}
+  .wk-in .wside a,.wk-in .sks :is(.sk,.ak){transition:background-color .2s,color .2s}
+  .stratum .vmore[open]>.vmore-b{animation:rise-in .28s ease-out}
+  .stratum .vc-i svg,.stratum .ch-ic{transition:translate .26s}
+  .stratum a:hover :is(.vc-i svg,.ch-ic){translate:0 -3px}
+}
+
+
+.far-bank .mill-sails{position:absolute;width:14.0625%;height:51.724%;transform:translate(-50%,-50%);image-rendering:pixelated}
+.far-bank .water-shine{position:absolute;height:2px;width:18px;background:#ffde8e;box-shadow:0 0 8px #ff9528;opacity:.6}
+@media(min-width:761px){
+  .hero:has(.far-bank) .phead:has(.rail,.toc,.pn,.first-night){padding-bottom:clamp(48px,6vw,104px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  .far-bank .mill-sails{animation:windmill 32s linear infinite}
+  .far-bank .water-shine{animation:ripple 4.5s ease-in-out infinite}
+}
+@keyframes windmill{to{transform:translate(-50%,-50%) rotate(1turn)}}
+@keyframes ripple{0%,100%{opacity:0;transform:scaleX(.15)}45%{opacity:.82;transform:translateX(11px) scaleX(1.24)}}

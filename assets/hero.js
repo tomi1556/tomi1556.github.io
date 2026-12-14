@@ -178,7 +178,13 @@
       float wobble=sin(row*2.+uTime*1.8)*.47+sin(row*.48-uTime)*.57;
       float bank=vW.x+(vW.x-uCam.x)*(68.-vW.z)/(vW.z-uCam.z+1.)+wobble;
       float path=exp(-abs(bank-59.)*.155)+.48*exp(-abs(bank-75.)*.33)+.5*exp(-abs(bank-43.)*.43);
+      // 水面を通る視線を橋まで伸ばし、灯籠の位置から反射の帯を作る。
+      float crossX=vW.x+(vW.x-uCam.x)*(52.4-vW.z)/max(1.,vW.z-uCam.z);
+      float post=clamp(floor((crossX-48.)/8.+.5),0.,4.);
+      float lit=smoothstep(1.05+.6*post,1.4+.6*post,uTime);
+      float ray=exp(-abs(crossX-48.-post*8.+wobble*.75)*1.2);
       float glint=h21(vec2(floor(vW.x*1.4+wobble),row));
+      c+=vec3(1.,.55,.16)*lit*ray*glint*(1.-smoothstep(46.,52.4,vW.z))*smoothstep(28.,39.,vW.z);
       c+=vec3(.026,.17,.31)*(.46+glint)+vec3(.13,.045,.18)*fr;
       c+=vec3(1.,.39,.08)*path*glint*glint*(.34+smoothstep(32.,56.,vW.z))*(.45+.55*uWarm);
     ` +
@@ -190,19 +196,6 @@
     ' vec3 c=base*(amb*0.9+li*1.7*face)+li*li*0.06+vec3(0.6,0.38,0.15)*uFlash*0.3*face;\n' +
     ' float d=length(vW-uCam);c=mix(c,fogc(vW),(1.0-exp(-d*0.012))*0.95);\n' +
     ' o=vec4(1.0-exp(-c*1.25),1.0);}');
-
-  // 灯籠
-  var pL = prog(HDR +
-    'layout(location=0) in vec3 aP;layout(location=1) in vec3 aN;layout(location=2) in float aPart;layout(location=3) in vec4 aI;layout(location=4) in vec4 aC;\n' +
-    'uniform mat4 uVP;out vec3 vW;out vec3 vLoc;flat out vec3 vN;flat out float vPart;flat out vec4 vI;flat out vec4 vC;\n' +
-    'void main(){vec3 w=vec3(aI.x,aI.y,aI.z)+aP;vW=w;vLoc=aP;vN=aN;vPart=aPart;vI=aI;vC=aC;gl_Position=uVP*vec4(w,1.0);}',
-    HDR + 'in vec3 vW;in vec3 vLoc;flat in vec3 vN;flat in float vPart;flat in vec4 vI;flat in vec4 vC;uniform vec3 uCam;uniform float uWarm;uniform float uAmb;out vec4 o;\n' + FOG +
-    'void main(){float face=vN.y>0.5?1.0:(abs(vN.x)>0.5?0.76:0.6);vec3 wood=vec3(0.16,0.11,0.08)*face;\n' +
-    ' vec3 c=wood*(0.35*uAmb+vI.w*1.2);\n' +
-    ' if(vPart>0.5){vec2 q=vN.y>0.5?vLoc.xz:(abs(vN.x)>0.5?vec2(vLoc.z,vLoc.y):vec2(vLoc.x,vLoc.y));\n' +
-    '  vec2 e=abs(fract((q-vec2(-0.25,1.1))/vec2(0.5,0.62))-0.5);float inner=step(max(e.x,e.y),0.32);\n' +
-    '  c=mix(c,vC.rgb*(0.03+2.4*vI.w),inner);}\n' +
-    ' float d=length(vW-uCam);c=mix(c,fogc(vW),(1.0-exp(-d*0.012))*0.85);o=vec4(1.0-exp(-c*1.3),1.0);}');
 
   // 光の粒（灯りのにじみ・灯路・火の粉・目）
   var pB = prog(HDR +
@@ -267,6 +260,7 @@
   attr(0, cubeB, 3, 7, 0); attr(1, cubeB, 3, 7, 3); attr(2, instB, 4, 4, 0, 1);
 
   // 川向こうの里。瓦・梁・窓・木々を同じ単位立方体から一括描画する。
+  var bridge = [];
   var village = (function () {
     var parts = [];
     var TILE = 0, POST = 1, PAPER = 2, GOLD = 3, LEAF = 4, BLOOM = 5, STONE = 6;
@@ -319,7 +313,9 @@
         block(x,y+1.44,z,1,.18,.2,POST);
         if(j%4===0) {
           block(x,-.1,z,.34,y+1.76,.34,POST);
-          block(x,y+1.68,z,.46,.53,.46,GOLD);
+          // 対岸の欄干には笠木を通し、手前の欄干だけに実物の灯籠を据える。
+          block(x,y+1.66,z,.48,.14,.48,POST);
+          if (z<54 && j%8===0) bridge.push({cx:x,cz:z,y:y+2.44,on:1.05+j*.075});
         }
       }
     }
@@ -373,6 +369,12 @@
         if(k==5.) c=mix(vec3(.43,.13,.32),vec3(.95,.46,.56),grain);
         if(k==6.) c=vec3(.23,.22,.32);
         c*=light*(.65+.45*grain);
+        if(k==1. && abs(world.z-54.)<2.) {
+          float post=clamp(floor((world.x-48.)/8.+.5),0.,4.);
+          vec2 delta=world.xz-vec2(48.+post*8.,52.4);
+          float warm=smoothstep(1.05+post*.6,1.4+post*.6,time);
+          c+=warm*vec3(.41,.18,.035)*smoothstep(1.,4.,world.y)/(1.+dot(delta,delta)*.65);
+        }
         if(k==2. || k==3.) {
           float id=material.y;
           float lit=.33+.67*smoothstep(.0,1.5,time-id*1.6);
@@ -395,17 +397,8 @@
     };
   })();
 
-  var lanV = [];
-  cube(-0.07, 0, -0.07, 0.07, 1.1, 0.07, 0, lanV);
-  cube(-0.25, 1.1, -0.25, 0.25, 1.72, 0.25, 1, lanV);
-  cube(-0.31, 1.72, -0.31, 0.31, 1.84, 0.31, 0, lanV);
-  var lanB = buf(new Float32Array(lanV)), nLan = lanV.length / 7;
   var MAXL = 300;
   var lanI = new Float32Array(MAXL * 8), lanIB = buf(lanI, gl.DYNAMIC_DRAW);
-  var vaoL = gl.createVertexArray(); gl.bindVertexArray(vaoL);
-  attr(0, lanB, 3, 7, 0); attr(1, lanB, 3, 7, 3); attr(2, lanB, 1, 7, 6);
-  attr(3, lanIB, 4, 8, 0, 1); attr(4, lanIB, 4, 8, 4, 1);
-
   var quadB = buf(new Float32Array([-1, -1, 1, -1, 1, 1, -1, -1, 1, 1, -1, 1]));
   var MAXB = 14000;
   var bb = new Float32Array(MAXB * 8), bbB = buf(bb, gl.DYNAMIC_DRAW);
@@ -425,9 +418,9 @@
   var LF = new Float32Array(W * D * 3), LB = new Uint8Array(W * D * 4);
 
 
-  // 手前の灯籠。遠景と同じ立方体を重ね、木枠・和紙・金具を一度の描画で仕上げる。
-  // 視点からの距離を一定にして、横向きでは右、縦向きでは操作欄の下に構図を取る。
-  var beacon = (function () {
+  // 手前・灯路・橋で、木枠、笠、和紙のメッシュと光源を共有する。
+  // 画面手前の一本のみ、画角に合わせてスクリーン座標で投影する。
+  var lamps = (function () {
     var mesh = [];
     function slab(r, bottom, top, material) {
       cube(-r, bottom, -r, r, top, r, material, mesh);
@@ -459,11 +452,18 @@
     var vao = gl.createVertexArray(), data = buf(new Float32Array(mesh));
     gl.bindVertexArray(vao);
     attr(0, data, 3, 7, 0); attr(1, data, 3, 7, 3); attr(2, data, 1, 7, 6);
+    attr(3, lanIB, 4, 8, 0, 1); attr(4, lanIB, 4, 8, 4, 1);
     gl.bindVertexArray(null);
     var material = prog(HDR + `
       layout(location=0) in vec3 pos;
       layout(location=1) in vec3 normal;
       layout(location=2) in float part;
+      layout(location=3) in vec4 instance;
+      layout(location=4) in vec4 tintSize;
+      uniform mat4 vp;
+      uniform float time;
+      uniform bool closeUp;
+      flat out vec4 light;
       uniform vec4 frame;
       uniform float yaw;
       out vec3 loc;
@@ -471,6 +471,14 @@
       flat out float kind;
       void main(){
         loc=pos; face=normal; kind=part;
+        float phase=closeUp?0.:instance.x*1.3+instance.z*.45;
+        float flicker=.94+.033*sin(3.2*time+phase)+.016*sin(7.*time+phase);
+        light=closeUp?vec4(1.,1.,1.,flicker):vec4(tintSize.rgb,instance.w*flicker);
+        if(!closeUp){
+          vec3 world=instance.xyz+vec3(pos.x,max(pos.y,-1.42/tintSize.w),pos.z)*tintSize.w;
+          gl_Position=vp*vec4(world,1.);
+          return;
+        }
         vec3 q=pos;
         q.xz=mat2(cos(yaw),sin(yaw),-sin(yaw),cos(yaw))*q.xz;
         q.yz=mat2(.989,.148,-.148,.989)*q.yz;
@@ -480,9 +488,10 @@
       in vec3 loc;
       flat in vec3 face;
       flat in float kind;
-      uniform float lamp;
+      flat in vec4 light;
       out vec4 o;
       void main(){
+        float lamp=light.a;
         vec2 uv=abs(face.x)>.5?loc.zy:loc.xy;
         float lit=face.y>.5?1.0:abs(face.x)>.5?.58:.9;
         float grain=h21(floor(uv*vec2(1.,.33)));
@@ -501,22 +510,48 @@
           c*=.93+.07*h21(cell);
           if(abs(uv.y)>5.6&&abs(uv.y)<6.1)c*=.45;
           if(abs(uv.x)>3.65&&abs(uv.y)>4.2)c*=.50;
-          c*=lamp*mix(.85,1.,lit);
+          c*=lamp*light.rgb*mix(.85,1.,lit);
         }
         o=vec4(c,1.);
       }`);
-    return function (t) {
+    var count=mesh.length/7;
+    return function (t,near) {
+      gl.useProgram(material.p);
+      gl.bindVertexArray(vao);
+      gl.uniform1i(material.u.closeUp,near?1:0);
+      gl.uniform1f(material.u.time,RM?0:t);
+      if (!near) {
+        var n=0;
+        function put(l,scale,height) {
+          // 笠と脚を含む球が視野に触れるものだけを送る。
+          var x=l.cx-cam.e[0], y=l.y+height-cam.e[1], z=l.cz-cam.e[2];
+          var depth=x*cam.f[0]+y*cam.f[1]+z*cam.f[2];
+          var side=x*cam.s[0]+z*cam.s[2];
+          var up=x*cam.u[0]+y*cam.u[1]+z*cam.u[2];
+          if(depth < -2 || Math.abs(side)>depth*cam.tanX+2*(1+cam.tanX) ||
+              Math.abs(up+depth*cam.shift*cam.tanY)>depth*cam.tanY+4) return;
+          var i=n++*8, e=l.eat || 0;
+          lanI[i]=l.cx; lanI[i+1]=l.y+height; lanI[i+2]=l.cz;
+          lanI[i+3]=Math.min(1.22,ign(l,t))*(1-e*.52);
+          lanI[i+4]=1-e*.68; lanI[i+5]=1-e*.12; lanI[i+6]=1+e*.88;
+          lanI[i+7]=scale;
+        }
+        for (var k=0;k<LAN.length && n<MAXL-bridge.length;k++) put(LAN[k],.042,1.42);
+        bridge.forEach(function(l){put(l,.061,0);});
+        gl.uniformMatrix4fv(material.u.vp,false,cam.VP);
+        gl.bindBuffer(gl.ARRAY_BUFFER,lanIB);
+        gl.bufferSubData(gl.ARRAY_BUFFER,0,lanI.subarray(0,n*8));
+        gl.drawArraysInstanced(gl.TRIANGLES,0,count,n);
+        return;
+      }
       var small = cw / dpr0 <= 760;
       if ((small && (ch / dpr0 < 655 || aspect > .79)) || dig > 0) return;
       var unit = small ? Math.min(cw / 116, ch / 254) : Math.min(cw / 190, ch / 138);
       var drift = RM ? 0 : ptr.sx;
-      gl.useProgram(material.p);
       gl.uniform4f(material.u.frame, (small ? .69 : .72) - drift * .022,
         (small ? -.26 : -.43) - (RM ? 0 : ptr.sy * .018), 2 * unit / cw, 2 * unit / ch);
       gl.uniform1f(material.u.yaw, .51 + drift * .045);
-      gl.uniform1f(material.u.lamp, RM ? .96 : .94 + .033 * Math.sin(3.2*t) + .016 * Math.sin(7*t));
-      gl.bindVertexArray(vao);
-      gl.drawArrays(gl.TRIANGLES, 0, mesh.length / 7);
+      gl.drawArraysInstanced(gl.TRIANGLES,0,count,1);
     };
   })();
 
@@ -853,18 +888,7 @@
     gl.drawArraysInstanced(gl.TRIANGLES, 0, nCube, W * D);
 
     village(t);
-    // 灯籠
-    var nl = 0;
-    for (var k = 0; k < LAN.length && nl < MAXL; k++) {
-      var l = LAN[k], I = Math.min(1.4, ign(l, t)) * (1 - 0.6 * l.eat), o = nl++ * 8, e = l.eat;
-      lanI[o] = l.cx; lanI[o + 1] = l.y; lanI[o + 2] = l.cz; lanI[o + 3] = I * (I > 0 ? flick(k, t) : 1);
-      lanI[o + 4] = l.col[0] * (1 - e) + 0.35 * e; lanI[o + 5] = l.col[1] * (1 - e) + 0.66 * e; lanI[o + 6] = l.col[2] * (1 - e) + 1 * e; lanI[o + 7] = 1;
-    }
-    gl.useProgram(pL.p);
-    gl.uniformMatrix4fv(pL.u.uVP, false, cam.VP); gl.uniform3fv(pL.u.uCam, cam.e); gl.uniform1f(pL.u.uWarm, warm); gl.uniform1f(pL.u.uAmb, amb);
-    gl.bindBuffer(gl.ARRAY_BUFFER, lanIB); gl.bufferSubData(gl.ARRAY_BUFFER, 0, lanI.subarray(0, nl * 8));
-    gl.bindVertexArray(vaoL);
-    gl.drawArraysInstanced(gl.TRIANGLES, 0, nLan, nl);
+    lamps(t,false);
 
     // 空（いちばん奥）
     gl.disable(gl.CULL_FACE);
@@ -885,13 +909,24 @@
       var e = l.eat, c0 = l.col[0] * (1 - e) + 0.35 * e, c1 = l.col[1] * (1 - e) + 0.62 * e, c2 = l.col[2] * (1 - e) + e;
       var fI = I * flick(k, t) * (1 - 0.5 * e);
       B(l.cx, l.y + 1.42, l.cz, 3.4, c0, c1 * 0.9, c2 * 0.75, 0.5 * fI);
-      B(l.cx, l.y + 1.42, l.cz, 1.0, c0, c1, c2, 1.1 * fI);
+      B(l.cx, l.y + 1.42, l.cz, 0.84, c0, c1, c2, .58 * fI);
       if (t - l.on < 0.6) B(l.cx, l.y + 1.42, l.cz, 6 * (t - l.on + 0.2), 1, 0.85, 0.55, 0.9 * (1 - (t - l.on) / 0.6));
     }
     if (flashG > 0) { var s0 = LAN[startI]; B(s0.cx, s0.y + 1.4, s0.cz, 14, 1, 0.8, 0.45, flashG * 0.9); }
     flash.forEach(function (f) { var a = t - f.t; if (a < 0.9) B(f.x, ground(f.x, f.z) + 1.4, f.z, 2 + a * 9, f.c[0], f.c[1], f.c[2], (1 - a / 0.9) * 0.9); });
     var nr = road(t);
     embers.forEach(function (m) { var k = m.a / m.life, a = Math.sin(Math.PI * Math.min(1, k)) * 1.6; B(m.x, m.y, m.z, 0.045, m.c[0], m.c[1] * 0.95, m.c[2] * 0.8, a, true); });
+    bridge.forEach(function(l,i){
+      var power=ign(l,t)*flick(i,t);
+      B(l.cx,l.y,l.cz,2.9,1,.62,.19,.39*power);
+      B(l.cx,l.y,l.cz,.95,1,.75,.34,.6*power);
+      if(i===0) return;
+      var a=bridge[i-1], end=Math.min(1,(t-a.on)/(l.on-a.on));
+      for(var j=1;j<20 && j/20<=end;j++){
+        var f=j/20;
+        B(a.cx+8*f,Math.min(a.y+(l.y-a.y)*f,6.4)-.36-.32*Math.sin(f*Math.PI),l.cz-.22,.05,1,.76,.28,.88+.28*Math.sin(j*.4-t*4.),true);
+      }
+    });
     flotilla(t);
     // 水辺と手前でまたたく蛍。奥行きで粒の大きさが変わる。
     for (var j=0;j<105;j++) {
@@ -923,7 +958,7 @@
     gl.bindVertexArray(vaoB);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, 6, nb);
     gl.depthMask(true); gl.disable(gl.BLEND);
-    beacon(t);
+    lamps(t,true);
     post(t);
     gl.bindVertexArray(null);
 
