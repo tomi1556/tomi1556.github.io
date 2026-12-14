@@ -1,27 +1,34 @@
-// 章名・目的・節名で絞る。検索中だけ該当章を展開する。
+// 章名・ゲーム内での呼び方・見出しのどれからでも、目的の項目を直接開ける。
 (() => {
   const index = document.querySelector('.book-index');
   const input = index.querySelector('input');
-  const rows = Array.from(index.querySelectorAll('details'));
-  const simplify = str => str.normalize('NFKC').toLowerCase().replace(/\s/g, '');
-  const entries = rows.map(row => ({
+  const groups = index.querySelector('.book-groups');
+  const buttons = [...groups.querySelectorAll('button')];
+  const simplify = text => text.normalize('NFKC').toLowerCase().replace(/\s/g, '');
+  const entries = [...index.querySelectorAll('article')].map(row => ({
     row,
-    name: simplify(row.dataset.words + row.querySelector('summary').textContent),
-    links: Array.from(row.querySelectorAll('div a')).slice(1)
+    name: simplify(row.dataset.words + row.querySelector('h2').textContent),
+    links: [...row.querySelectorAll('div a')].map(a => [a, simplify(a.textContent + a.dataset.words)])
   }));
+  let group = '';
   function search() {
-    const q = simplify(input.value);
-    let found = 0;
+    const terms = input.value.trim().split(/\s+/).map(simplify);
+    let count = 0;
     for (const {row, name, links} of entries) {
-      const all = name.includes(q);
-      for (const link of links) link.hidden = !all && !simplify(link.textContent).includes(q);
-      row.hidden = !all && links.every(link => link.hidden);
-      row.open = !!q && !row.hidden;
-      if (!row.hidden) found++;
+      for (const [link, words] of links) {
+        link.hidden = !terms.every(term => name.includes(term) || words.includes(term));
+      }
+      row.hidden = (group !== '' && group !== row.dataset.group) || links.every(([link]) => link.hidden);
+      if (!row.hidden) count++;
     }
-    index.querySelector('[role=status]').hidden = found !== 0;
+    index.querySelector('[role=status]').hidden = count > 0;
   }
-  input.parentElement.hidden = false;
+  input.parentElement.hidden = groups.hidden = false;
+  buttons.forEach(button => button.onclick = () => {
+    group = button.dataset.group;
+    buttons.forEach(b => b.setAttribute('aria-pressed', String(b === button)));
+    search();
+  });
   input.addEventListener('input', search);
-  if (input.value) search();
+  search();
 })();
