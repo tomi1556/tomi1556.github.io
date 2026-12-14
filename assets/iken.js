@@ -537,7 +537,7 @@
   }
 
   // ───────── 機能のくわしい画面（★の割合と声） ─────────
-  function openSheet(id, writing) {
+  function openSheet(id, writing, focus) {
     var d = $('.ik-sheet');
     voicesCache = [];
     sheet.id = id; sheet.kind = 'all'; sheet.write = 'good';
@@ -553,7 +553,9 @@
     var big = el('div', 'ik-big'); big.appendChild(el('b', null, '–')); big.appendChild(el('small')); sum.appendChild(big);
     sum.appendChild(distBlock());
     var r = el('div', 'ik-rate'); r.appendChild(el('small', null, 'あなたの★')); r.appendChild(starsBlock(f)); sum.appendChild(r);
-    body.appendChild(sum);
+    var scores = el('details', 'ik-scores');
+    scores.append(el('summary'), sum);
+    body.appendChild(scores);
     var sec = el('div', 'ik-sec');
     sec.appendChild(el('h4', null, 'みんなの声'));
     var ch = el('div', 'ik-chips'); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', '声の種類');
@@ -571,12 +573,12 @@
     else body.appendChild(editor);
     d.appendChild(body);
     renderSheetTop(true);
-    loadVoices();
+    loadVoices(focus);
     if (!d.open) { d.showModal ? d.showModal() : d.setAttribute('open', ''); }
     body.scrollTop = 0;
     if (writing) {
       var write = d.querySelector('.ik-write');
-      var field = write.querySelector('textarea,button');
+      var field = write.querySelector('textarea') || write.querySelector('button');
       if (field) field.focus({preventScroll:true});
       body.scrollTop = write.getBoundingClientRect().top - body.getBoundingClientRect().top - 12;
     }
@@ -587,6 +589,7 @@
     var d = $('.ik-sheet');
     if (!d.open) return;
     sheet.id = null;
+    if (location.hash.indexOf('#voice/') === 0) history.replaceState(null, '', '#feat');
     if (RM) { d.close(); return; }
     d.classList.add('closing');
     setTimeout(function () { d.classList.remove('closing'); d.close(); }, 280);
@@ -594,6 +597,8 @@
   function renderSheetTop(first) {
     var d = $('.ik-sheet'), f = S.features.find(function (x) { return x.id === sheet.id; });
     if (!f) return;
+    d.querySelector('.ik-scores summary').textContent = f.count ?
+      '★ ' + Number(f.avg).toFixed(1) + '　' + f.count + '人の評価を見る' : '星で評価する';
     var b = d.querySelector('.ik-big b');
     if (f.count) { b.classList.remove('none'); tween(b, f.avg, 1); } else { b.classList.add('none'); b.textContent = 'まだ'; b.removeAttribute('data-v'); }
     d.querySelector('.ik-big small').textContent = f.count ? f.count + '人がつけた★の平均' : 'まだ★がありません';
@@ -603,17 +608,46 @@
     $$('.ik-sec .ik-chips button', d).forEach(function (y) { var k = y.getAttribute('data-v'); y.querySelector('i').textContent = k === 'all' ? tot : (f.voices[k] || 0); });
   }
 
-  var voicesCache = [];
-  function loadVoices() {
-    var id = sheet.id, box = $('.ik-sheet .ik-voices');
-    box.textContent = '';
-    box.appendChild(el('p', 'ik-none', '読みこみ中…'));
-    api('/api/comments?target=' + encodeURIComponent('feat:' + id)).then(function (r) {
-      if (sheet.id !== id) return;
-      voicesCache = r.comments.slice().sort(function (a, b) { return b.agrees - a.agrees || b.at - a.at; });
+  var voicesCache = [], replyDrafts = new Map(), voiceLoad = 0;
+  function loadVoices(focus) {
+    var id = sheet.id, box = $('.ik-sheet .ik-voices'), ticket = ++voiceLoad;
+    if (!id || !box) return;
+    box.replaceChildren(el('p', 'ik-none', '読みこみ中…'));
+    api('/api/comments?target=' + encodeURIComponent('feat:' + id) + (focus ? '&focus=' + focus : '')).then(function (r) {
+      if (sheet.id !== id || ticket !== voiceLoad || !box.isConnected) return;
+      voicesCache = r.comments.slice().sort(function (a, b) {
+        return (b.pinnedAt || 0) - (a.pinnedAt || 0) || b.agrees - a.agrees || b.at - a.at;
+      });
       filterVoices();
-    }).catch(function (e) { box.textContent = ''; box.appendChild(el('p', 'ik-none', e.message)); });
+      if (focus) {
+        var card = box.querySelector('[data-voice="' + focus + '"]');
+        if (!card) { toast('この声は現在表示できません。', true); return; }
+        if (card.querySelector('.ik-respond')) card.querySelector('.ik-respond').focus({preventScroll:true});
+        if (card.querySelector('.ik-show-replies')) card.querySelector('.ik-show-replies').click();
+        card.scrollIntoView({block:'start', behavior:'instant'});
+      }
+    }).catch(function (e) {
+      if (ticket !== voiceLoad) return;
+      box.replaceChildren(el('p', 'ik-none', e.message), action('ik-retry', '読み直す', function () { loadVoices(focus); }));
+    });
   }
+
+  function action(cls, text, click) {
+    var b = el('button', cls, text);
+    b.type = 'button';
+    b.onclick = click;
+    return b;
+  }
+
+  function authorLine(c, staff) {
+    var line = el('div', 'ik-author');
+    line.append(avatar(c.by, true), el('b', null, who(c.by)));
+    if (staff) line.appendChild(el('span', 'ik-staff', '運営'));
+    if (c.hidden) line.appendChild(el('span', 'ik-muted', '非表示'));
+    line.appendChild(el('small', null, ago(c.at)));
+    return line;
+  }
+
   function filterVoices() {
     var box = $('.ik-sheet .ik-voices');
     box.textContent = '';
@@ -624,26 +658,28 @@
     });
     if (!list.length) { box.appendChild(el('p', 'ik-none', sheet.kind === 'all' ? 'まだ声はありません。最初の声をどうぞ。' : 'この種類の声は、まだありません。')); return; }
     list.forEach(function (c, i) {
-      var v = el('div', 'ik-voice ' + (c.kind || '') + (c.hidden ? ' hid' : '') + (c.state ? ' st-' + c.state : ''));
-      v.style.animationDelay = RM ? '0s' : Math.min(i, 8) * 0.04 + 's';
+      var v = el('article', 'ik-voice ' + (c.kind || '') + (c.hidden ? ' hid' : '') + (c.state ? ' st-' + c.state : '') + (c.pinnedAt ? ' pinned' : ''));
+      v.dataset.voice = c.id;
+      v.tabIndex = -1;
+      v.style.animationDelay = RM ? '0s' : Math.min(i, 5) * 0.035 + 's';
       var hd = el('div', 'ik-vh');
+      if (c.pinnedAt) {
+        var flag = el('span', 'ik-fixed', '固定');
+        flag.prepend(svg(line('M14 3l7 7-2 2-2-1-5 6 1 3-9-9 3 1 6-5-1-2zM8 16l-5 5')));
+        hd.appendChild(flag);
+      }
       hd.appendChild(el('span', 'ik-vk', KIND[c.kind] || '声'));
       if (c.state) hd.appendChild(el('span', 'ik-vs ' + c.state, VST[c.state]));
-      v.appendChild(hd);
-      v.appendChild(el('p', 't', c.body));
+      v.append(hd, authorLine(c, c.staff), el('p', 't', c.body));
       if (c.reply) {
-        var rp = el('div', 'ik-reply');
-        rp.appendChild(el('b', null, c.kind === 'good' ? '運営より（ありがとう）' : '運営より'));
-        rp.appendChild(el('p', null, c.reply));
+        var rp = el('aside', 'ik-reply'), title = el('b', null, '運営からの返事');
+        title.prepend(svg(ICON.lantern));
+        rp.appendChild(title);
         if (c.reply_at) rp.appendChild(el('small', null, ago(c.reply_at)));
+        rp.appendChild(el('p', null, c.reply));
         v.appendChild(rp);
       }
       var m = el('div', 'ik-vm');
-      m.appendChild(avatar(c.by, true));
-      m.appendChild(el('span', null, who(c.by) + ' ・ ' + ago(c.at) + (c.hidden ? ' ・ 隠されています' : '')));
-      if (S.me && S.me.admin) m.appendChild(opButtons([
-        [c.reply || c.state ? '返事を直す' : (c.kind === 'good' ? 'お礼を書く' : '返事する'), function () { replyBox(v, c); }],
-        [c.hidden ? '戻す' : '隠す', function () { act('/api/hide', { kind: 'comment', id: c.id, hidden: !c.hidden }, function () { load(); loadVoices(); }); }]]));
       var ag = el('button', 'ik-agree' + (c.agreed ? ' on' : ''));
       ag.type = 'button';
       ag.innerHTML = ICON.agree;
@@ -659,10 +695,180 @@
         api('/api/agree', { comment: c.id, on: on }).then(function (r) { c.agrees = r.agrees; n.textContent = 'わかる ' + r.agrees; })
           .catch(function (e) { toast(e.message, true); loadVoices(); }).finally(function () { ag.disabled = false; });
       };
-      m.appendChild(ag);
-      v.appendChild(m);
+      if (!c.hidden) {
+        m.appendChild(ag);
+        v.appendChild(m);
+        // 古い受け取り役を使っている間は未対応のボタンを出さない。
+        if (typeof c.replies === 'number') community(v, m, c);
+      }
+      if (S.me && S.me.admin) {
+        var controls = opButtons([
+          [c.reply || c.state ? '公式回答を編集' : '公式回答を書く', function () { replyBox(v, c); }],
+          [c.hidden ? '戻す' : '非表示', function () { act('/api/hide', { kind: 'comment', id: c.id, hidden: !c.hidden }, function () { load(); loadVoices(); }); }]
+        ]);
+        if (!c.hidden && typeof c.replies === 'number' && (c.staff || c.reply)) {
+          var pin = action('ik-pin', c.pinnedAt ? '固定を解除' : '先頭に固定', function () {
+            pin.disabled = true;
+            api('/api/comment/pin', {comment:c.id, on:!c.pinnedAt}).then(function () {
+              toast(c.pinnedAt ? '固定を解除しました。' : 'この遊びの先頭に固定しました。');
+              if (v.isConnected) loadVoices();
+            }).catch(function (e) { pin.disabled = false; toast(e.message, true); });
+          });
+          pin.setAttribute('aria-pressed', String(!!c.pinnedAt));
+          controls.insertBefore(pin, controls.lastChild);
+        }
+        v.appendChild(controls);
+      }
       box.appendChild(v);
     });
+  }
+
+  // 公式の返事は常に声の直下。会話は開いたときだけ取得する。
+  function community(card, actions, c) {
+    var group = el('section', 'ik-conversation'), stream = el('div', 'ik-messages');
+    var note = el('p', 'ik-thread-note'), pending = false, loaded = false;
+    group.id = 'conversation-' + c.id;
+    group.hidden = true;
+    group.setAttribute('aria-label', 'みんなの返信');
+    note.setAttribute('role', 'status');
+    var more = action('ik-earlier', '前の返信を読む', function () { read(Number(stream.firstElementChild.dataset.reply)); });
+    more.hidden = true;
+    var show = action('ik-show-replies', '', function () { toggle(group.hidden); });
+    var compose = action('ik-respond', '返信する', function () {
+      toggle(true);
+      if (!form) makeForm();
+      form.hidden = false;
+      var field = form.querySelector('textarea,button');
+      field.focus({preventScroll:true});
+      form.scrollIntoView({block:'nearest', behavior:'instant'});
+    });
+    function label() {
+      show.textContent = group.hidden ? '返信 ' + c.replies + '件' : '閉じる';
+      show.setAttribute('aria-label', group.hidden ? '返信' + c.replies + '件を読む' : '返信を閉じる');
+      show.hidden = !c.replies && group.hidden;
+      show.setAttribute('aria-expanded', String(!group.hidden));
+    }
+    function toggle(open) {
+      group.hidden = !open;
+      label();
+      if (open && !loaded && c.replies) read();
+    }
+    label();
+    show.setAttribute('aria-controls', group.id);
+    compose.setAttribute('aria-controls', group.id);
+    compose.prepend(svg(line('M10 6l-7 6 7 6v-4c6 0 9 1 11 5-1-7-4-10-11-10z')));
+    actions.appendChild(show);
+    if (!S.closed) actions.appendChild(compose);
+    group.append(more, stream, note);
+    card.appendChild(group);
+    function message(r) {
+      var item = el('article', 'ik-message' + (r.hidden ? ' hidden-reply' : ''));
+      item.dataset.reply = r.id;
+      item.append(authorLine(r), el('p', null, r.body));
+      if (S.me && S.me.admin) {
+        var hide = action('ik-moderate', r.hidden ? '返信を戻す' : '返信を非表示', function () {
+          hide.disabled = true;
+          api('/api/hide', {kind:'reply', id:r.id, hidden:!r.hidden}).then(function () {
+            r.hidden = !r.hidden;
+            item.replaceWith(message(r));
+            toast(r.hidden ? '返信を非表示にしました。' : '返信を戻しました。');
+          }).catch(function (e) { hide.disabled = false; toast(e.message, true); });
+        });
+        item.appendChild(hide);
+      }
+      return item;
+    }
+    function read(before) {
+      if (pending) return;
+      pending = true;
+      more.disabled = true;
+      note.textContent = '返信を読み込み中…';
+      api('/api/comment/replies?comment=' + c.id + (before ? '&before=' + before : '')).then(function (page) {
+        var frag = document.createDocumentFragment();
+        page.replies.forEach(function (r) {
+          if (!stream.querySelector('[data-reply="' + r.id + '"]')) frag.appendChild(message(r));
+        });
+        stream.prepend(frag);
+        loaded = true;
+        more.hidden = !page.more;
+        note.textContent = stream.children.length ? '' : '表示できる返信はありません。';
+      }).catch(function () {
+        note.replaceChildren(action('ik-retry', '返信を読み直す', function () { read(before); }));
+      }).finally(function () { pending = false; more.disabled = false; });
+    }
+    var form;
+    function makeForm() {
+      form = el('form', 'ik-member-form');
+      group.appendChild(form);
+      if (!S.me) {
+        var loginBtn = discordBtn();
+        loginBtn.onclick = function () {
+          sessionStorage.setItem('iken_view', 'voice/' + sheet.id + '/' + c.id);
+          location.href = API + '/auth/login?back=' + encodeURIComponent(location.origin + location.pathname + location.search);
+        };
+        form.append(el('p', null, '返信するには灯原の Discord でログインしてください。'), loginBtn);
+        return;
+      }
+      var ta = el('textarea', 'ik-in'), counter = el('small'), head = el('label');
+      ta.id = 'ik-reply-' + c.id;
+      ta.rows = 3;
+      ta.maxLength = 400;
+      ta.required = true;
+      ta.placeholder = '思ったことや、自分の体験を書こう';
+      ta.value = replyDrafts.get(c.id) || '';
+      head.htmlFor = ta.id;
+      head.append('この声に返信', counter);
+      var send = el('button', 'ik-go', '返信を送る'), footer = el('div', 'ik-sendline');
+      var status = el('p', 'ik-thread-note');
+      status.setAttribute('role', 'status');
+      var cancel = action('ik-cancel', 'やめる', function () {
+        form.hidden = true;
+        if (!c.replies) toggle(false);
+        compose.focus({preventScroll:true});
+      });
+      send.type = 'submit';
+      footer.append(cancel, send);
+      form.append(head, ta, anonSwitch(), footer, status);
+      ta.oninput = function () {
+        if (ta.value) replyDrafts.set(c.id, ta.value); else replyDrafts.delete(c.id);
+        var size = Array.from(ta.value).length;
+        counter.textContent = size + ' / 200';
+        counter.classList.toggle('over', size > 200);
+        send.disabled = !ta.value.trim() || size > 200;
+        status.textContent = '';
+      };
+      ta.oninput();
+      form.onsubmit = function (e) {
+        e.preventDefault();
+        if (send.disabled) return;
+        var anon = form.elements.anon;
+        ta.readOnly = cancel.disabled = send.disabled = anon.disabled = true;
+        send.textContent = '送信中…';
+        status.textContent = '';
+        api('/api/comment/reply', {comment:c.id, body:ta.value, anon:anon.checked}).then(function (r) {
+          if (!stream.querySelector('[data-reply="' + r.reply.id + '"]')) stream.appendChild(message(r.reply));
+          c.replies++;
+          if (loaded) note.textContent = '';
+          loaded = loaded || c.replies === 1;
+          label();
+          ta.value = '';
+          ta.oninput();
+          form.hidden = true;
+          if (stream.isConnected && !group.hidden) {
+            stream.lastElementChild.tabIndex = -1;
+            stream.lastElementChild.focus({preventScroll:true});
+            stream.lastElementChild.scrollIntoView({block:'nearest'});
+          }
+          toast('返信しました。');
+        }).catch(function (e) {
+          status.textContent = '送信できませんでした。' + e.message;
+          send.disabled = false;
+        }).finally(function () {
+          ta.readOnly = cancel.disabled = anon.disabled = false;
+          send.textContent = '返信を送る';
+        });
+      };
+    }
   }
 
   // 運営だけ：声への返事（よい所はお礼、困った所・こうしてほしいは進みも）
@@ -671,6 +877,10 @@
     if (old) { old.remove(); return; }
     var fm = el('form', 'ik-replyform');
     var ta = el('textarea'); ta.maxLength = 200; ta.rows = 2; ta.value = c.reply || '';
+    var title = el('label', null, '運営からの返事');
+    ta.id = 'official-' + c.id;
+    title.htmlFor = ta.id;
+    fm.appendChild(title);
     ta.placeholder = c.kind === 'good' ? '例：うれしいです。これからも灯りを足していきます' : '例：次の入れかえで、〇〇を分かりやすくします';
     fm.appendChild(ta);
     var row = el('div', 'ik-replyrow');
@@ -683,10 +893,10 @@
       sel.setAttribute('aria-label', '進み');
       row.appendChild(sel);
     }
-    var go = el('button', 'ik-go sm', '返事する'); go.type = 'submit'; row.appendChild(go);
+    var go = el('button', 'ik-go sm', '公式回答を保存'); go.type = 'submit'; row.appendChild(go);
     if (c.reply || c.state) {
-      var del = el('button', 'ik-ghost sm', '消す'); del.type = 'button';
-      del.onclick = function () { act('/api/comment/answer', { comment: c.id, reply: '', state: '', clear: true }, function () { load(); loadVoices(); }); };
+      var del = el('button', 'ik-ghost sm', '回答を消す'); del.type = 'button';
+      del.onclick = function () { if (!confirm('運営の返事と進みを消しますか？')) return; act('/api/comment/answer', { comment: c.id, reply: '', state: '', clear: true }, function () { load(); loadVoices(); }); };
       row.appendChild(del);
     }
     fm.appendChild(row);
@@ -698,7 +908,8 @@
         .catch(function (er) { toast(er.message, true); go.disabled = false; });
     };
     v.appendChild(fm);
-    ta.focus();
+    ta.focus({preventScroll:true});
+    fm.scrollIntoView({block:'nearest'});
   }
 
   function writeBox(f) {
@@ -1053,6 +1264,8 @@
   }
   setupCompose();
   load().then(function () {
+    var ref = /^#voice\/([a-zA-Z0-9_-]+)\/([0-9]+)$/.exec(location.hash);
+    if (S && ref && S.features.some(function (f) { return f.id === ref[1]; })) openSheet(ref[1], false, Number(ref[2]));
     if (S && location.hash === '#' + view && !scrollY) $('.ik-bar').scrollIntoView({block:'start', behavior:'instant'});
   });
   // ほかの人の★や案も、ときどき取りこむ（開いているあいだ・1分ごと）
