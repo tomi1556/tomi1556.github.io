@@ -3500,3 +3500,9 @@ main #join .tab small{color:#d2dbef}
   main #join .tab{gap:5px}
   .topics-links a{font-size:13px;padding:0 7px}
 }
+
+/* トップ：3D の空が出るまでは、これまでの絵（空・星・月・町）を出さない。
+   使えない端末（.nogl）と、hero.js が届かないとき（4 秒後）だけ見せる。 */
+html.js .hero-top:not(.webgl):not(.nogl){background:#05070F}
+html.js .hero-top:not(.webgl):not(.nogl) :is(.sky,.stars,.moon,.scene){visibility:hidden;animation:gl-wait 0s 4s forwards}
+@keyframes gl-wait{to{visibility:visible}}
