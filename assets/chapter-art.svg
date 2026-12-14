@@ -460,6 +460,16 @@
 <path fill="#fff1bd" d="M230 87h5v5h-5z"/>
 <path fill="#fff2b6" d="M98 24h3v3h-3z"/>
 <path fill="#ffc977" d="M195 80h3v3h-3z"/></g>
+<g id="moyooshi">
+<use href="#rock" transform="translate(0 0) scale(1)"/><radialGradient id="fog-moyooshi"><stop stop-color="#ffb347" stop-opacity=".60"/><stop offset="1" stop-color="#ffb347" stop-opacity="0"/></radialGradient><circle cx="140" cy="89" r="98" fill="url(#fog-moyooshi)"/>
+<path fill="#5e4357" d="M86 30h5v96h-5z"/><path fill="#5e4357" d="M190 30h5v96h-5z"/>
+<path fill="#3a2f4f" d="M88 34q52 22 104 0v4q-52 22-104 0z"/>
+<path fill="#ff8a5c" d="M100 42h9l-4.5 13z"/><path fill="#ffd36e" d="M118 47h9l-4.5 13z"/><path fill="#7fd6b0" d="M136 49h9l-4.5 13z"/><path fill="#ffd36e" d="M154 47h9l-4.5 13z"/><path fill="#ff8a5c" d="M172 42h9l-4.5 13z"/>
+<use href="#lamp" transform="translate(-6 40) scale(0.72)"/>
+<g transform="translate(286 40) scale(-0.72 0.72)"><use href="#lamp"/></g>
+<use href="#spark" transform="translate(70 40) scale(0.7)"/>
+<use href="#spark" transform="translate(210 54) scale(0.55)"/>
+<path fill="#fff1bd" d="M140 22h4v4h-4z"/><path fill="#ffdc8a" d="M60 86h4v4h-4z"/><path fill="#ffc977" d="M225 92h3v3h-3z"/></g>
 <g id="naoshi">
 <use href="#rock" transform="translate(0 0) scale(1)"/><radialGradient id="fog-naoshi"><stop stop-color="#ff7445" stop-opacity=".60"/><stop offset="1" stop-color="#ff7445" stop-opacity="0"/></radialGradient><circle cx="140" cy="89" r="98" fill="url(#fog-naoshi)"/>
 <use href="#stand" transform="translate(0 0) scale(1)"/>
