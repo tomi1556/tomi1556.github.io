@@ -1,0 +1,132 @@
+/* 灯原だけの遊び。閉じた状態でも章の内容を短く伝える。 */
+.og .discover{
+  --shine:color-mix(in srgb,var(--glint) 22%,transparent);
+  border:1px solid #c2d1ff26;border-radius:19px;overflow:hidden;margin:14px auto 0;
+  box-shadow:0 10px 28px #080a1944;background:#10192e;color:#f6f7ff;
+}
+.og .discover[open]{padding-bottom:0;border-color:var(--shine)}
+.og .discover summary{
+  position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) 36% auto;
+  padding:14px 3%;min-height:152px;gap:16px;line-height:1.5;
+  background:radial-gradient(ellipse at 76% 95%,var(--shine),transparent 64%),linear-gradient(120deg,#191f35,#161d33);
+}
+.discover summary strong{display:block;color:#fff8e7;font:400 clamp(20px,2.1vw,28px)/1.45 var(--disp);text-shadow:0 2px 8px #0c112a}
+.discover summary small{display:block;font-size:15px;line-height:1.7;color:#d1dbed;font-weight:500;margin-top:8px}
+.og .discover summary::after{
+  width:38px;height:38px;margin:0;border:1px solid #eff2ff42;border-radius:50%;transform:none;
+  background:linear-gradient(var(--glint),var(--glint)) center/14px 2px no-repeat,
+             linear-gradient(var(--glint),var(--glint)) center/2px 14px no-repeat,#0c102044;
+}
+.og .discover[open] summary::after{transform:rotate(180deg);background-size:14px 2px,0 0}
+.og .discover summary:focus-visible{outline-offset:-5px}
+.discover summary:is(:hover,:focus-visible) strong{color:color-mix(in srgb,var(--glint) 50%,white)}
+.trail{position:relative;display:flex;justify-content:center;align-items:center;height:124px;pointer-events:none}
+.trail::before{
+  content:"";position:absolute;inset:0;z-index:-1;
+  background:radial-gradient(circle at 40% 40%,#ffeaac 1px,transparent 2px) 0 0 / 113px 87px,
+             radial-gradient(circle at 66% 23%,#fff7d5 1px,transparent 2px) 0 0 / 89px 71px;
+}
+.trail-art{position:absolute;width:40%;height:auto;max-height:105px;object-fit:contain;filter:drop-shadow(0 10px 8px #0a0e2455)}
+.trail-art:first-child{left:0;top:0}
+.trail-art:last-child{right:0;top:0}
+.trail-art:nth-child(2){z-index:1;width:46%;max-height:132px;bottom:-7px}
+.discover-body{padding:24px 3% 27px}
+.discover-body p,.compare-grid caption{font-size:15px;line-height:1.8;color:#cdd7eb;text-align:left}
+.discover-body p{margin-top:15px}
+.discover-body p b,.discover-body a:hover b{color:var(--amber-hi)}
+.discover-body p a{display:inline-block;color:var(--amber-hi);text-underline-offset:.25em}
+.discover-body h3{font:400 clamp(19px,2vw,25px)/1.55 var(--disp);color:#fff2d9}
+.stat-grid,.shared-play,.device-links{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.discover-body :is(.stat-grid,.shared-play,.device-links) a{
+  display:flex;align-items:center;color:#eff4ff;border:1px solid #bacbff24;background:#19243d;border-radius:14px;
+  line-height:1.6;font-size:14px;padding:16px;gap:12px;text-decoration:none;
+}
+.discover-body .stat-grid a{
+  position:relative;isolation:isolate;overflow:hidden;display:block;padding:20px;
+  background:radial-gradient(ellipse at 90% 0%,color-mix(in srgb,var(--glint) 18%,transparent),transparent 76%),#1a233a;
+}
+.stat-art{position:absolute;right:2%;top:0;width:42%;height:105px;z-index:-1}
+.stat-grid b{font-size:15px}
+.stat-grid strong{display:block;color:var(--glint);font:400 clamp(32px,3.2vw,46px)/1.35 var(--disp);margin:0 0 10px}
+.stat-grid strong small{font:700 16px var(--body);margin-left:6px}
+.stat-grid span,.shared-play span{color:#d0d9ee}
+.stat-grid b::after,.compare-grid b::after,.shared-play b::after,.device-links a::after{content:"";display:inline-block;width:6px;height:6px;border:solid var(--glint);border-width:2px 2px 0 0;transform:rotate(45deg);margin:0 3px 2px 9px}
+.discover-body :is(.stat-grid,.shared-play,.device-links) a:is(:hover,:focus-visible){border-color:var(--glint)}
+.compare-grid{width:100%;border-collapse:collapse;line-height:1.65;text-align:left;font-size:15px;color:#d7e0f0}
+.compare-grid caption{padding-bottom:14px;font-size:14px}
+.compare-grid :is(th,td){border-bottom:1px solid #dee3ff21;padding:14px 12px}
+.compare-grid thead{background:#202b42}
+.compare-grid th{color:white}
+.compare-grid th:first-child{width:15%}
+.compare-grid tr>:last-child{width:43%;background:#ffbc4610;padding:0}
+.compare-grid thead th:last-child{color:#ffe5ae;background:#553b31;padding:12px 18px}
+.compare-grid a{display:block;padding:14px 18px;color:#ffeece;text-decoration:none}
+.compare-grid a:hover{background:#ffcf6a12}
+.compare-grid a:focus-visible{outline-offset:-4px}
+.compare-grid b{--glint:#ffce6c;display:block;font-size:16px;color:#ffda8b;margin-bottom:3px}
+.shared-play{margin:20px 0 32px}
+.play-art{width:25%;min-width:54px;flex:none}
+.shared-play b,.device-links small{display:block}
+.shared-play b{font-size:17px;color:#fff8e7}
+.device-links{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px}
+.device-links a::after{margin-left:auto;flex:none}
+.device-links svg{flex:none}
+.device-links small{font-size:13px;color:#c3d2ed}
+@media(max-width:1000px){
+  .stat-grid,.shared-play,.device-links{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .og .discover summary{grid-template-columns:minmax(0,1fr) 29% auto;gap:10px}
+  .trail{height:86px}
+}
+@media(max-width:760px){
+  .og .discover{border-radius:16px;margin-top:10px}
+  .og .discover summary{grid-template-columns:minmax(0,1fr) 27%;min-height:134px;padding:17px 16px;gap:6px}
+  .og .discover summary::after{position:absolute;right:14px;top:14px;width:25px;height:25px;background-size:11px 2px,2px 11px}
+  .discover summary strong{font-size:clamp(17px,4.6vw,22px);text-wrap:balance}
+  .discover summary small{font-size:13px}
+  .trail{height:82px;align-self:end}
+  .trail-art:not(:nth-child(2)){display:none}
+  .trail-art:nth-child(2){width:132%;max-width:142px;bottom:-5px;max-height:89px}
+  .discover-body{padding:17px 14px}
+  .discover-body h3{font-size:18px}
+  .discover-body p{font-size:14px}
+  .compare-grid,.compare-grid tbody{display:block;min-width:0}
+  .compare-grid caption{display:block;font-size:13px}
+  .compare-grid thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  .compare-grid tr{display:grid;word-break:normal;grid-template-columns:repeat(2,minmax(0,1fr));background:#19243b;border:1px solid #ffffff16;border-radius:12px;overflow:hidden}
+  .compare-grid tr+tr{margin-top:12px}
+  .compare-grid :is(td,th){border:0;padding:10px 12px;font-size:14px}
+  .compare-grid tr th:first-child{grid-column:1/-1;width:auto;padding-bottom:0;font-size:17px}
+  .compare-grid td[data-label]::before{display:block;content:attr(data-label);color:#acbfe4;font-size:12px;font-weight:700}
+  .compare-grid tr td:last-child{grid-column:1/-1;width:auto;background:linear-gradient(110deg,#533933,#342b38)}
+  .compare-grid a{padding:10px 12px 14px}
+  .compare-grid b::before{content:"灯原　";font-size:12px}
+  .compare-grid b{font-size:15px}
+}
+@media(max-width:580px){
+  .stat-grid,.device-links,.shared-play{gap:8px}
+  .shared-play{grid-template-columns:1fr}
+  .play-art{width:59px}
+  .discover-body :is(.shared-play,.device-links) a{padding:11px;gap:10px}
+  .discover-body .device-links a{position:relative;display:block}
+  .device-links a::after{position:absolute;right:11px;top:17px}
+  .device-links svg{display:block;margin-bottom:6px}
+  .discover-body .stat-grid a{padding:12px}
+  .stat-grid b{font-size:13px}
+  .stat-grid strong{font-size:26px;margin:6px 0}
+  .stat-grid strong small{font-size:12px;margin-left:2px}
+  .stat-grid span{font-size:13px;line-height:1.55;display:block}
+  .stat-art{width:50%;height:52px;right:0;top:-3px}
+  .stat-grid b::after{display:none}
+}
+@media(max-width:458px){
+  .stat-grid{grid-template-columns:1fr}
+  .discover-body .stat-grid a{padding-right:36%}
+  .stat-grid b::after{display:inline-block}
+  .stat-art{right:0;top:50%;transform:translateY(-50%);height:auto;width:37%}
+}
+@media(prefers-reduced-motion:no-preference) and (hover:hover){
+  .trail-art,.stat-art,.play-art{transition:translate .4s var(--ease-out)}
+  summary:hover .trail-art,.discover-body a:hover :is(.stat-art,.play-art){translate:0 -4px}
+  summary:hover .trail-art:nth-child(2){transition-delay:.06s}
+  summary:hover .trail-art:last-child{transition-delay:.12s}
+}

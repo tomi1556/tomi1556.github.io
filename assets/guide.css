@@ -1,0 +1,75 @@
+/* 章の表紙。右の小さなカードからは本文の該当箇所へ直接進める。 */
+.isle-set,.isle-pair,.guide-refs{display:grid;gap:12px 18px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.isle-set{grid-template-columns:minmax(0,1.48fr) minmax(0,1fr)}
+.isle-set>.isle{grid-row:span 2}
+.isle-pair{gap:18px}
+.isle-pair>.isle:only-child{grid-column:1/-1;width:100%;max-width:660px;justify-self:center}
+.isle-set+.isle-pair{margin-top:18px}
+.field-guide .isle-set{margin:24px 0 16px}
+.ch-hero.field-guide .isle-set{margin:12px 0 0}
+.field-guide.hero .phead{padding-block:clamp(16px,3vw,40px) clamp(52px,6vw,99px)}
+.field-index .wrap{max-width:1160px}
+.isle-group{margin-top:48px}
+.isle-group h3{font:400 clamp(20px,2vw,26px)/1.5 var(--disp);color:#fff2cf;display:flex;align-items:center;gap:16px;margin:0 0 20px}
+.isle-group h3::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,#f4c68066,#f4c6800b)}
+.isle-group:target h3{color:var(--amber-hi)}
+.isle{
+  --tone:color-mix(in srgb,var(--c) 19%,#101830);
+  position:relative;isolation:isolate;display:flex;flex-direction:column;align-items:start;justify-content:center;
+  overflow:hidden;min-width:0;border-radius:18px;line-height:1.5;padding:30px 5% 32px;text-decoration:none;
+  background:radial-gradient(ellipse at 80% 75%,color-mix(in srgb,var(--c) 17%,transparent),transparent 60%),
+             linear-gradient(115deg,#171b31,var(--tone) 68%,#181a32);
+  box-shadow:inset 0 1px #fff2ce29,inset 0 0 0 1px #e1e7ff12,0 10px 24px #06091c44;
+  color:#fff8e5;text-shadow:0 2px 7px #05091f;
+}
+.isle-lantern{background:radial-gradient(ellipse at 80% 86%,#84483788,transparent 60%),linear-gradient(116deg,#201e32,#422836 65%,#201d39)}
+.isle-art{position:absolute;z-index:-1;right:0;top:49%;width:48%;height:auto;max-height:100%;object-fit:contain;transform:translateY(-50%);pointer-events:none}
+.isle small{font-size:13px;font-weight:700;color:color-mix(in srgb,var(--c) 50%,white);letter-spacing:.06em}
+.isle-lantern small{color:#ffda90}
+.isle>:is(small,strong,h1,span){max-width:56%;word-break:normal;text-wrap:pretty}
+.isle strong,.isle h1{font:400 clamp(26px,3vw,38px)/1.45 var(--disp);color:#fff8e5;margin:7px 0 4px}
+.isle-pair strong{font-size:clamp(23px,2.4vw,31px)}
+.isle>span{font-size:15px;color:#f0edf7;font-weight:500;line-height:1.7}
+.isle b{display:inline-flex;align-items:center;gap:16px;margin-top:20px;border-radius:9px;background:linear-gradient(#ffe4a2,#ffc35c);
+  padding:12px 19px;font-size:16px;color:#302015;box-shadow:0 3px 0 #ae6b31,0 8px 20px #e9a44020;text-shadow:none}
+.isle b::after{content:"";width:8px;height:8px;border:solid;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.ch-hero .isle b::after{transform:translateY(-2px) rotate(135deg)}
+.isle-pair b{padding:9px 15px;font-size:15px}
+.pager-s .isle b{margin-top:16px;color:#ffdc91;background:none;box-shadow:none;padding:0}
+.isle:is(:hover,:focus-visible){box-shadow:inset 0 0 0 1px var(--c),0 12px 32px #02091e66}
+.isle:active b{translate:0 2px}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+  .isle,.isle-art,.isle b::after{transition:transform .36s var(--ease-out),translate .36s var(--ease-out),box-shadow .3s}
+  .isle:hover .isle-art{transform:translateY(-52%) scale(1.035)}
+  .isle:hover b::after{translate:4px}
+  .ch-hero .isle:hover b::after{translate:0 3px}
+}
+@media(max-width:960px){
+  .isle-set,.isle-pair{gap:12px}
+  .isle-set+.isle-pair{margin-top:12px}
+  .isle{padding:22px 4.5% 24px}
+  .isle b{font-size:14px;padding:11px 14px;gap:12px;margin-top:16px}
+  .isle-art{width:46%;right:0}
+  .isle>span{font-size:14px}
+}
+@media(max-width:760px){
+  .isle-set,.isle-pair,.guide-refs{grid-template-columns:1fr;gap:10px}
+  .isle-set>.isle{grid-row:auto}
+  .field-guide .isle-set{margin:16px 0 12px}
+  .isle-group{margin-top:32px}
+  .isle-group h3{margin-bottom:14px}
+  .isle{padding:20px 5% 23px;min-height:182px}
+  .isle-art{right:0;width:47%;max-width:268px}
+  .isle strong,.isle h1{font-size:clamp(21px,6.35vw,30px)}
+  .isle small{font-size:12px}
+  .isle>:is(small,strong,h1,span){max-width:58%}
+  .ch-hero .isle>span{max-width:62%}
+  .ch-hero .isle-art{right:0;width:42%}
+  .isle-lantern strong{font-size:clamp(25px,7.3vw,32px)}
+  .isle-group .isle small{letter-spacing:.02em}
+}
+@media(max-width:370px){
+  .isle small{letter-spacing:0}
+  .isle>span{font-size:13px}
+  .isle b{padding:10px;gap:8px}
+}
