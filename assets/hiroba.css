@@ -384,3 +384,18 @@ textarea.hb-in{min-height:120px;resize:vertical;line-height:1.7}
 
 /* 声への運営の返事（12/14） */
 .hb-reply{margin:4px 0 2px;padding-left:10px;border-left:2px solid var(--amber);color:var(--amber-hi);font-size:13.5px}
+
+/* Discord の DM での知らせ（12/14） */
+.hb-dm{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:12px 0;padding:14px 16px;border:1px solid var(--line-blue);border-radius:12px;background:rgba(20,26,44,.55);transition:border-color .25s,background .25s}
+.hb-dm.on{border-color:rgba(242,181,68,.45);background:rgba(242,181,68,.06)}
+.hb-dm b{display:block;color:var(--paper)}
+.hb-dm small{display:block;margin-top:2px;color:var(--mu);font-size:13px;line-height:1.5}
+.hb-sw{flex:none;position:relative;width:52px;height:30px;border-radius:99px;border:1px solid var(--line-blue);background:#1a2035;cursor:pointer;transition:background .25s,border-color .25s}
+.hb-sw i{position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:var(--mu);transition:transform .25s cubic-bezier(.3,1.4,.5,1),background .25s,box-shadow .25s}
+.hb-sw[aria-checked="true"]{background:rgba(242,181,68,.25);border-color:var(--amber)}
+.hb-sw[aria-checked="true"] i{transform:translateX(22px);background:var(--amber);box-shadow:0 0 12px rgba(242,181,68,.7)}
+.hb-sw:focus-visible{outline:2px solid var(--amber-hi);outline-offset:3px}
+.hb-sw:disabled{opacity:.6;cursor:wait}
+.hb-to{color:inherit;text-decoration:none}
+.hb-to:hover{color:var(--amber-hi);text-decoration:underline}
+@media (prefers-reduced-motion:reduce){.hb-sw,.hb-sw i,.hb-dm{transition:none}}
