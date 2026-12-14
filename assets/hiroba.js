@@ -41,7 +41,7 @@
     });
   }
   function login() { location.href = API + '/auth/login?back=' + encodeURIComponent(location.origin + location.pathname + location.search); }
-  function logout() { localStorage.removeItem(KEY); location.reload(); }
+  function logout() { localStorage.removeItem(KEY); sessionStorage.removeItem('iken_draft'); sessionStorage.removeItem('fg_draft'); location.reload(); }
 
   // ───────── 小さな道具 ─────────
   function el(tag, cls, text) {
@@ -229,7 +229,7 @@
       b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#discord-logo"/></svg>';
       b.appendChild(el('span', null, 'Discord でログイン'));
       b.addEventListener('click', login);
-      add(box, add(el('div', 'hb-me-l'), el('b', null, 'ログインすると'), el('span', null, note || '問いに答える・自分の帳面を見る ができます。')), b);
+      add(box, add(el('div', 'hb-me-l'), el('b', null, 'ログインすると'), el('span', null, note || '運営の問いに回答でき、自分の帳面を開けます。')), b);
       return;
     }
     var out = el('button', 'hb-btn ghost sm');
@@ -247,23 +247,12 @@
     who.then(function (d) {
       ME = d && d.me;
       meBar(ME);
-      var k = $('[data-k="techo"]');
-      if (d && k) k.textContent = 'お礼 ' + d.rewards.length + '・灯り ' + d.reacts;
+
       loadPolls();
       loadRoad();
     });
-    $$('.hb-door').forEach(function (n) { n.addEventListener('pointermove', function (e) { var r = n.getBoundingClientRect(); n.style.setProperty('--mx', e.clientX - r.left + 'px'); n.style.setProperty('--my', e.clientY - r.top + 'px'); }); });
-    reveal($$('.hb-door'), true);
     reveal($$('.hb-tier'));
     trail();
-    api('/api/state').then(function (s) {
-      var k = $('[data-k="iken"]');
-      if (k) k.textContent = '声 ' + s.voices + '・案 ' + s.ideas.length;
-    }, function () {});
-    api('/api/bugs').then(function (b) {
-      var k = $('[data-k="fuguai"]');
-      if (k) k.textContent = '動いている ' + b.counts.open + '・直った ' + b.counts.fixed;
-    }, function () {});
     loadWorld();
     api('/api/wall').then(function (w) {
       var box = $('[data-wall]');
@@ -348,6 +337,7 @@
           var b = el('button', 'hb-opt' + (p.mine === i ? ' mine' : '') + (p.counts && p.counts[i] === max && p.total ? ' top' : ''));
           b.type = 'button';
           b.disabled = !p.open;
+          b.setAttribute('aria-pressed', p.mine === i ? 'true' : 'false');
           var fill = el('i', 'hb-opt-fill');
           add(b, fill, el('span', null, o));
           if (p.counts) {
@@ -359,7 +349,9 @@
             if (!token()) { login(); return; }
             var br = b.getBoundingClientRect();
             embers(ev.clientX || br.left + 40, ev.clientY || br.top + br.height / 2);
-            api('/api/vote', { poll: p.id, choice: i }).then(function () { toast(p.mine == null ? '答えました。' : '選び直しました。'); loadPolls(); }, function (e) { toast(e.message, true); });
+            if (p.pending) return;
+            p.pending = true;
+            api('/api/vote', { poll: p.id, choice: i }).then(function () { toast(p.mine == null ? '答えました。' : '選び直しました。'); loadPolls(); }, function (e) { p.pending = false; toast(e.message, true); });
           });
           ul.appendChild(b);
         });
@@ -408,8 +400,6 @@
     api('/api/roadmap').then(function (d) {
       var box = $('[data-road]');
       box.textContent = '';
-      var k = $('[data-k="ayumi"]');
-      if (k) k.textContent = '入った ' + d.ideas.filter(function (i) { return i.stage === 'done'; }).length + '・進行中 ' + d.ideas.filter(function (i) { return i.stage !== 'done'; }).length;
       d.stages.forEach(function (st, si) {
         var col = el('div', 'hb-col st-' + st);
         var list = d.ideas.filter(function (i) { return i.stage === st; });
