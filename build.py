@@ -604,7 +604,7 @@ def original():
 
 
 index = f'''<div class="hero hero-top" style="min-height:min(900px,100svh)">
-  <div class="sky"></div><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div><div class="dusk" aria-hidden="true"></div>
+  <div class="sky"></div><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div>
   <div class="wrap hero-body" id="content">
     <div class="hero-news">
       <a href="#season" class="chip"><i></i><span>シーズン1「灯ノ海」</span><b data-season-short>{"開催中" if _SEASON_LIVE else "11月7日（土）18:00 開幕"}</b></a>

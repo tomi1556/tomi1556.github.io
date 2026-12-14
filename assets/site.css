@@ -98,8 +98,6 @@ p,li,td,summary{text-wrap:pretty}
 /* 夜空 */
 .hero{position:relative;overflow:hidden;display:flex;flex-direction:column;isolation:isolate;z-index:5}
 .sky{position:absolute;inset:0;z-index:-3;background:linear-gradient(180deg,#070E20 0%,var(--night2) 52%,#2B3E6A 100%)}
-.dusk{position:absolute;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,#363C6C 0%,#97586E 55%,#E39E5A 100%);animation:dusk 2.6s .2s ease-in forwards}
-@keyframes dusk{to{opacity:0;visibility:hidden}}
 .stars{position:absolute;inset:0;z-index:-2;pointer-events:none}
 .star{position:absolute;background:var(--paper);opacity:0;animation:starIn 1s ease forwards,twinkle 3s ease-in-out infinite}
 @keyframes starIn{to{opacity:.85}}
@@ -1341,7 +1339,7 @@ body.qs-open{overflow:hidden}
 /* ═════════ トップの開幕（WebGL） ═════════ */
 .gl-cv{position:absolute;inset:0;width:100%;height:100%;z-index:-1;display:block;background:#05070F}
 .hero-top.webgl{background:#05070F}
-.hero-top.webgl .sky,.hero-top.webgl .stars,.hero-top.webgl .moon,.hero-top.webgl .dusk{display:none}
+.hero-top.webgl .sky,.hero-top.webgl .stars,.hero-top.webgl .moon{display:none}
 .hero-top.webgl .scene{visibility:hidden;animation:none}
 /* 題字の読みやすさ（左と上を少し暗く） */
 .hero-top.webgl .hero-body::before{content:'';position:absolute;z-index:-1;pointer-events:none;inset:-60px -10vw -60px -50vw;background:radial-gradient(ellipse 62% 66% at 36% 52%,rgba(3,5,14,.82) 0%,rgba(3,5,14,.55) 50%,rgba(3,5,14,0) 100%)}
