@@ -508,7 +508,12 @@
         tags.appendChild(el('span', 'hb-tag k-' + v.kind, KIND[v.kind] || ''));
         if (v.anon) tags.appendChild(el('span', 'hb-tag', '名を伏せて'));
         if (v.hidden) tags.appendChild(el('span', 'hb-tag err', '隠された'));
-        vl.appendChild(add(a, add(el('div'), el('b', null, v.featName), el('p', null, v.body), el('small', null, ago(v.at) + '・わかる ' + v.agrees)), tags));
+        var VST = { look: '考えています', plan: '直します', done: '改善しました', keep: 'このままにします' };
+        if (v.state) tags.appendChild(el('span', 'hb-tag' + (v.state === 'done' ? ' ok' : ''), VST[v.state] || ''));
+        var inner = add(el('div'), el('b', null, v.featName), el('p', null, v.body));
+        if (v.reply) inner.appendChild(el('p', 'hb-reply', '運営より：' + v.reply));
+        inner.appendChild(el('small', null, ago(v.at) + '・わかる ' + v.agrees));
+        vl.appendChild(add(a, inner, tags));
       });
       box.appendChild(add(el('section', 'hb-block'), el('h2', 'disp', 'いまの機能への声'), vl));
       reveal($$('.hb-block, .hb-link, .hb-nums'));

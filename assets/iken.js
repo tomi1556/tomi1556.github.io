@@ -10,6 +10,9 @@
   var KEY = 'iken_token', ANON_KEY = 'iken_anon';
   var VIEWS = ['feat', 'new', 'ideas'];
   var KIND = { good: 'よい所', bad: '困った所', wish: 'こうしてほしい' };
+  // 困った所・こうしてほしいの進み（運営がつける）。done は「改善した」の札に移る
+  var VST = { look: '考えています', plan: '直します', done: '改善しました', keep: 'このままにします' };
+  function vtot(f) { return f.voices.good + f.voices.bad + f.voices.wish + (f.voices.done || 0); }
   var S = null; // いまの中身
   var view = 'feat', fsort = 'avg', isort = 'lights', fresh = 0;
   var drafts = Object.create(null);
@@ -361,7 +364,7 @@
 
   function sortFeats(list) {
     var base = S.features.map(function (f) { return f.id; });
-    var tot = function (f) { return f.voices.good + f.voices.bad + f.voices.wish; };
+    var tot = vtot;
     return list.slice().sort(function (a, b) {
       if (fsort === 'avg') return (b.count > 0) - (a.count > 0) || b.avg - a.avg || b.count - a.count || base.indexOf(a.id) - base.indexOf(b.id);
       if (fsort === 'voices') return tot(b) - tot(a) || b.count - a.count || base.indexOf(a.id) - base.indexOf(b.id);
@@ -504,7 +507,7 @@
     c.querySelector('.ik-score small').textContent = f.count ? f.count + '人の★' : '★を待っています';
     if (c.classList.contains('in')) paintDist(c, f, false);
     paintStars(c, f.mine);
-    var total = f.voices.good + f.voices.bad + f.voices.wish;
+    var total = vtot(f);
     c.querySelector('.ik-open').textContent = 'みんなの声 ' + total + '件';
     var add = c.querySelector('.ik-add');
     if (add) add.hidden = !!S.closed;
@@ -554,7 +557,7 @@
     var sec = el('div', 'ik-sec');
     sec.appendChild(el('h4', null, 'みんなの声'));
     var ch = el('div', 'ik-chips'); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', '声の種類');
-    [['all', 'すべて'], ['good', KIND.good], ['bad', KIND.bad], ['wish', KIND.wish]].forEach(function (k) {
+    [['all', 'すべて'], ['good', KIND.good], ['bad', KIND.bad], ['wish', KIND.wish], ['done', '改善した']].forEach(function (k) {
       var b = el('button', k[0]); b.type = 'button'; b.setAttribute('data-v', k[0]); b.textContent = k[1];
       b.appendChild(el('i')); b.setAttribute('aria-pressed', k[0] === 'all' ? 'true' : 'false');
       b.onclick = function () { sheet.kind = k[0]; $$('button', ch).forEach(function (y) { y.setAttribute('aria-pressed', y === b ? 'true' : 'false'); }); filterVoices(); };
@@ -596,8 +599,8 @@
     d.querySelector('.ik-big small').textContent = f.count ? f.count + '人がつけた★の平均' : 'まだ★がありません';
     paintDist(d.querySelector('.ik-sum'), f, !!first);
     paintStars(d, f.mine);
-    var tot = f.voices.good + f.voices.bad + f.voices.wish;
-    $$('.ik-sec .ik-chips button', d).forEach(function (y) { var k = y.getAttribute('data-v'); y.querySelector('i').textContent = k === 'all' ? tot : f.voices[k]; });
+    var tot = vtot(f);
+    $$('.ik-sec .ik-chips button', d).forEach(function (y) { var k = y.getAttribute('data-v'); y.querySelector('i').textContent = k === 'all' ? tot : (f.voices[k] || 0); });
   }
 
   var voicesCache = [];
@@ -614,17 +617,33 @@
   function filterVoices() {
     var box = $('.ik-sheet .ik-voices');
     box.textContent = '';
-    var list = voicesCache.filter(function (c) { return sheet.kind === 'all' || c.kind === sheet.kind; });
+    var list = voicesCache.filter(function (c) {
+      if (sheet.kind === 'all') return true;
+      if (sheet.kind === 'done') return c.state === 'done';
+      return c.kind === sheet.kind && c.state !== 'done';
+    });
     if (!list.length) { box.appendChild(el('p', 'ik-none', sheet.kind === 'all' ? 'まだ声はありません。最初の声をどうぞ。' : 'この種類の声は、まだありません。')); return; }
     list.forEach(function (c, i) {
-      var v = el('div', 'ik-voice ' + (c.kind || '') + (c.hidden ? ' hid' : ''));
+      var v = el('div', 'ik-voice ' + (c.kind || '') + (c.hidden ? ' hid' : '') + (c.state ? ' st-' + c.state : ''));
       v.style.animationDelay = RM ? '0s' : Math.min(i, 8) * 0.04 + 's';
-      v.appendChild(el('span', 'ik-vk', KIND[c.kind] || '声'));
+      var hd = el('div', 'ik-vh');
+      hd.appendChild(el('span', 'ik-vk', KIND[c.kind] || '声'));
+      if (c.state) hd.appendChild(el('span', 'ik-vs ' + c.state, VST[c.state]));
+      v.appendChild(hd);
       v.appendChild(el('p', 't', c.body));
+      if (c.reply) {
+        var rp = el('div', 'ik-reply');
+        rp.appendChild(el('b', null, c.kind === 'good' ? '運営より（ありがとう）' : '運営より'));
+        rp.appendChild(el('p', null, c.reply));
+        if (c.reply_at) rp.appendChild(el('small', null, ago(c.reply_at)));
+        v.appendChild(rp);
+      }
       var m = el('div', 'ik-vm');
       m.appendChild(avatar(c.by, true));
       m.appendChild(el('span', null, who(c.by) + ' ・ ' + ago(c.at) + (c.hidden ? ' ・ 隠されています' : '')));
-      if (S.me && S.me.admin) m.appendChild(opButtons([[c.hidden ? '戻す' : '隠す', function () { act('/api/hide', { kind: 'comment', id: c.id, hidden: !c.hidden }, function () { load(); loadVoices(); }); }]]));
+      if (S.me && S.me.admin) m.appendChild(opButtons([
+        [c.reply || c.state ? '返事を直す' : (c.kind === 'good' ? 'お礼を書く' : '返事する'), function () { replyBox(v, c); }],
+        [c.hidden ? '戻す' : '隠す', function () { act('/api/hide', { kind: 'comment', id: c.id, hidden: !c.hidden }, function () { load(); loadVoices(); }); }]]));
       var ag = el('button', 'ik-agree' + (c.agreed ? ' on' : ''));
       ag.type = 'button';
       ag.innerHTML = ICON.agree;
@@ -644,6 +663,42 @@
       v.appendChild(m);
       box.appendChild(v);
     });
+  }
+
+  // 運営だけ：声への返事（よい所はお礼、困った所・こうしてほしいは進みも）
+  function replyBox(v, c) {
+    var old = v.querySelector('.ik-replyform');
+    if (old) { old.remove(); return; }
+    var fm = el('form', 'ik-replyform');
+    var ta = el('textarea'); ta.maxLength = 200; ta.rows = 2; ta.value = c.reply || '';
+    ta.placeholder = c.kind === 'good' ? '例：うれしいです。これからも灯りを足していきます' : '例：次の入れかえで、〇〇を分かりやすくします';
+    fm.appendChild(ta);
+    var row = el('div', 'ik-replyrow');
+    var sel = null;
+    if (c.kind !== 'good') {
+      sel = el('select');
+      [['', '進みなし']].concat(Object.keys(VST).map(function (k) { return [k, VST[k]]; })).forEach(function (x) {
+        var o = el('option', null, x[1]); o.value = x[0]; if ((c.state || '') === x[0]) o.selected = true; sel.appendChild(o);
+      });
+      sel.setAttribute('aria-label', '進み');
+      row.appendChild(sel);
+    }
+    var go = el('button', 'ik-go sm', '返事する'); go.type = 'submit'; row.appendChild(go);
+    if (c.reply || c.state) {
+      var del = el('button', 'ik-ghost sm', '消す'); del.type = 'button';
+      del.onclick = function () { act('/api/comment/answer', { comment: c.id, reply: '', state: '', clear: true }, function () { load(); loadVoices(); }); };
+      row.appendChild(del);
+    }
+    fm.appendChild(row);
+    fm.onsubmit = function (e) {
+      e.preventDefault();
+      go.disabled = true;
+      api('/api/comment/answer', { comment: c.id, reply: ta.value, state: sel ? sel.value : '' })
+        .then(function () { toast(sel && sel.value === 'done' ? '「改善しました」にしました。' : '返事しました。'); load(); loadVoices(); })
+        .catch(function (er) { toast(er.message, true); go.disabled = false; });
+    };
+    v.appendChild(fm);
+    ta.focus();
   }
 
   function writeBox(f) {

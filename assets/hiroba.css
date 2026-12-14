@@ -381,3 +381,6 @@ textarea.hb-in{min-height:120px;resize:vertical;line-height:1.7}
   .hb-tiles{grid-template-columns:repeat(2,1fr)}
   .hb-tile-h span{white-space:normal;line-height:1.4}
 }
+
+/* 声への運営の返事（12/14） */
+.hb-reply{margin:4px 0 2px;padding-left:10px;border-left:2px solid var(--amber);color:var(--amber-hi);font-size:13.5px}
