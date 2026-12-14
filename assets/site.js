@@ -54,6 +54,12 @@
       targets.forEach(function (el, i) {
         if (el && el.getBoundingClientRect().top <= line) index = i;
       });
+      // 短い最終節は画面上端まで来ない。末尾では、表示中の移動先を優先する。
+      if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2) {
+        var selected = targets.indexOf(document.getElementById(location.hash.slice(1)));
+        index = selected >= 0 && targets[selected].getBoundingClientRect().top >= line - 32
+          ? selected : targets.length - 1;
+      }
       if (index === activeTopic) return;
       if (activeTopic >= 0) topicsLinks[activeTopic].removeAttribute('aria-current');
       activeTopic = index;
@@ -78,6 +84,7 @@
       trackTopic();
     }
     window.addEventListener('resize', fitTopics);
+    window.addEventListener('hashchange', trackTopic);
     if (document.fonts) document.fonts.ready.then(fitTopics);
     fitTopics();
   }

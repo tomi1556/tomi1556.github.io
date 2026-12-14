@@ -3,6 +3,13 @@
   const root = document.querySelector('[data-lesson]');
   if (!root) return;
   const byId = id => document.getElementById(id);
+  // 以前に共有された #buy や #lantern-part-1 などの節へのリンクも維持する。
+  function oldLink() {
+    const id = location.hash.slice(1);
+    if (id && !byId(id)) location.replace(root.dataset.wiki + location.hash);
+  }
+  oldLink();
+  window.addEventListener('hashchange', oldLink);
   const choices = [...root.querySelectorAll('.lesson-tabs a')];
   const panels = choices.map(link => byId(link.getAttribute('aria-controls')));
   function choose(index) {
