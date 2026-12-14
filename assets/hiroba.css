@@ -347,3 +347,37 @@ textarea.hb-in{min-height:120px;resize:vertical;line-height:1.7}
 @keyframes hbGlint{0%,35%{background-position:150% 0}80%,100%{background-position:-60% 0}}
 @keyframes hbNudge{0%,50%,100%{transform:none}64%{transform:translateX(5px)}78%{transform:translateX(1px)}}
 @media (prefers-reduced-motion:reduce){.hb-door.feat .hb-go::before{display:none}.hb-go-ring{--hb-a:120deg}}
+
+/* ───── 12/14：意見と不具合の扉を横に並べる・灯原のいまの札（折り返さない） ───── */
+.hb-doors{grid-template-columns:repeat(6,1fr)}
+.hb-door{grid-column:span 2}
+.hb-door.feat{grid-column:span 3;grid-template-columns:auto 1fr;padding:24px}
+.hb-door.feat .hb-go{grid-column:1/-1;justify-self:end}
+.hb-door.feat .hb-door-ic{width:60px;height:60px;border-radius:16px}
+.hb-door.feat.quiet .hb-go{animation:none;background:none;color:var(--amber-hi);border-color:rgba(242,181,68,.55);box-shadow:none}
+.hb-door.feat.quiet .hb-go::before{display:none}
+.hb-door.feat.quiet .hb-go i{animation:none;background:var(--amber);color:var(--on-amber)}
+.hb-door.feat.quiet:hover .hb-go{background:rgba(242,181,68,.12);box-shadow:none}
+.hb-door.feat.quiet .hb-door-ic{color:#A8E39C;background:rgba(139,224,126,.08);border-color:rgba(139,224,126,.3)}
+.hb-tiles{grid-template-columns:repeat(auto-fit,minmax(176px,1fr))}
+.hb-tile{display:grid;grid-template-rows:auto auto 1fr;align-items:start;gap:8px;padding:16px 18px}
+.hb-tile > .hb-tile-h,.hb-tile-h{display:flex;align-items:center;gap:8px;min-width:0}
+.hb-tile-h span{font-size:13px;color:var(--mu);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb-tile-ic{width:28px;height:28px;border-radius:8px}
+.hb-tile-ic svg{width:17px;height:17px}
+.hb-tile > .hb-tile-v,.hb-tile-v{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 6px;min-width:0}
+.hb-tile-v b{font-size:clamp(24px,2.3vw,30px);line-height:1.1;overflow-wrap:normal;white-space:nowrap}
+.hb-tile-v em{font-style:normal;font-size:13px;color:var(--mu);white-space:nowrap}
+.hb-tile small{font-size:12px;line-height:1.6;color:var(--mu-3)}
+.hb-tile.t-live{border-color:rgba(242,181,68,.45)}
+@media (max-width:900px){
+  .hb-doors{grid-template-columns:repeat(2,1fr)}
+  .hb-door{grid-column:span 1}
+  .hb-door.feat{grid-column:span 1}
+}
+@media (max-width:640px){
+  .hb-doors{grid-template-columns:1fr}
+  .hb-door.feat .hb-go{justify-self:stretch}
+  .hb-tiles{grid-template-columns:repeat(2,1fr)}
+  .hb-tile-h span{white-space:normal;line-height:1.4}
+}

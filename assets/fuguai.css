@@ -350,3 +350,43 @@ a.fg-else-c:hover{transform:translateY(-2px);border-color:rgba(242,181,68,.35);c
   .fg-card{opacity:1;transform:none}
   .fg-seal svg path,.fg-stamp svg path{stroke-dashoffset:0}
 }
+
+/* ───── 落ち着かせる（12/14）：光らせすぎない・箱を重ねない。線と字で分ける ───── */
+#fuguai{background:linear-gradient(180deg,#0B1124 0%,#0A0F1E 50%,#090D19 100%)}
+.fg-flow{gap:0}
+.fg-flow li{padding:0;margin-right:14px;border:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none;font-weight:500;color:var(--mu)}
+.fg-flow li i{width:7px;height:7px;box-shadow:none}
+.fg-flow li:not(:last-child)::after{width:18px;margin-left:12px;background:rgba(233,238,246,.25);opacity:1}
+.fg-flow-live{color:#CFEFC8!important}
+.fg-stats{gap:0;margin-top:26px}
+.fg-stat,.fg-stat.ok{min-width:0;padding:2px 28px 2px 0;margin-right:28px;border:0;border-right:1px solid rgba(233,238,246,.14);border-radius:0;background:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+.fg-stat:last-child{border-right:0;margin-right:0}
+.fg-stat b{font-size:30px;color:var(--paper);text-shadow:none}
+.fg-stat.ok b{color:#C9F5C0;text-shadow:none}
+.fg-form,.fg-card,.fg-rc,.fg-cheer-c,.fg-fx,.fg-mb,.fg-else-c{border-radius:14px;backdrop-filter:none;-webkit-backdrop-filter:none}
+.fg-form{background:rgba(255,255,255,.022);box-shadow:none}
+.fg-form::before{display:none}
+.fg-card{background:rgba(255,255,255,.022)}
+.fg-card::before{width:2px;box-shadow:none}
+.fg-card.is-fixed{background:rgba(139,224,126,.035)}
+.fg-stamp{box-shadow:none;background:var(--c)}
+.fg-cheer-c{box-shadow:none;background:rgba(139,224,126,.06)}
+.fg-cheer-c.ask{background:rgba(255,159,90,.06)}
+.fg-seal,.fg-cheer-c.ask .fg-seal{box-shadow:none;background:var(--c-live)}
+.fg-cheer-c.ask .fg-seal{background:var(--c-more)}
+.fg-rc{background:rgba(255,255,255,.022);box-shadow:none}
+.fg-fx{background:rgba(255,255,255,.022)}
+.fg-fx-ic{box-shadow:none}
+.fg-place-ic{width:auto;height:auto;background:none!important;color:var(--amber-hi)}
+.fg-place input:checked+.fg-place-in{box-shadow:none;background:rgba(242,181,68,.1)}
+.fg-place input:checked+.fg-place-in .fg-place-ic{color:var(--amber-hi)}
+.fg-rail li.now i{box-shadow:none;transform:none}
+.fg-rail::after{box-shadow:none}
+.fg-track-bar i,.fg-track li.now i{box-shadow:none}
+.s-new .fg-track li.now i,.s-look .fg-track li.now i,.s-fix .fg-track li.now i{animation:none}
+.fg-next,.fg-go,.fg-chips button[aria-pressed="true"],.fg-pill{box-shadow:none}
+.fg-go::after{display:none}
+.fg-pill,.fg-next,.fg-go,.fg-chips button[aria-pressed="true"]{background:var(--amber)}
+.fg-mini i{box-shadow:none}
+.fg-mb.known{background:rgba(255,255,255,.03)}
+.fg-ans{background:color-mix(in srgb,var(--c) 7%,transparent)}

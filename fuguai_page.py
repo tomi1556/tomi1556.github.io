@@ -50,7 +50,7 @@ def body():
   </div></div>
 
   <section class="fg-panel" id="fg-p-send" data-view="send" hidden><div class="wrap">
-    <header class="fg-ph"><p class="fg-kicker dot">01 ・ 知らせる</p><h2 class="disp">何が、おかしかったですか。</h2>
+    <header class="fg-ph"><h2 class="disp">何が、おかしかったですか。</h2>
       <p>4つの段で終わります。よくある「わざとこうしている所（仕様）」は、書いている途中にお知らせします。</p></header>
     <div class="fg-done" hidden></div>
     <form class="fg-form" novalidate autocomplete="off">
@@ -106,7 +106,7 @@ def body():
   </div></section>
 
   <section class="fg-panel" id="fg-p-list" data-view="list" hidden><div class="wrap">
-    <header class="fg-ph"><p class="fg-kicker dot">02 ・ みんなの報告</p><h2 class="disp">いま、どこまで進んでいるか。</h2>
+    <header class="fg-ph"><h2 class="disp">いま、どこまで進んでいるか。</h2>
       <p>同じことが起きたら「わたしも」を。数が多いものから先に調べます。</p></header>
     <div class="fg-tools">
       <div class="fg-chips" role="group" aria-label="しぼりこみ">
@@ -125,7 +125,7 @@ def body():
   </div></section>
 
   <section class="fg-panel" id="fg-p-mine" data-view="mine" hidden><div class="wrap">
-    <header class="fg-ph"><p class="fg-kicker dot">03 ・ 自分の報告</p><h2 class="disp">あなたが知らせたもの。</h2>
+    <header class="fg-ph"><h2 class="disp">あなたが知らせたもの。</h2>
       <p>直ったら、ここで灯ります。運営から「もう少し教えて」と来たら、ここで書き足せます。</p></header>
     <div class="fg-list" data-list="mine"></div>
   </div></section>

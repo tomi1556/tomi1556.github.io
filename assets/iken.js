@@ -426,7 +426,25 @@
     }
     return d;
   }
+  // 札の中は1本の帯（★5→★1 の割合を左から）。くわしい画面は5本のまま
+  function mixBlock() {
+    var m = el('div', 'ik-mix');
+    m.setAttribute('role', 'img');
+    for (var n = 5; n >= 1; n--) { var s = el('i'); s.setAttribute('data-n', n); m.appendChild(s); }
+    return m;
+  }
   function paintDist(host, f, animate) {
+    var mix = host.querySelector(':scope > .ik-mix');
+    if (mix) {
+      mix.setAttribute('aria-label', f.count ? '★の割合 ' + [5, 4, 3, 2, 1].map(function (n) { return '★' + n + ' ' + Math.round(f.dist[n - 1] / f.count * 100) + '%'; }).join('・') : 'まだ★がありません');
+      mix.classList.toggle('none', !f.count);
+      $$('i', mix).forEach(function (s, i) {
+        var n = 5 - i, v = f.count ? f.dist[n - 1] / f.count : 0;
+        s.title = '★' + n + '：' + Math.round(v * 100) + '%';
+        var go = function () { s.style.flexGrow = v; };
+        if (animate && !RM) setTimeout(go, 60 + i * 50); else go();
+      });
+    }
     var rows = $$('.ik-row', host), max = Math.max.apply(null, f.dist);
     rows.forEach(function (r, i) {
       var n = 5 - i, c = f.dist[n - 1], pct = f.count ? Math.round(c / f.count * 100) : 0;
@@ -478,7 +496,7 @@
     var t = el('div', 'ik-ft'); t.appendChild(el('h3', null, f.title)); t.appendChild(el('p', null, f.desc)); h.appendChild(t);
     var sc = el('div', 'ik-score'); sc.appendChild(el('b', null, '–')); sc.appendChild(el('small', null, '')); h.appendChild(sc);
     c.appendChild(h);
-    c.appendChild(distBlock());
+    c.appendChild(mixBlock());
     var r = el('div', 'ik-rate');
     r.appendChild(el('small', null, 'あなたの★'));
     r.appendChild(starsBlock(f));
