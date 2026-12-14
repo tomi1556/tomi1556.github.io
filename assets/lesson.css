@@ -1,0 +1,124 @@
+/* 章の入口。左から右の案内は全章共通、夜景の中に図を一つだけ。 */
+.lesson{
+  --gold:#ffda86;--ink:#0b1429;
+  padding:var(--hdr-h) 0 22px;isolation:isolate;position:relative;overflow:hidden;
+  color:#edf2ff;background:var(--ink);text-align:center;font:700 16px/1.65 var(--body);
+}
+.lesson:not(.ready) .lesson-tools{display:none}
+.lesson-head{margin:auto;max-width:1140px;display:flex;align-items:center;padding:0 24px;gap:16px}
+.lesson-head h1{font:700 16px/1.5 var(--body);color:#fff7e6;text-align:left;border-left:1px solid #8191ac77;padding-left:16px}
+.lesson a{text-decoration:none}
+.lesson-head a,.lesson-more{display:inline-block;color:#c6d4ec;font-size:15px;padding:12px 0}
+.lesson-head a:last-child{margin-left:auto;white-space:nowrap}
+.lesson-head a:hover,.lesson-more:hover,.lesson-tools a:hover{color:var(--gold);text-decoration:underline;text-underline-offset:4px}
+.lesson-tabs{display:inline-flex;max-width:calc(100% - 24px);gap:4px;border-radius:16px;background:#070f22cc;border:1px solid #96abd44d;padding:5px;margin:6px 0 0}
+.lesson-tabs a{display:grid;place-items:center;min-height:45px;padding:0 24px;border-radius:11px;color:#cedaf2}
+.lesson-tabs a:hover{background:#293758}
+.lesson-tabs a[aria-pressed=true],.lesson #fix,.lesson .map-jump{
+  color:#38230d;background:linear-gradient(#ffe6a4,#ffc462);box-shadow:inset 0 -3px #b87235,0 3px 18px #ffb54524
+}
+.lesson-world{position:relative;padding-top:clamp(23px,4vh,48px)}
+.lesson-world::before,.lesson-world::after{content:"";pointer-events:none;position:absolute;inset:-190px 0 0;z-index:-3;
+  background:radial-gradient(ellipse 56% 32% at 50% 84%,#df9464aa,transparent),linear-gradient(#0b1429,#172343 39%,#4c3868 65%,#af6376 86%,#131a31)}
+.lesson-world::after{inset:auto 0 0;height:57%;z-index:-1;
+  background:linear-gradient(transparent 65%,#0b1429),url(lesson-forest.svg) center bottom/100% 100% no-repeat}
+.lesson .stars{bottom:20%}
+.lesson-world h2{color:#fff7e6;font-size:clamp(29px,3.35vw,49px);line-height:1.4;letter-spacing:-.02em;padding:0 16px}
+.lesson-world em{color:var(--gold);font-style:normal;white-space:nowrap}
+.lesson-world p{font-size:clamp(16px,1.35vw,19px);max-width:40em;margin:10px auto 0;color:#e1e9ff;text-wrap:balance;padding:0 18px;line-height:1.75}
+.lesson-scene{height:clamp(218px,33vh,355px);display:flex;align-items:center;justify-content:center;max-width:1280px;margin:auto}
+.lesson-art{height:90%;width:auto;max-width:80%;object-fit:contain;filter:drop-shadow(0 10px 12px #090f234d)}
+.lesson[data-lesson=sato] .lesson-art:has(+img),.lesson[data-lesson=sato] .lesson-art+img{max-width:44%}
+.lesson[data-lesson=lantern] .lesson-scene{height:clamp(245px,38vh,410px)}
+.lesson .diagram{width:100%;height:100%}
+.lesson #move{cursor:ew-resize;touch-action:pan-y}
+.lesson #walk{filter:drop-shadow(0 0 7px #ffb73a)}
+.lesson-tools{max-width:650px;margin:0 auto;padding:6px 18px 0;line-height:1.6;color:#dce4f7}
+.lesson-tools button,.lesson-tools select{color:#f3f6ff;font:inherit;background:#192944;border:1px solid #52607d;min-height:45px;border-radius:11px;padding:0 14px;cursor:pointer}
+.lesson-tools button:hover,.lesson-tools select:hover{background:#314565}
+.lesson-tools button:disabled{cursor:default;opacity:.45}
+.lesson-tools label{display:inline-flex;gap:10px;align-items:center;margin:6px 10px}
+.lesson-tools select{color-scheme:dark;max-width:100%;font-size:16px}
+.lesson-tools output,.lesson-status,.lesson-skills b,#catch-count{display:block;color:var(--gold);font-size:18px;margin:5px auto}
+.lesson-tools .map-jump,.lesson #fix{display:inline-block;border-radius:11px;line-height:1.5;padding:12px 22px;border:none;min-height:46px}
+.lesson-more{margin-top:9px}
+.lesson-range{display:flex;align-items:center;gap:22px;margin:10px 0}
+.lesson-range button{width:48px;height:48px;flex:none;font:24px system-ui;padding:0}
+.lesson-range input{min-width:30px;flex:1;appearance:none;-webkit-appearance:none;background:transparent;height:46px;margin:0;cursor:pointer}
+.lesson-range input::-webkit-slider-runnable-track{height:7px;background:linear-gradient(90deg,#ffca6e 50%,#536381 50%);border-radius:5px}
+.lesson-range input::-moz-range-track{height:7px;background:linear-gradient(90deg,#ffca6e 50%,#536381 50%);border-radius:5px}
+.lesson-range input::-webkit-slider-thumb{-webkit-appearance:none;width:25px;height:25px;border-radius:50%;background:#fff4cb;box-shadow:0 0 14px #ffc36060,inset 0 0 0 4px #ffbf59;margin-top:-9px}
+.lesson-range input::-moz-range-thumb{width:25px;height:25px;border-radius:50%;background:#fff4cb;box-shadow:inset 0 0 0 4px #ffbf59}
+.lesson-hint{color:#bdcce7;font-size:15px}
+.lesson-craft{display:flex;align-items:center;justify-content:center;gap:clamp(16px,4vw,55px);font:35px var(--disp);color:var(--gold)}
+.lesson-craft img{width:min(36vh,32vw);height:auto}
+.lesson-craft .vcr{--cell:clamp(46px,7.6vh,78px);grid-template-columns:repeat(3,var(--cell));gap:4px;padding:7px;background:#0a1124;border:1px solid #707896;border-radius:12px}
+.lesson-craft .vcr-s{width:var(--cell);height:var(--cell);background:linear-gradient(#243351,#384566);border-radius:5px;box-shadow:inset 0 3px #0b142980}
+.lesson-craft .vcr-s:empty{background:#1f2941}
+.lesson-craft .vcr-s svg{width:68%;height:68%}
+.lesson-craft small{display:none}
+.lesson-fish{display:flex;justify-content:center}
+.catch{max-width:490px;margin:auto}
+#catch-list{margin:0;padding:0 0 10px}
+#catch-list li{display:flex;justify-content:space-between;align-items:center;text-align:left;gap:14px;border-bottom:1px solid #acb9e332;min-height:44px}
+#catch-list a{padding:9px 0;color:#fff7e6;text-decoration:underline;text-decoration-color:#ffca6e96;text-underline-offset:4px}
+#catch-list span{color:#c3cee4;text-align:right;font-size:15px}
+#catch-list:not(.expanded) li:nth-child(n+4){display:none}
+.lesson-skills a{display:inline-block;padding:10px}
+.skill-stage{width:100%;height:100%;position:relative;display:grid;place-items:center}
+.skill-stage .lesson-art,.skill-stage i{grid-area:1/1}
+.skill-stage i{width:9px;height:9px;position:absolute;background:var(--gold);box-shadow:0 0 12px var(--gold);left:calc(50% - 92px);top:48%}
+.skill-stage i:nth-child(3){left:calc(50% + 95px);top:49%;animation-delay:-1s}
+.skill-stage i:nth-child(4){left:calc(50% + 65px);top:34%;animation-delay:-.5s}
+@media(prefers-reduced-motion:no-preference){
+  .lesson #glint{animation:lesson-flow 2.4s linear infinite}
+  .lesson-panel:not([hidden]) .lesson-art{animation:lesson-rise .35s ease-out}
+  .skill-stage i{animation:lesson-spark 2s infinite}
+}
+@keyframes lesson-flow{to{stroke-dashoffset:-72}}
+@keyframes lesson-rise{from{transform:translateY(8px);opacity:.6}}
+@keyframes lesson-spark{0%,100%{opacity:0}50%{opacity:1}100%{transform:translateY(-50px)}}
+@media(max-width:740px){
+  .lesson-head{padding:0 16px;gap:9px}
+  .lesson-head h1{font-size:14px;padding-left:9px;word-break:normal}
+  .lesson-head a{white-space:nowrap;font-size:14px}
+  .lesson-tabs{display:flex;margin:7px auto 0;gap:2px;padding:4px}
+  .lesson-tabs a{flex:1;padding:0 2px;line-height:1.4;font-size:clamp(13px,3.8vw,16px)}
+  .lesson-world{padding-top:27px}
+  .lesson-world h2{font-size:clamp(23px,6.5vw,36px);line-height:1.35}
+  .lesson-world em{display:block;font-size:min(1.1em,7vw)}
+  .lesson-world p{max-width:31em}
+  .lesson-world::after{background-size:100% 100%,170% 100%;height:44%}
+  .lesson-scene,.lesson[data-lesson=lantern] .lesson-scene{height:clamp(205px,28vh,285px)}
+  .lesson-craft{gap:2vw;font-size:24px}
+  .lesson-craft img{width:34vw}
+  .lesson-craft .vcr{--cell:clamp(46px,14vw,65px)}
+  .lesson-tools{padding:7px 12px 0}
+  .lesson-range{gap:14px;margin:6px 0}
+  .lesson-status{font-size:16px}
+  .lesson-tools label{margin:5px;gap:5px}
+  .lesson-fish label{flex-direction:column;max-width:58%;font-size:14px}
+  .lesson-tools select{padding:0 7px}
+  .lesson[data-lesson=higui] label{flex-direction:column}
+}
+@media(max-height:730px){
+  .lesson-world{padding-top:16px}
+  .lesson-world p{margin-top:6px}
+  .lesson-scene,.lesson[data-lesson=lantern] .lesson-scene{height:clamp(185px,31vh,234px)}
+  .lesson-craft .vcr{--cell:clamp(42px,7.7vh,55px)}
+}
+
+.lesson [hidden]{display:none!important}
+.lesson-head::before{content:"";position:absolute;right:12%;top:calc(var(--hdr-h) + 110px);z-index:-1;width:52px;height:52px;
+  background:#ffe7aa;clip-path:polygon(26% 0,55% 0,55% 8%,38% 8%,38% 23%,30% 23%,30% 60%,42% 60%,42% 73%,75% 73%,75% 63%,88% 63%,88% 48%,96% 48%,96% 75%,85% 75%,85% 90%,68% 90%,68% 100%,24% 100%,24% 90%,12% 90%,12% 73%,0 73%,0 24%,12% 24%,12% 12%,26% 12%)}
+.lesson:is([data-lesson=fish],[data-lesson=hiwaza]) #lesson-0 .lesson-scene{height:clamp(160px,24vh,248px)}
+.lesson:is([data-lesson=fish],[data-lesson=hiwaza]) #lesson-0 .lesson-world::after{height:42%}
+@media(max-width:1000px){.lesson-head::before{display:none}}
+@media(max-width:740px){
+  .lesson:is([data-lesson=fish],[data-lesson=hiwaza]) #lesson-0 .lesson-scene{height:clamp(110px,16vh,145px)}
+  .lesson:is([data-lesson=fish],[data-lesson=hiwaza]) #lesson-0 .lesson-world::after{height:33%}
+}
+@media(prefers-reduced-motion:no-preference){
+  .vein use{animation:mine-ore 4.5s ease-in-out calc(.12s * var(--i)) infinite}
+}
+@keyframes mine-ore{0%,30%,100%{opacity:1;transform:translateY(0)}46%,72%{opacity:0;transform:translateY(-40px)}74%{opacity:0;transform:translateY(0)}}
