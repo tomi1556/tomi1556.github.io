@@ -167,7 +167,15 @@ def _with_ridge(file, body):
         return body
     i = body.find("<section")
     head, rest = (body[:i], body[i:]) if i >= 0 else (body, "")
-    j = head.rstrip().rfind("</div>")
+    # 後続の通知欄を避け、先頭の .hero 自身が閉じる位置に差し込む。
+    depth = 0
+    for tag in _re0.finditer(r"</?div\b[^>]*>", head):
+        depth += -1 if tag[0].startswith("</") else 1
+        if depth == 0:
+            j = tag.start()
+            break
+    else:
+        raise ValueError(f"{file}: hero の終端がありません")
     head = head[:j] + "  " + _ridge_for(file) + "\n" + head[j:]
     if rest:
         k = rest.index(">") + 1
@@ -470,6 +478,19 @@ BOSSES = 29
 MATSURI = 5
 
 
+def islet():
+    """遊び方のリンクを支える、小さな浮島。色は章のものを継承。"""
+    return '''<svg class="islet" viewBox="0 0 100 60" aria-hidden="true" fill="currentColor">
+      <path fill="#14192f" d="M2 21 50 1l48 20v11l-10 4v5l-15 6v-4L54 53v6l-15-6v-7l-21-8v4L2 35z"/>
+      <path opacity=".25" d="M2 21l48 19v12l-12-5v-4l-17-6v4L2 34z"/>
+      <path opacity=".12" d="M50 40l48-19v12L78 41v-4L50 50z"/>
+      <path opacity=".42" d="M2 21 50 1l48 20-48 20z"/>
+      <path opacity=".5" d="M2 21l48 19 48-19v3L50 44 2 24z"/>
+      <path fill="#101526" opacity=".55" d="M18 21 50 8l32 13-32 13z"/>
+      <path d="M11 19h5v5h-5zm66 10h4v4h-4zm-47 7h3v3h-3zm30 12h3v3h-3z"/>
+    </svg>'''
+
+
 def original():
     """トップの「ぜんぶ自作」欄。数字は data/*.json から（プラグインを変えると build で追従する）。"""
     import json as _j
@@ -491,8 +512,8 @@ def original():
     for i, (icn, name, c) in enumerate(hubs):
         a = -math.pi / 2 + i * math.pi / 3
         x, y = 300 + 210 * math.cos(a), 210 + 160 * math.sin(a)
-        lines.append(f'<line x1="300" y1="210" x2="{x:.0f}" y2="{y:.0f}" style="--d:{i * 120}ms"/>')
-        dots.append(f'<a href="guide-{guide_ids[i]}.html" class="og-node" style="left:{x / 6:.2f}%;top:{y / 4.2:.2f}%;--c:{c};--d:{80 + i * 50}ms"><span class="og-ic">{ic(icn, c, 30)}</span><b class="disp">{name}</b></a>')
+        lines.append(f'<line x1="300" y1="210" x2="{x:.0f}" y2="{y:.0f}" style="--c:{c};--d:{i * 120}ms"/>')
+        dots.append(f'<a href="guide-{guide_ids[i]}.html" class="og-node" style="left:{x / 6:.2f}%;top:{y / 4.2:.2f}%;--c:{c};--d:{80 + i * 50}ms"><span class="og-ic">{islet()}{ic(icn, c, 30)}</span><b class="disp">{name}</b></a>')
     rows = [
         ("夜", "約7分。寝れば朝", "バニラと同じ", "<b>24分</b>。寝ても明けない。7夜ごとに朱月"),
         ("安全な場所", "自分で囲う", "土地を保護して守る", "<b>灯籠の灯りの中</b>。敵が湧かず、倒れても持ち物が残る"),
@@ -528,7 +549,7 @@ def original():
       </div>
     <nav class="og-web rv" aria-label="遊び方を選ぶ">
       <svg viewBox="0 0 600 420" preserveAspectRatio="none" class="og-lines" aria-hidden="true">{"".join(lines)}</svg>
-      <a class="og-core" href="guide-lantern.html">{ic("lantern", "#F2B544", 64)}<b class="disp">灯籠</b></a>
+      <a class="og-core" href="guide-lantern.html"><span class="og-ic">{islet()}{ic("lantern", "#F2B544", 64)}</span><b class="disp">灯籠</b></a>
       {"".join(dots)}
     </nav>
     </div>

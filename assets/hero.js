@@ -34,6 +34,7 @@
     if (r < 1.3) h -= (1.3 - r) * 5.2;
     if (z < 10) h = h * 0.6 + 1.8 * 0.4;
     var i = z * W + x;
+    if (Math.hypot((x-65)/21,(z-46)/16)+.18*fbm(x/4,z/4)<1) h=0;
     if (h < 0.9) { WATER[i] = 1; HT[i] = 0.78; } else HT[i] = Math.round(h);
   }
   function ground(x, z) {
@@ -169,8 +170,18 @@
     ' vec3 base;\n' +
     ' if(vT>0.5){\n' +
     '  vec2 q=floor(vW.xz*5.0);float rip=h21(q+floor(uTime*2.0+h21(q)*4.0));\n' +
-    '  vec3 v=normalize(uCam-vW);float fr=pow(1.0-max(v.y,0.0),3.0);\n' +
+    '  vec3 v=normalize(uCam-vW);float fr=pow(1.0-clamp(v.y,0.0,1.0),3.0);\n' +
     '  vec3 c=vec3(0.012,0.03,0.08)*uAmb+li*(0.22+0.8*step(0.74,rip))*vec3(1.0,0.9,0.75);\n' +
+    `
+      // 桟橋と窓明かりの映り込み。小さな水平の波に分けて揺らす。
+      float row=floor(vW.z*6.);
+      float wobble=sin(row*2.+uTime*1.8)*.47+sin(row*.48-uTime)*.57;
+      float bank=vW.x+(vW.x-uCam.x)*(68.-vW.z)/(vW.z-uCam.z+1.)+wobble;
+      float path=exp(-abs(bank-59.)*.155)+.48*exp(-abs(bank-75.)*.33)+.5*exp(-abs(bank-43.)*.43);
+      float glint=h21(vec2(floor(vW.x*1.4+wobble),row));
+      c+=vec3(.026,.17,.31)*(.46+glint)+vec3(.13,.045,.18)*fr;
+      c+=vec3(1.,.39,.08)*path*glint*glint*(.34+smoothstep(32.,56.,vW.z))*(.45+.55*uWarm);
+    ` +
     '  c+=fogc(vW*vec3(1.0,-1.0,1.0)+vec3(0.0,1.6,0.0))*fr*0.7*uAmb;\n' +
     '  float d=length(vW-uCam);c=mix(c,fogc(vW),(1.0-exp(-d*0.012))*0.95);o=vec4(1.0-exp(-c*1.25),1.0);return;}\n' +
     ' if(n.y>0.5){base=mix(vec3(0.24,0.42,0.16),vec3(0.34,0.55,0.21),r);if(r>0.93)base=vec3(0.45,0.62,0.27);}\n' +
@@ -205,16 +216,44 @@
   // 空
   var pS = prog(HDR + 'layout(location=0) in vec2 aQ;out vec2 vU;void main(){vU=aQ;gl_Position=vec4(aQ,0.9999,1.0);}',
     HDR + 'in vec2 vU;uniform vec3 uR;uniform vec3 uU;uniform vec3 uF;uniform vec2 uTan;uniform float uShift;uniform float uTime;uniform float uWarm;uniform float uAmb;uniform vec3 uMd;out vec4 o;\n' + HASH +
-    'void main(){vec3 d=normalize(uF+uR*vU.x*uTan.x+uU*(vU.y-uShift)*uTan.y);\n' +
-    ' float t=clamp(d.y*1.7+0.04,0.0,1.0);vec3 c=mix(vec3(0.205,0.255,0.5),vec3(0.015,0.032,0.1),pow(t,0.7));\n' +
-    ' c+=vec3(0.82,0.38,0.19)*uWarm*exp(-max(d.y,0.0)*16.0)*0.42;\n' +
-    ' c*=uAmb;\n' +
+    `
+    // 空を横切る光のカーテン。外縁も夜空の星も同じ視線上に置く。
+    float noise2(vec2 p){
+      vec2 i=floor(p),f=fract(p);
+      f=f*f*(3.-2.*f);
+      return mix(mix(h21(i),h21(i+vec2(1.,0.)),f.x),mix(h21(i+vec2(0.,1.)),h21(i+1.),f.x),f.y);
+    }
+    void main(){
+      vec3 d=normalize(uF+uR*vU.x*uTan.x+uU*(vU.y-uShift)*uTan.y);
+      vec2 sky=vec2(atan(d.x,d.z),asin(clamp(d.y,-1.,1.)));
+      float t=clamp(d.y*3.3,0.,1.);
+      vec3 c=mix(vec3(.31,.23,.52),vec3(.012,.033,.147),pow(t,.6));
+      c+=vec3(.53,.21,.092)*(.5+uWarm*.5)*exp(-abs(d.y)*17.);
+      vec2 cloud=sky*vec2(7.,22.)+uTime*.014;
+      float mist=noise2(cloud)*.52+noise2(cloud*3.)*.30+noise2(cloud*8.)*.18;
+      c+=vec3(.14,.12,.31)*smoothstep(.43,.9,mist);
+      float x=sky.x+uTime*.017;
+      float band=sky.y-.173-.066*sin(5.*x)-.035*sin(13.*x+uTime*.16)-.038*mist;
+      float folds=noise2(vec2(x*46.,uTime*.09))*.52+noise2(vec2(x*182.,uTime*.15))*.25+.36;
+      float veil=exp(-abs(band)*(band<0.?62.:12.))*folds;
+      c+=mix(vec3(.012,.49,.56),vec3(.26,.14,.68),smoothstep(-.19,.23,sky.x))*veil;
+      c+=vec3(.06,.12,.26)*exp(-abs(band+.08)*38.)*folds;
+      vec2 dust=sky*440.;
+      float sparkle=h21(floor(dust));
+      c+=vec3(.7,.8,1.)*step(.987,sparkle)*(.22+.16*sin(sparkle*753.+uTime))*smoothstep(.04,.24,d.y);
+      // 流星は一度だけ短く光り、長い間を取る。
+      float age=mod(uTime+8.,10.);
+      vec2 streak=sky-vec2(-.045+age*.42,.35-age*.21);
+      float tail=streak.x;
+      c+=vec3(.55,.79,1.)*exp(-abs(streak.y+.5*tail)*1050.)*smoothstep(-.22,0.,tail)*step(tail,.0)*smoothstep(0.,.25,age)*(1.-smoothstep(.72,1.1,age));
+      c*=.76+.24*uAmb;
+    ` +
     ' vec2 g=vec2(atan(d.x,d.z),asin(clamp(d.y,-1.0,1.0)))*57.3*1.6;vec2 ce=floor(g);vec2 f=fract(g)-0.5;float h=h21(ce);\n' +
     ' if(h>0.928&&d.y>0.03){float s=0.06+0.1*h21(ce+3.1)*h21(ce+3.1);float tw=0.55+0.45*sin(uTime*(0.8+h*3.0)+h*60.0);c+=vec3(0.9,0.93,1.0)*step(max(abs(f.x),abs(f.y)),s)*tw*smoothstep(0.03,0.2,d.y)*uAmb;}\n' +
     ' vec3 md=uMd;vec3 mr=normalize(cross(vec3(0.0,1.0,0.0),md));vec3 mu=cross(md,mr);\n' +
     ' vec2 q=vec2(dot(d,mr),dot(d,mu));float mq=max(abs(q.x),abs(q.y));\n' +
     ' if(dot(d,md)>0.0){c+=vec3(0.55,0.62,0.8)*exp(-length(q)*22.0)*0.18*uAmb;\n' +
-    '  if(mq<0.021){vec2 k=floor((q+0.021)/0.00525);float cr=(k.x==2.0&&k.y==5.0)||(k.x==3.0&&k.y==5.0)||(k.x==5.0&&k.y==2.0)||(k.x==2.0&&k.y==6.0)?1.0:0.0;c=mix(vec3(0.8,0.83,0.88),vec3(0.55,0.59,0.67),cr)*mix(0.3,1.0,uAmb);}}\n' +
+    '  if(mq<0.028){vec2 k=floor((q+0.028)/0.007);float cr=(k.x==2.0&&k.y==5.0)||(k.x==3.0&&k.y==5.0)||(k.x==5.0&&k.y==2.0)||(k.x==2.0&&k.y==6.0)?1.0:0.0;c=mix(vec3(0.8,0.83,0.88),vec3(0.55,0.59,0.67),cr)*mix(0.3,1.0,uAmb);}}\n' +
     ' o=vec4(1.0-exp(-c*1.25),1.0);}');
 
   // ── 形をGPUへ ──
@@ -226,6 +265,135 @@
   var instB = buf(new Float32Array(inst));
   var vaoT = gl.createVertexArray(); gl.bindVertexArray(vaoT);
   attr(0, cubeB, 3, 7, 0); attr(1, cubeB, 3, 7, 3); attr(2, instB, 4, 4, 0, 1);
+
+  // 川向こうの里。瓦・梁・窓・木々を同じ単位立方体から一括描画する。
+  var village = (function () {
+    var parts = [];
+    var TILE = 0, POST = 1, PAPER = 2, GOLD = 3, LEAF = 4, BLOOM = 5, STONE = 6;
+    function block(x, y, z, w, h, d, m) {
+      parts.push(x - w / 2, y, z - d / 2, m, w, h, d, h2(x+y,z));
+    }
+    function house(x, z, r, levels) {
+      var y = Math.max(ground(x,z),ground(x-r,z-r),ground(x+r,z-r)) + .6;
+      block(x,-1,z,2*r+.6,y+1,2*r+.6,STONE);
+      for (var n=0; n<levels; n++) {
+        var eave = r+1.45;
+        block(x,y,z,r*2,3,r*2,POST);
+        block(x,y+.7,z,r*2+.04,1.7,r*2+.04,PAPER);
+        block(x,y+1.54,z,r*2+.09,.12,r*2+.09,POST);
+        for(var k=-1;k<=1;k++) {
+          block(x+r*k/2,y,z,.28,3,2*r+.28,POST);
+          block(x,y,z+r*k/2,2*r+.28,3,.28,POST);
+        }
+        block(x,y+.12,z,2*r+1,.22,2*r+1,POST);
+        block(x,y+2.62,z,2*eave-.3,.13,2*eave-.3,GOLD);
+        // 反り上がった四隅と軒下の提灯
+        for (var dx of [-1,1]) for (var dz of [-1,1]) {
+          block(x+dx*r,y,z+dz*r,.38,3,.38,POST);
+          block(x+dx*(eave-.5),y+3,z+dz*(eave-.5),1.15,.62,1.15,TILE);
+          block(x+dx*eave,y+3.48,z+dz*eave,.55,.58,.55,TILE);
+          block(x+dx*(r+.4),y+1.85,z+dz*(r+.4),.45,.85,.45,GOLD);
+        }
+        var steps = n===levels-1 ? 7 : 4;
+        for(var j=0;j<steps;j++) {
+          var side=2*eave*(1-j/(steps+.5));
+          block(x,y+2.85+j*.43,z,side,.47,side,TILE);
+        }
+        y+=2.85+steps*.43;
+        r*=.84;
+      }
+      if(levels>1) {
+        block(x,y,z,.2,3,.2,GOLD);
+        for(var p=0;p<4;p++) block(x,y+p*.49,z,.9-p*.15,.2,.9-p*.15,TILE);
+      }
+    }
+    house(59,69,4.4,3);
+    [[43,68],[49,79],[34,77],[75,76],[84,70],[93,63],[101,74],[25,69],[109,57],[116,66],[56,89],[98,92],[73,87]].forEach(function (v,i) {
+      house(v[0],v[1],2.8+h2(i,4),i===1?2:1);
+    });
+    // 木の橋。岸から中央へ一段ずつ上がる。
+    for(var j=0;j<=32;j++) {
+      var x=48+j, y=2.4+.26*Math.min(6,j,32-j);
+      block(x,y,54,1,.5,3.6,POST);
+      for(var z of [52.4,55.6]) {
+        block(x,y+1.44,z,1,.18,.2,POST);
+        if(j%4===0) {
+          block(x,-.1,z,.34,y+1.76,.34,POST);
+          block(x,y+1.68,z,.46,.53,.46,GOLD);
+        }
+      }
+    }
+    function tree(x,z,h,pink) {
+      var base=ground(x,z);
+      if(base<1 || nearLan(x,z,1.6)) return;
+      block(x,base,z,h*.13,h,.13*h,POST);
+      for(var i=0;i<5;i++) {
+        var r=h*(.56-i*.085);
+        var dx=pink?(h2(x,i)-.5)*h*.63:0;
+        block(x+dx,base+h*(.47+i*.15),z,r*1.9,h*.22,r*1.65,pink?BLOOM:LEAF);
+      }
+    }
+    for(var i=0;i<155;i++) tree(4+130*h2(i,1),82+31*h2(i,7),3+4*h2(i,5),false);
+    [[36,60],[50,65],[67,68],[81,62],[98,60],[44,36],[90,32],[50,24],[33,45],[101,46]].forEach(function(a,i){
+      tree(a[0],a[1],6+i%4,i%3!==0);
+    });
+    var vao=gl.createVertexArray(); gl.bindVertexArray(vao);
+    var instances=buf(new Float32Array(parts));
+    attr(0,cubeB,3,7,0); attr(1,cubeB,3,7,3);
+    attr(2,instances,4,8,0,1); attr(3,instances,4,8,4,1);
+    var town=prog(HDR + `
+      layout(location=0) in vec3 p;
+      layout(location=1) in vec3 normal;
+      layout(location=2) in vec4 origin;
+      layout(location=3) in vec4 size;
+      uniform mat4 vp;
+      out vec3 world;
+      flat out vec3 face;
+      flat out vec2 material;
+      void main(){
+        world=origin.xyz+size.xyz*p;
+        face=normal;
+        material=vec2(origin.w,size.w);
+        gl_Position=vp*vec4(world,1.);
+      }`,HDR + HASH + `
+      in vec3 world;
+      flat in vec3 face;
+      flat in vec2 material;
+      uniform vec3 eye;
+      uniform float time;
+      out vec4 colour;
+      void main(){
+        vec2 uv=face.y>.5?world.xz:vec2(abs(face.x)>.5?world.z:world.x,world.y);
+        float k=material.x;
+        float grain=h21(floor(uv*(k==5.?2.:4.)));
+        float light=face.y>.5?1.:abs(face.x)>.5?.42:.64;
+        vec3 c=vec3(.13,.175,.31);
+        if(k==1.) c=vec3(.36,.12,.09);
+        if(k==4.) c=vec3(.043,.16,.21);
+        if(k==5.) c=mix(vec3(.43,.13,.32),vec3(.95,.46,.56),grain);
+        if(k==6.) c=vec3(.23,.22,.32);
+        c*=light*(.65+.45*grain);
+        if(k==2. || k==3.) {
+          float id=material.y;
+          float lit=.33+.67*smoothstep(.0,1.5,time-id*1.6);
+          float shade=.78+.16*sin(time*1.7+id*45.)+.12*grain;
+          c=k==3.?vec3(1.,.58,.17):mix(vec3(1.,.39,.09),vec3(1.,.76,.36),id)*shade*(.66+.38*h21(vec2(floor(uv.x*1.4),id)));
+          if(k==2.) c*=.57+.48*step(.13,fract(uv.x*1.4));
+          c*=lit;
+        }
+        float mist=smoothstep(32.,137.,distance(eye,world));
+        colour=vec4(mix(c,vec3(.24,.235,.48),mist*(k==2.||k==3.?.32:.77)),1.);
+      }`);
+    var count=parts.length/8;
+    return function (t) {
+      gl.useProgram(town.p);
+      gl.uniformMatrix4fv(town.u.vp,false,cam.VP);
+      gl.uniform3fv(town.u.eye,cam.e);
+      gl.uniform1f(town.u.time,t);
+      gl.bindVertexArray(vao);
+      gl.drawArraysInstanced(gl.TRIANGLES,0,nCube,count);
+    };
+  })();
 
   var lanV = [];
   cube(-0.07, 0, -0.07, 0.07, 1.1, 0.07, 0, lanV);
@@ -340,11 +508,11 @@
     return function (t) {
       var small = cw / dpr0 <= 760;
       if ((small && (ch / dpr0 < 655 || aspect > .79)) || dig > 0) return;
-      var unit = small ? Math.min(cw / 84, ch / 202) : Math.min(cw / 174, ch / 112);
+      var unit = small ? Math.min(cw / 116, ch / 254) : Math.min(cw / 190, ch / 138);
       var drift = RM ? 0 : ptr.sx;
       gl.useProgram(material.p);
-      gl.uniform4f(material.u.frame, (small ? .54 : .51) - drift * .022,
-        (small ? -.58 : -.14) - (RM ? 0 : ptr.sy * .018), 2 * unit / cw, 2 * unit / ch);
+      gl.uniform4f(material.u.frame, (small ? .69 : .72) - drift * .022,
+        (small ? -.26 : -.43) - (RM ? 0 : ptr.sy * .018), 2 * unit / cw, 2 * unit / ch);
       gl.uniform1f(material.u.yaw, .51 + drift * .045);
       gl.uniform1f(material.u.lamp, RM ? .96 : .94 + .033 * Math.sin(3.2*t) + .016 * Math.sin(7*t));
       gl.bindVertexArray(vao);
@@ -362,7 +530,7 @@
     'void main(){vec2 c0=vU-0.5;float r2=dot(c0*uAsp,c0*uAsp);\n' +
     ' vec2 ca=c0*r2*0.006;vec3 c=vec3(texture(uT,vU+ca).r,texture(uT,vU).g,texture(uT,vU-ca).b);\n' +
     ' vec3 b=texture(uB,vU).rgb*1.1+texture(uB2,vU).rgb*1.5;c+=b*uK;\n' +
-    ' c=mix(c,c*vec3(0.92,0.97,1.12),smoothstep(0.35,0.0,max(c.r,max(c.g,c.b))));\n' +
+    ' c=mix(c,c*vec3(0.92,0.97,1.12),(1.0-smoothstep(0.0,0.35,max(c.r,max(c.g,c.b)))));\n' +
     ' c*=1.0-r2*0.55;\n' +
     ' c+=(h21(vU*vec2(1913.0,1771.0)+fract(uTime*7.0)*91.0)-0.5)*0.016*(1.0-uDig);\n' +
     ' if(uDig>0.0){vec2 px=vec2(gl_FragCoord.x,uRes.y-gl_FragCoord.y);vec2 q=vec2(px.x,px.y-uGY-uOff);vec2 cell=floor(q/uCell);vec2 f=q-cell*uCell;\n' +
@@ -465,8 +633,8 @@
     targets();
     aspect = w / h; wide = aspect > 1.2;
     var sp = spacer ? spacer.offsetHeight : 260;
-    cam.frac = wide ? 0.6 : 0.58;
-    cam.moon = 1 - 2 * (wide ? 0.195 : 0.136);
+    cam.frac = wide ? 0.64 : 0.67;
+    cam.moon = 1 - 2 * (wide ? 0.176 : 0.208);
     dpr0 = dpr;
     if (!running) draw(now());
   }
@@ -478,6 +646,27 @@
   var ptr = { on: false, x: 0, y: 0, sx: 0, sy: 0, cell: null };
   var flash = [], embers = [], user = 0;
   var ev = { next: T0 + SPREAD + 6, j: -1, ph: 0, t: 0, ex: 0, ez: 0 };
+  // 空に放った灯籠は、タップした位置から奥へゆっくり昇る。
+  var released = [];
+  function floatLamp(x,y,z,r,a) {
+    B(x,y,z,r*6,1,.32,.06,a*.42);
+    B(x,y,z,r,1,.41,.065,a,true);
+    B(x,y-r*.43,z,r*.63,1,.75,.27,a,true);
+    B(x,y-r*1.6,z,r*.21,1,.51,.12,a,true);
+  }
+  function flotilla(t) {
+    for (var i=0;i<36;i++) {
+      var h=(h2(i,5)+t*(.009+.009*h2(i,7)))%1;
+      var x=30+63*h2(i,2)+Math.sin(t*.22+i)*1.2;
+      var intensity=Math.min(1,h*8,(1-h)*8)*(.62+h2(i,1)*.72);
+      floatLamp(x,10+32*h,48+42*h2(i,3),.09+.19*h2(i,8),intensity);
+    }
+    while (released.length && t-released[0].t>10) released.shift();
+    released.forEach(function(l) {
+      var age=t-l.t;
+      floatLamp(l.x+Math.sin(age*1.6)*.53,l.y+age*2.54,l.z+age*.93,.21,1.4*Math.min(1,(10-age)*.42));
+    });
+  }
   var hud = document.createElement('div');
   hud.className = 'gl-hud dot';
   hud.setAttribute('aria-hidden', 'true');
@@ -525,11 +714,11 @@
 
   // カメラ
   function camera(t) {
-    var k = RM ? 1 : Math.min(1, t / 9), e = 1 - Math.pow(1 - k, 3);
-    var tx = wide ? W * 0.55 : W * 0.53, tz = wide ? D * 0.42 : D * 0.4;
-    var ex = wide ? W * 0.46 : W * 0.51, ey = wide ? 15 : 19, ez = wide ? -3 : -8;
+    var k = RM ? 1 : Math.min(1, t / 6), e = 1 - Math.pow(1 - k, 3);
+    var tx = wide ? W * 0.55 : (cw / dpr0 > 760 ? 65 + 15 * aspect : 65), tz = wide ? D * 0.42 : D * 0.4;
+    var ex = wide ? W * 0.46 : W * 0.51, ey = wide ? 13 : 14, ez = wide ? -3 : -8;
     var b0 = norm([tx - ex, 1 - ey, tz - ez]), bs = norm(cross(b0, [0, 1, 0])), bu = cross(bs, b0);
-    ex += (1 - e) * -4; ey += (1 - e) * 9; ez += (1 - e) * -14;
+    ex += (1 - e) * -4; ey += (1 - e) * 4; ez += (1 - e) * -9;
     if (!RM) { ex += Math.sin(t * 0.11) * 1.4; ey += Math.sin(t * 0.17) * 0.4; }
     ptr.sx += (ptr.x - ptr.sx) * 0.04; ptr.sy += (ptr.y - ptr.sy) * 0.04;
     if (!coarse) { ex += ptr.sx * 2.2; ey -= ptr.sy * 1.0; }
@@ -549,7 +738,7 @@
     var ff = 1 / tanY, shift = 1 - 2 * cam.frac;
     var P = new Float32Array([ff / aspect, 0, 0, 0, 0, ff, 0, 0, 0, -shift, (fr + n) / (n - fr), -1, 0, 0, 2 * fr * n / (n - fr), 0]);
     var V = new Float32Array([s[0], u[0], -f[0], 0, s[1], u[1], -f[1], 0, s[2], u[2], -f[2], 0, -dot(s, eye), -dot(u, eye), dot(f, eye), 1]);
-    var mx = wide ? 0.68 : 0.75, my = cam.moon - shift, tX = tanY * aspect;
+    var mx = wide ? 0.75 : 0.875, my = cam.moon - shift, tX = tanY * aspect;
     cam.md = norm([b0[0] + bs[0] * mx * tX + bu[0] * my * tanY, b0[1] + bs[1] * mx * tX + bu[1] * my * tanY, b0[2] + bs[2] * mx * tX + bu[2] * my * tanY]);
     cam.e = eye; cam.f = f; cam.s = s; cam.u = u; cam.tanY = tanY; cam.tanX = tanY * aspect; cam.shift = shift; cam.V = V; cam.P = P; cam.VP = mul(P, V);
   }
@@ -641,7 +830,7 @@
     camera(t);
     if (dig >= 1) { gl.bindVertexArray(null); post(t); return; }
     lightMap(t);
-    var amb = RM ? 1 : Math.min(1, Math.max(0.6, t / 1.2));
+    var amb = RM ? 1 : Math.min(1, Math.max(0.76, t / 1.2));
     var litN = 0;
     for (var k = 0; k < LAN.length; k++) if (t >= LAN[k].on && LAN[k].eat < 0.5) litN++;
     var warm = Math.min(1, litN / 50);
@@ -663,6 +852,7 @@
     gl.bindVertexArray(vaoT);
     gl.drawArraysInstanced(gl.TRIANGLES, 0, nCube, W * D);
 
+    village(t);
     // 灯籠
     var nl = 0;
     for (var k = 0; k < LAN.length && nl < MAXL; k++) {
@@ -702,6 +892,15 @@
     flash.forEach(function (f) { var a = t - f.t; if (a < 0.9) B(f.x, ground(f.x, f.z) + 1.4, f.z, 2 + a * 9, f.c[0], f.c[1], f.c[2], (1 - a / 0.9) * 0.9); });
     var nr = road(t);
     embers.forEach(function (m) { var k = m.a / m.life, a = Math.sin(Math.PI * Math.min(1, k)) * 1.6; B(m.x, m.y, m.z, 0.045, m.c[0], m.c[1] * 0.95, m.c[2] * 0.8, a, true); });
+    flotilla(t);
+    // 水辺と手前でまたたく蛍。奥行きで粒の大きさが変わる。
+    for (var j=0;j<105;j++) {
+      var phase=j*3.7+t*.62, x=48+40*h2(j,9)+Math.cos(phase), z=9+39*h2(j,5);
+      var y=4+7*h2(j,3)+Math.sin(phase*.8)*.76;
+      var glow=Math.pow(.5+.5*Math.sin(phase*1.5),3);
+      B(x,y,z,.048,1,.78,.27,glow*1.36,true);
+      B(x,y,z,.66,1,.46,.08,glow*.37);
+    }
     // 目
     EYES.forEach(function (y) {
       var dark = Math.max(0, 1 - lightAt(y.x, y.z) * 3);
@@ -773,7 +972,7 @@
     return;
   }
   var hint = hero.querySelector('.sky-hint');
-  if (hint) hint.textContent = (coarse ? '地面をタップ' : '地面をクリック') + 'すると、灯籠を置けます';
+  if (hint) hint.textContent = '空を' + (coarse ? 'タップ' : 'クリック') + 'して、灯りを放つ';
 
   window.addEventListener('resize', function () { size(); }, { passive: true });
   function onScroll() {
@@ -818,7 +1017,17 @@
     if (e.target.closest('a,button,input,label,.addr,.chip,h1,p,.hero-join,.hero-news')) return;
     if (dive && scrollP > 0.3) return;
     var r = cv.getBoundingClientRect();
-    var c = ray((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2);
+    var nx=(e.clientX-r.left)*2/r.width-1, ny=1-(e.clientY-r.top)*2/r.height;
+    var c=ray(nx,ny);
+    if (!RM && (!c || ny > -.08 || WATER[c[1]*W+c[0]])) {
+      var point=cam.e.map(function(v,i) {
+        return v+24*(cam.f[i]+cam.s[i]*nx*cam.tanX+cam.u[i]*(ny-cam.shift)*cam.tanY);
+      });
+      if (released.length>=14) released.shift();
+      released.push({x:point[0],y:point[1],z:point[2],t:now()});
+      if (hint) hint.classList.add('gone');
+      return;
+    }
     if (!c) return;
     var i = c[1] * W + c[0];
     if (WATER[i] || nearLan(c[0] + 0.5, c[1] + 0.5, 1.6)) return;
