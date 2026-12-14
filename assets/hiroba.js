@@ -225,7 +225,7 @@
     if (!me) {
       var b = el('button', 'hb-btn dc');
       b.type = 'button';
-      b.innerHTML = ICON.link;
+      b.innerHTML = '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#discord-logo"/></svg>';
       b.appendChild(el('span', null, 'Discord でログイン'));
       b.addEventListener('click', login);
       add(box, add(el('div', 'hb-me-l'), el('b', null, 'ログインすると'), el('span', null, note || '問いに答える・自分の帳面を見る ができます。')), b);

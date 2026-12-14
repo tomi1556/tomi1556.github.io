@@ -38,7 +38,7 @@ import hashlib as _hl
 # 見た目と動きのファイルを変えたら URL も変わる（古いものがブラウザに残って、表示が崩れないように）
 _ASSET_V = _hl.sha1(b"".join(
     (pathlib.Path(__file__).parent / "assets" / name).read_bytes()
-    for name in ("site.css", "site.js", "fx.js", "hero.js")
+    for name in ("site.css", "site.js", "fx.js", "hero.js", "first-light.svg")
 )).hexdigest()[:8]
 
 ICONS = {
@@ -74,6 +74,10 @@ def mokuji():
     return f'''<dialog class="mk" id="mokuji" aria-label="もくじ"><div class="wrap mk-in"><div class="mk-top"><b>もくじ</b><button type="button" class="mk-s" data-qs>ことばで探す</button><button type="button" class="mk-x" data-mk-x aria-label="とじる">×</button></div><div class="mk-cols">{cols}</div></div></dialog>'''
 
 
+DISCORD_LOGO = '<svg id="discord-logo" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.3 4.4A19.8 19.8 0 0 0 15.4 3l-.6 1.3a18.4 18.4 0 0 0-5.6 0L8.6 3a19.7 19.7 0 0 0-4.9 1.4C.6 9 -.3 13.6.1 18.1A19.9 19.9 0 0 0 6.2 21l1.3-2.1c-.7-.3-1.4-.6-2-1l.5-.4a14.2 14.2 0 0 0 12 0l.5.4c-.6.4-1.3.7-2 1l1.3 2.1a19.8 19.8 0 0 0 6.1-3c.5-5.2-.9-9.8-3.6-13.7zM8.5 15.4c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4zm7 0c-1.2 0-2.2-1.1-2.2-2.4s1-2.4 2.2-2.4 2.2 1.1 2.2 2.4-1 2.4-2.2 2.4z"/></svg>'
+DISCORD_USE = '<svg aria-hidden="true" viewBox="0 0 24 24"><use href="#discord-logo"/></svg>'
+
+
 def header(cur):
     links = "".join(f'<a href="{h}" class="nl"{" aria-current=\"page\"" if h == cur else ""}>{icon(h)}<span>{t}</span></a>' for h, t in NAV)
     return f'''<a href="#content" class="skip">本文へ進む</a>
@@ -82,7 +86,7 @@ def header(cur):
   <nav class="nav" aria-label="メイン">{links}</nav>
   <button type="button" class="qs-btn find-btn" aria-label="サイト内を探す" aria-haspopup="dialog" title="サイト内を探す (Ctrl / ⌘ + K)" data-qs><svg viewBox="0 0 16 16" aria-hidden="true"><path fill-rule="evenodd" d="M3 1h6v2h2v6H9v2H3V9H1V3h2zm0 2v6h6V3zM9 9h3v2h2v2h2v2h-3v-2h-2v-2H9z"/></svg><span>探す</span></button>
   <button type="button" class="qs-btn mk-btn" aria-label="もくじ" aria-haspopup="dialog" data-mk aria-expanded="false" aria-controls="mokuji"><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="3" width="12" height="2"/><rect x="2" y="7" width="12" height="2"/><rect x="2" y="11" width="12" height="2"/></svg><span>もくじ</span></button>
-  <a href="{DISCORD}" class="discord-link" target="_blank" rel="noopener" aria-label="Discord に参加（新しいタブ）">Discord <span aria-hidden="true">↗</span></a>
+  <a href="{DISCORD}" class="discord-link" target="_blank" rel="noopener" aria-label="Discord に参加（新しいタブ）">{DISCORD_LOGO}Discord<span aria-hidden="true">↗</span></a>
 </div>{mokuji()}</header>'''
 
 
@@ -113,7 +117,7 @@ def footer():
   <div class="wrap foot-cta">
     <div><h2 class="disp" style="font-size:clamp(30px,4.6vw,56px);line-height:1.3;margin-bottom:24px">夜は、ひとりより大勢で。</h2>
     {addr_box()}</div>
-    <div class="btns"><a href="start.html" class="gbtn">入り方を見る</a><a href="{DISCORD}" class="pbtn dbtn" target="_blank" rel="noopener">Discord に参加</a></div>
+    <div class="btns"><a href="start.html" class="gbtn">入り方を見る</a><a href="{DISCORD}" class="pbtn dbtn" target="_blank" rel="noopener">{DISCORD_USE}Discord に参加</a></div>
   </div>
   <div class="camp" aria-hidden="true"><div class="camp-in">{camp}</div><div class="camp-g"></div></div>
   <div style="background:#101215">
@@ -209,6 +213,8 @@ def sup_mark(i, size=18, cls="supm"):
 
 # 里の一覧・実績の殿堂・支え手の壁：ゲームの Hiroba → 受け取り役 から読む（読めなければ data/live/*.json）
 import json as _lj
+AK = _lj.loads((pathlib.Path(__file__).parent / "data" / "akashi.json").read_text(encoding="utf-8"))
+AK_COUNT = len(AK["defs"])
 _LIVE_API = _lj.loads((pathlib.Path(__file__).parent / "data" / "iken.json").read_text(encoding="utf-8")).get("api", "") if (pathlib.Path(__file__).parent / "data" / "iken.json").exists() else ""
 _LIVE_V = _hl.sha1((pathlib.Path(__file__).parent / "assets" / "live.js").read_bytes()).hexdigest()[:8]
 _LIVE_JS = f'<script src="assets/live.js?v={_LIVE_V}" data-api="{_LIVE_API}" defer></script>'
@@ -511,7 +517,7 @@ def original():
     import json as _j
     d = pathlib.Path(__file__).parent / "data"
     hw = _j.loads((d / "hiwaza.json").read_text(encoding="utf-8"))
-    ak = _j.loads((d / "akashi.json").read_text(encoding="utf-8"))
+    ak = AK
     hm = _j.loads((d / "himon.json").read_text(encoding="utf-8"))
     nodes = sum(len(p["nodes"]) for p in hw["paths"])
     # 数はプラグインから（ボス・夜祭・夜の長さは Boss の bosses.yml・Yomatsuri の GAMES・Tokoyo の設定。変えたらここも）
@@ -772,7 +778,7 @@ start = sub_hero("start.html", "はじめる", "マインクラフトを持っ�
       </div>
       {more("DNS の設定の場所", "<p><b>Switch</b>：設定 → インターネット → インターネット設定 → 使っているネットワーク → 設定の変更 → DNS設定</p><p><b>PS5</b>：設定 → ネットワーク → 設定 → インターネット接続を設定する → 詳細設定</p><p><b>Xbox</b>：設定 → 全般 → ネットワーク設定 → 詳細設定 → DNS 設定</p><p>BedrockConnect の画面が開かないときは、本体を再起動してもう一度。「Add to server list」にチェックを入れておくと、次からは一覧から選ぶだけです。</p>")}
       <p class="mu" style="margin-top:12px;font-size:14px">オンラインの加入（Switch Online・PS Plus・Game Pass）が要ります。</p>
-      <div class="btns" style="margin-top:20px"><a href="{DISCORD}" class="pbtn dbtn" target="_blank" rel="noopener">Discord で1つずつ見る</a></div>
+      <div class="btns" style="margin-top:20px"><a href="{DISCORD}" class="pbtn dbtn" target="_blank" rel="noopener">{DISCORD_USE}Discord で1つずつ見る</a></div>
     </div>
     <p class="note" id="trouble"><b>入れないときは</b>アドレスの打ちまちがいか、バージョンが古いかがほとんど。統合版はポート <span class="kbd">5156</span> も確かめて。それでもだめなら Discord へ。</p>
   </div>
@@ -793,7 +799,7 @@ start = sub_hero("start.html", "はじめる", "マインクラフトを持っ�
                ("夜", "moon", "#9C8CFF", "灯りの中で過ごす", "はじめの5時間は「新人の夜」で敵が弱め"),
                ("いつでも", "link", "#8EA2FF", "Discord とつなぐ", "はじめての <span class=\"kbd\">/link</span> で灯籠5基"),
                ("慣れたら", "people", "#F29BB8", "人の灯りとつなぐ", "5基で「二ノ灯」")])}
-    {more("くわしく：最初の夜にやること", "<p><b>灯籠</b>は作業台で作れます（アメジストの欠片2・金インゴット2・ランタン1）。灯りの中は敵が入れず、爆発で壊れず、倒れても持ち物を失いません。最初の1基は無料です。</p><p><b>メニュー</b>は持ち物の「メニューの品」を右クリックしても開きます。灯籠の画面（<span class=\"kbd\">/tomoshibi</span>）の「はじめの一歩」を1つ達成するたびに、灯籠を2基もらえます。</p><p>灯りの外に出ると、画面の下に「闇の中」と、いちばん近い灯りの方角が出ます。</p><p><span class=\"kbd\">/akashi</span> で灯原だけの進捗「実績」（880）、<span class=\"kbd\">/waza</span> で技を育てる「技」と毎日3つの「今日の務め」が開きます。</p><p>Discord とつなぐと、手紙や夜祭の通知が届き、寄付・カード・番付などが使えるようになります。</p>")}
+    {more("くわしく：最初の夜にやること", "<p><b>灯籠</b>は作業台で作れます（アメジストの欠片2・金インゴット2・ランタン1）。灯りの中は敵が入れず、爆発で壊れず、倒れても持ち物を失いません。最初の1基は無料です。</p><p><b>メニュー</b>は持ち物の「メニューの品」を右クリックしても開きます。灯籠の画面（<span class=\"kbd\">/tomoshibi</span>）の「はじめの一歩」を1つ達成するたびに、灯籠を2基もらえます。</p><p>灯りの外に出ると、画面の下に「闇の中」と、いちばん近い灯りの方角が出ます。</p><p><span class=\"kbd\">/akashi</span> で灯原だけの進捗「実績」、<span class=\"kbd\">/waza</span> で技を育てる「技」と毎日3つの「今日の務め」が開きます。</p><p>Discord とつなぐと、手紙や夜祭の通知が届き、寄付・カード・番付などが使えるようになります。</p>")}
     <p class="note cold"><b>来たばかりの人は守られています。</b>はじめの24時間は、灯喰いが来ません。名前の前の <b style="color:#55FF55">初</b> は来たばかりの印です（5時間で消えます）。</p>
     <p style="margin-top:24px"><a href="playstyle.html" class="gbtn">だれと遊ぶかで選ぶ：みんなで・身内で・ひとりで</a></p>
   </div>
@@ -839,13 +845,13 @@ _guide_src = f'''
 <section class="stratum tex s-soil" id="lantern">
   <div class="wrap">
     <p class="depth">1</p>
-    <h2 class="disp h2">灯籠を置くと、そこが安全になる。</h2>
-    <p class="lead">光る「灯籠」だけが灯りになります。ふつうのランタンは飾りです。</p>
+    <h2 class="disp h2">1基で、半径10ブロックを守る。</h2>
+    <p class="lead">敵が入れないのは、灯籠のまわりです。ふつうのランタンには守りの効果がありません。</p>
     <div class="vgrid2">
       {lantern_map()}
-      <div><h3 class="disp vh3" style="margin-top:28px">作り方（作業台）</h3>
+      <div class="recipe"><h3 class="disp vh3">作業台で灯籠を作る</h3><div class="ingredients"><p>アメジストの欠片 × 2<br>金インゴット × 2<br>ランタン × 1</p>
         <div style="margin-top:14px">{craft([None, ("アメジスト", "#A57BE8"), None, ("金", "#F7D84A"), ("ランタン", "#F2B544"), ("金", "#F7D84A"), None, ("アメジスト", "#A57BE8"), None])}</div>
-        <p class="mu" style="font-size:14px;margin-top:10px">はじめに3基もらえる。壊すと灯籠のまま戻る。</p></div>
+        </div><p class="mu" style="font-size:14px;margin-top:10px">壊しても灯籠のまま回収できます。</p></div>
     </div>
     <h3 class="disp vh3">灯りの中では</h3>
     {cards([("shield", "#6FD39A", "敵が入れない", "入りこんだ敵は押し返される"), ("eye", "#6FD39A", "狙われない", "外からの矢や爆発も来ない"), ("fire", "#6FD39A", "爆発で壊れない", ""),
@@ -886,7 +892,7 @@ _guide_src = f'''
     <p class="depth">3</p>
     <h2 class="disp h2">灯喰いは、灯りを消しに来る。</h2>
     <div class="vrow" style="margin-top:18px"><div class="vfact-art" style="width:200px;height:190px;flex:none">{eater()}<span class="vfact-lan">{ic("lantern", "#5AAAFF", 56)}</span></div>
-      <p class="lead vgrow">灯籠を狙う、ただひとつの敵。人ではなく<b>灯籠</b>を狙い、闇を渡って現れます（ボスにも灯りの守りは効きません）。</p></div>
+      <p class="lead vgrow">人ではなく<b>灯籠</b>を狙い、闇を渡って現れます（ボスにも灯りの守りは効きません）。</p></div>
     {timeline([("1", "eye", "#B46CFF", "狙われる", "人の近くの、光の道がいちばん少ない「端」"), ("2", "warn", "#B46CFF", "知らせが出る", "画面の下に方角と距離"), ("3", "clock", "#B46CFF", "喰いはじめる", "■■■■□□ で進み具合"),
                ("4", "sword", "#F2B544", "たたいて守る", "倒せば守りきり・かけらも"), ("5", "fire", "#5AAAFF", "喰われると青い火", "守りも光の道も止まる"), ("6", "lantern", "#6FD39A", "灯し直す", "素手で右クリック")])}
     <h3 class="disp vh3">喰い終わるまでの時間</h3>
@@ -921,7 +927,7 @@ _guide_src = f'''
   <div class="edge"></div>
   <div class="wrap">
     <p class="depth">5</p>
-    <h2 class="disp h2">実績。880の、灯原だけの進捗。</h2>
+    <h2 class="disp h2">{AK_COUNT}の実績を集めよう。</h2>
     <p class="lead"><span class="kbd">/akashi</span> で開く。過ごしたことが、そのまま実績になります。</p>
     {bars([("◆ 易", 98, "#55FF55", "その日のうちに・最初の夜を越える"), ("◆◆ 並", 242, "#55FFFF", "何日か・朱月の夜を越える"), ("◆◆◆ 難", 245, "#FF55FF", "腰を据えて・ウィザーを倒す"), ("◆◆◆◆ 極", 176, "#FFAA00", "何週間も・灯喰いから150回守る"), ("◆◆◆◆◆ 伝", 119, "#FF5555", "季節をまたいで・夜を500回")], unit="個")}
     {cards([("trophy", "#F29BB8", "段になっている", "前の段を得ると次が出る。追跡で進み具合"), ("q", "#B46CFF", "秘められた実績 30個", "ヒントだけ。初達成の名前が残る"), ("gift", "#F2B544", "報酬は見た目中心", "称号307・足跡23・灯りの色18")])}
@@ -1010,7 +1016,7 @@ CH = [
      "sum": "敵が落とすかけらで、灯りの中だけで働く加護を解放する。", "facts": ["8つの加護", "Lv5 まで（4・5 は極み）", "格とのかけ算"],
      "desc": "かけらが落ちる確率、解放に要る数、8つの加護。灯籠のつながりの段とのかけ算。"},
     {"id": "hiwaza", "t": "技", "c": "#5AAAFF", "layer": 1, "sec": [],
-     "sum": "遊ぶほど育つ10の道。130の技（うち38は Lv で自動の自動の技）。極める道を3つ「型」に。", "facts": ["10の道", "130の技", "奥義まで約1か月"],
+     "sum": "遊ぶほど育つ10の道。130の技（うち38は Lv で自動的に身につく技）。極める道を3つ「型」に。", "facts": ["10の道", "130の技", "奥義まで約1か月"],
      "desc": "技。10の道・130の技、技の木の見方、気力、主技と副技、今日の務め、極みと極意。"},
     {"id": "himon", "t": "紋", "c": "#E9C46A", "layer": 1, "sec": [],
      "sum": "遊んだ時間でたまる引ける回数で紋書を引き、道具に刻む。ふつうの付呪にはない力。", "facts": ["151の紋", "引ける回数は遊んだ時間で", "秘はおまかせの紋書だけ"],
@@ -1019,8 +1025,8 @@ CH = [
      "sum": "10投に1回の「当たり」と勝負。大きさで競い、遠くの釣り場ほど珍しい魚。", "facts": ["327種", "23の釣り場", "23のヌシ"],
      "desc": "灯魚327種と釣り（/isaribi）。当たりと勝負、大きさの段と今週の大物番付、近場・遠出・秘境と看板魚、23の釣り場とヌシ、鱗とり場、いつ釣れるか。"},
     {"id": "akashi", "t": "実績", "c": "#F29BB8", "layer": 2, "sec": ["akashi"],
-     "sum": "この世界で過ごしたことが、そのまま実績になる。", "facts": ["880の実績", "位10段", "称号199種"],
-     "desc": "灯原だけの進捗「実績」880個。難度、段と秘められた実績、報酬、実績の点と位。"},
+     "sum": "この世界で過ごしたことが、そのまま実績になる。", "facts": [f"{AK_COUNT}の実績", "位10段", "称号199種"],
+     "desc": f"灯原だけの進捗「実績」{AK_COUNT}個。難度、段と秘められた実績、報酬、実績の点と位。"},
     {"id": "more", "t": "名前つき灯籠・色・招待", "c": "#C9D0DC", "layer": 2, "sec": ["more"],
      "sum": "名前をつけて行き来し、灯りの色を変え、友を呼ぶ。", "facts": ["灯渡り 3秒", "灯りの色 17色", "招待コード"],
      "desc": "名前つき灯籠と灯渡り、仲間、17の灯りの色の手に入れ方、友達の招待のしかた。"},
@@ -1052,12 +1058,6 @@ CH = [
      "sum": "やり込んだ人の、もうひとつの道。育てたものを熾にかえ、灯宝を手に入れる。", "facts": ["5つの道を Lv50 で開く", "灯宝 6つ", "実績・灯籠・里は残る"],
      "desc": "灯し直し（/naoshi）。技・図鑑・ボス・加護を熾（おき）にかえ、熾で灯宝（ひだから）を手に入れる。消えるもの・残るもの、熾の計算、6つの灯宝、名前の ◈。"},
 ]
-LAYERS = [("第一層", "はじめに知ること", "ここまで読めば、最初の夜を越えられます。"),
-          ("第二層", "強くなる", "慣れてきたら。育てるほど、暮らしが楽になります。"),
-          ("第三層", "残す・つなぐ", "長く遊ぶほど、残るものがふえます。"),
-          ("第四層", "人と暮らす", "仲間ができたら。里を開き、職につき、フレンドをつくり、市で売り買いし、店を開きます。"),
-          ("第五層", "挑む・遊ぶ", "はじめの道を進んだら。ボスに挑み、深層に潜り、カジノで遊びます。")]
-
 _SEC = {m.group(1): m.group(0) for m in _re.finditer(r'<section class="stratum[^"]*" id="(\w+)">.*?\n</section>', _guide_src, _re.S)}
 
 
@@ -1681,7 +1681,7 @@ def _body(k):
     if c["id"] == "akashi":
         b = "\n".join(_clean(_SEC[s]) for s in c["sec"])
         i = b.rfind("\n  </div>\n</section>")
-        return b[:i] + '\n    <a href="akashi.html" class="wiki-band ak-band" style="margin-top:44px"><span class="wb-k dot">WIKI</span><span class="wb-b"><b class="disp">880の実績を、ひとつずつ</b><span>目標・報酬・段の道・秘められた実績の手がかり。名前や報酬で探せます。</span></span><span class="wb-go">実績 Wiki へ<i></i></span></a>' + b[i:]
+        return b[:i] + '\n    <a href="akashi.html" class="wiki-band ak-band" style="margin-top:44px"><span class="wb-k dot">WIKI</span><span class="wb-b"><b class="disp">実績の条件と報酬を探す</b><span>目標・報酬・段の道・秘められた実績の手がかり。名前や報酬で探せます。</span></span><span class="wb-go">実績 Wiki へ<i></i></span></a>' + b[i:]
     if c["id"] == "hiwaza":
         return _hiwaza_sec()
     if c["id"] == "fish":
@@ -1709,32 +1709,69 @@ def _body(k):
     return "\n".join(_clean(_SEC[s]) for s in c["sec"])
 
 
-_CH_SAY = {
-    "lantern": "まずは1基。次の1基を16ブロック以内に置けば、光の道でつながるよ。",
-    "night": "夜は24分。来たばかりなら、灯りの外へは出るな。",
-    "higui": "灯喰いは、人を見ない。灯籠だけを見る。端の灯籠から守れ。",
-    "buff": "かけらが集まったら、加護をひらこう！ 灯りの中だけで効くからね。",
-    "hiwaza": "急がなくていいよ。1日ちょっとずつ、毎日育てるのがいちばん。",
-    "fish": "10投に1回くらい「当たり」が来るよ。遠くの釣り場ほど珍しい魚！",
-    "himon": "段が上がるほど、くじは高い。でも1冊で、遊び方が変わることもあるよ。",
-    "akashi": "やったことは、ぜんぶ実績になるよ。秘められた実績もあるからね。",
-    "more": "名前つき灯籠に名前をつけたら、灯渡りでひとっ飛び。",
-    "sato": "里の土地は、灯りでできてる。灯籠をつなぐほど、里は広がるよ。",
-    "shoku": "職のいちばん上の力は、自分じゃなくて、仲間のために使う力なんだ。",
-    "musubi": "会ったら、灯し星をひとつ。手紙は、いない人にも届くよ。",
-    "ichiba": "ほしい物は、だれかが持ってる。お礼は灯銭で、ありがとうは★で。",
-    "mise": "建てた部屋が、そのまま店になるの。値段も得意も、ぜんぶあなたが決めていいよ。",
-    "boss": "赤い輪が見えたら、まず離れろ。技はかならず、先に知らせてくる。",
-    "naoshi": "ぜんぶ書きとめてあるから、大丈夫。消えるのは育てた数字だけ。あなたの歩みは残るよ。",
-    "deep": "床に赤い輪が出たら、まず離れて。灯りが細くなったら、青い火の灯皿を探してね。",
-    "casino": "迷ったら大輪の赤か青！ 灯魚レースは、みんなで応援するのがいちばん楽しいよ。",
+# 目的から選ぶ。一覧には操作を、記事の中にはその章だけの目次を出す。
+GUIDE_GOALS = {
+    "lantern": ("灯籠を置く", "最初にもらう3基のうち、1基を拠点に。次の灯籠は16ブロック以内に置くと、光の道でつながります。"),
+    "night": ("夜に備える", "昼の4分で拠点に灯籠を置いておこう。夜は24分続き、ベッドでは飛ばせません。"),
+    "higui": ("灯喰いから守る", "知らせが届いたら、光の道の端へ。灯喰いは守りの中に入り、灯籠を狙います。"),
+    "buff": ("灯りの中で強くなる", "敵を倒してかけらを集め、灯籠の近くで働く加護を解放しよう。"),
+    "hiwaza": ("得意な技を育てる", "採掘や釣りなど、いつもの遊びで10の道が育ちます。まずは自分の道を見つけよう。"),
+    "himon": ("道具に力を刻む", "最初は旅立ちの紋を1つ。慣れたら紋書を引いて、道具に好きな力を刻もう。"),
+    "fish": ("珍しい魚を釣る", "まずは近くの水辺で竿を振ろう。釣り場と時間で出会える魚が変わります。"),
+    "akashi": ("目標と報酬を探す", "掘る、作る、旅をする。いつもの遊びで達成した実績は /akashi で確認できます。"),
+    "more": ("灯籠を彩る・友達を呼ぶ", "灯籠に名前をつけて行き来しよう。灯りの色を変える方法や友達の招待もここから。"),
+    "sato": ("仲間と里を開く", "仲間が3人そろったら /sato を開こう。灯籠をつなぐと里の土地が広がります。"),
+    "shoku": ("仕事を選び、依頼を受ける", "里で5つの職から1つ選ぼう。里に足りないものが依頼として届きます。"),
+    "musubi": ("友達と合流する", "フレンドと組を作ったり、離れた仲間に手紙や小包を送ったりできます。"),
+    "ichiba": ("品物を売る・買う", "市場では人から品を買い、自分でも出品できます。使う灯銭は日々の務めでたまります。"),
+    "mise": ("自分の店を開く", "部屋に置くもので店の種類が決まります。まずは開きたい店に必要なものを確認しよう。"),
+    "boss": ("ボスに挑む", "章ごとにボスを倒し、最後の「夜そのもの」へ。技の予告を見て、攻撃をよけよう。"),
+    "deep": ("ダンジョンに潜る", "持ち物を預けて、入るたびに形の変わる深層へ。中で拾った品で先に進もう。"),
+    "casino": ("カジノで遊ぶ", "会場で遊びたい台を右クリック。スロットや大輪、灯魚レースで遊べます。"),
+    "naoshi": ("育てた力を灯宝に変える", "育てたものを熾に変え、灯宝を手に入れます。始める前に消えるものを確認しよう。"),
+}
+
+# 章ごとの行き先。複数セクションの章は既存の URL をそのまま使う。
+GUIDE_SECTIONS = {
+    "lantern": "置き方 作り方 効果 範囲 設置条件",
+    "night": "昼と夜 敵の強さ 朱月の夜",
+    "higui": "守り方 残り時間",
+    "buff": "加護のしくみ 入手確率 必要数 加護一覧",
+    "hiwaza": "10の道 技の木 気力",
+    "himon": "紋書 旅立ちの紋 刻み方 かけら おすすめ",
+    "fish": "釣り方 釣り場 ヌシ 時間と条件",
+    "akashi": "実績のしくみ 点と位",
+    "more": "名前つき灯籠 灯りの色 招待",
+    "sato": "土地 開き方 格 夜襲 屋敷と掟",
+    "shoku": "職を選ぶ 位 依頼 転職",
+    "musubi": "フレンド 暮らし 操作方法",
+    "ichiba": "市場 灯銭 買う 売る 依頼 評判 よそおい 注意点",
+    "mise": "開き方 必要な物 店番と買い方 傷と弱り 鍛冶と釣り",
+    "boss": "ボス一覧 挑み方 よけ方 報酬",
+    "deep": "深層とは 潜り方 部屋 持ち物 構え 育成 防具 仲間 今週の地図 困ったら",
+    "casino": "会場 スロット 遊技卓 会員 大輪 レース 景品",
+    "naoshi": "灯し直す前に 灯宝",
 }
 
 
-def _rail(cur):
-    return '<nav class="rail" aria-label="章">' + "".join(
-        f'<a href="guide-{c["id"]}.html" style="--rc:{c["c"]}" title="{i + 1:02d} {c["t"]}"{" aria-current=\"page\"" if i == cur else ""}><span class="dot">{i + 1:02d}</span><span class="rail-t">{c["t"]}</span></a>'
-        for i, c in enumerate(CH)) + "</nav>"
+def chapter_contents(c, body):
+    # 短い章では小見出しが目次になる。見出しの追加時にはラベル数も検査する。
+    anchors = _re.findall(r'<section [^>]*id="([^"]+)"', body)
+    if len(anchors) == 1:
+        def topic(m):
+            anchors.append(f'{c["id"]}-part-{len(anchors)}')
+            return f'<h3 id="{anchors[-1]}" ' + m[1]
+        body = _re.sub(r'<h3 (class="disp vh3")', topic, body)
+        if c["id"] == "night":
+            body = body.replace('<p class="note warn">', '<p id="red-moon" class="note warn">', 1)
+            anchors.append("red-moon")
+    items = zip(anchors, GUIDE_SECTIONS[c["id"]].split(), strict=True)
+    links = "".join(f'<a href="#{id_}">{name}</a>' for id_, name in items)
+    return f'''<nav class="topics" aria-label="この章の目次"><div class="wrap">
+      <a href="guide.html" aria-label="遊び方の一覧" class="topics-home">{icon("guide.html")}</a>
+      <div class="topics-links">{links}</div>
+      <button type="button" aria-label="右の項目を表示" hidden></button>
+    </div></nav>''' + body
 
 
 def chapter_page(k):
@@ -1746,8 +1783,7 @@ def chapter_page(k):
   <div class="wrap phead" id="content">
     <nav class="crumb" aria-label="現在地"><a href="guide.html">遊び方</a><span aria-hidden="true">›</span><span>第{k + 1}章</span></nav>
     <div class="ch-head">{pix(CH_ICONS[c["id"]], "ch-ic big")}<div><p class="ch-big dot">CHAPTER {k + 1:02d} ／ {len(CH):02d}</p><h1 class="disp h1-sub">{c["t"]}</h1></div></div>
-    <p class="lead">{c["sum"]}</p>
-    {_rail(k)}
+    <p class="lead">{GUIDE_GOALS[c["id"]][1]}</p>
   </div>
 </div>'''
 
@@ -1763,58 +1799,50 @@ def chapter_page(k):
     <p class="pager-toc"><a href="guide.html" class="gbtn sm">≡ 遊び方の目次</a></p>
   </div>
 </section>'''
-    body = _body(k)
-    w = body.find('<div class="wrap">') + len('<div class="wrap">')
-    body = body[:w] + "\n    " + say_box(_CH_WHO[c["id"]], _CH_SAY[c["id"]]) + body[w:]
-    return hero + "\n" + body + "\n" + pager
+    return hero + "\n" + chapter_contents(c, _body(k)) + "\n" + pager
 
 
 def _guide_index():
-    first = "".join(f'''<a href="guide-{c["id"]}.html" style="--c:{c["c"]}">
-      {pix(CH_ICONS[c["id"]], "ch-ic lit")}<span><small>第{i + 1}章</small><b>{title}</b></span>
-    </a>''' for i, (c, title) in enumerate(zip(CH, ["灯籠を置く", "夜に備える", "灯喰いから守る"])))
-    layers = ""
-    for li, (no, name, note) in enumerate(LAYERS):
-        cards = ""
-        for k, c in enumerate(CH):
-            if c["layer"] != li:
-                continue
-            cards += f'''<a href="guide-{c["id"]}.html" class="ch" style="--c:{c["c"]}">
-        <span class="ch-top"><span class="ch-no">{k + 1:02d}</span>{pix(CH_ICONS[c["id"]])}</span>
-        <h3 class="disp">{c["t"]}</h3>
-        <p>{c["sum"]}</p>
-        <ul>{"".join(f"<li>{x}</li>" for x in c["facts"])}</ul>
-        <span class="ch-go">読む<i></i></span>
-      </a>'''
-        n = sum(1 for c in CH if c["layer"] == li)
-        layers += f'''<div class="glayer">
-      <div class="layer-h"><span class="dot">{no}</span><h2 class="disp">{name}</h2><p>{note}</p></div>
-      <div class="chs n{n}">{cards}</div>
-    </div>'''
-    return f'''<div class="hero">
-  <div class="sky"></div><div class="stars" aria-hidden="true"></div><div class="moon" aria-hidden="true"></div>
+    def row(k):
+        c = CH[k]
+        return f'''<a class="way" href="guide-{c["id"]}.html" style="--c:{c["c"]}">
+          {pix(CH_ICONS[c["id"]], "ch-ic lit")}
+          <span><b>{GUIDE_GOALS[c["id"]][0]}</b><small>{k+1:02d}　{c["t"]}</small></span></a>'''
+
+    sections = [("grow", "技と装備を育てる"), ("collect", "集める・飾る"), ("village", "仲間と暮らす"), ("challenge", "冒険と遊び")]
+    paths = ""
+    jumps = ""
+    for li, (anchor, label) in enumerate(sections, 1):
+        entries = "".join(row(i) for i, c in enumerate(CH) if c["layer"] == li)
+        paths += f'<section id="{anchor}" class="way-group"><h3>{label}</h3><div>{entries}</div></section>'
+        jumps += f'<a href="#{anchor}">{label}</a>'
+    refs = [("wiki", "hiwaza", "技 Wiki", "効果・必要レベル"), ("akashi", "akashi", "実績 Wiki", "達成条件・報酬"),
+            ("himon", "himon", "紋 Wiki", "効果・刻める道具"), ("hisato", "sato", "里 Wiki", "施設の素材・維持費"),
+            ("wiki-hiuo", "fish", "灯魚図鑑", "釣り場・時間帯"), ("commands", "more", "コマンド一覧", "名前や用途で検索")]
+    colors = {c["id"]: c["c"] for c in CH}
+    refs = "".join(f'<a href="{slug}.html" class="way" style="--c:{colors[key]}">{pix(CH_ICONS[key], "ch-ic lit")}<span><b>{title}</b><small>{note}</small></span></a>' for slug, key, title, note in refs)
+    return f'''<div class="hero field-guide">
+  <div class="sky"></div><div class="stars" aria-hidden="true"></div>
   <div class="wrap phead" id="content">
-    <h1 class="disp h1-sub">遊び方</h1>
-    <p class="lead">最初の夜に必要なことは、この3章でわかります。</p>
-    <nav class="first-night" aria-label="最初に読む3章">{first}</nav>
-    <div class="guide-tools"><h2>全{len(CH)}章</h2><button type="button" data-qs>ことばで探す</button></div>
-    {_rail(-1)}
+    <div class="guide-tools"><h1 class="disp h1-sub">遊び方</h1><button type="button" data-qs>ことばで探す</button></div>
+    <nav class="first-night" aria-label="最初の夜に読む3章">
+      <a class="light-cover" href="guide-lantern.html">
+        <img src="assets/first-light.svg?v={_ASSET_V}" width="280" height="210" alt="">
+        <small>最初の夜　/　第1章</small><strong>灯籠を置く</strong>
+        <span>拠点を守る最初の一歩</span><b>ここから始める</b>
+      </a>
+      {row(1)}{row(2)}
+    </nav>
+    <nav class="guide-shortcuts" aria-label="目的から探す">{jumps}<a href="#reference">Wiki・コマンド</a></nav>
   </div>
 </div>
-<section class="stratum s-deep gi">
-  <div class="edge"></div>
-  <div class="wrap">
-    {layers}
-    <div class="wk-bands">
-    <a href="wiki.html" class="wiki-band"><span class="wb-k dot">WIKI</span><span class="wb-b"><b class="disp">技 Wiki</b><span>130の技の効き目・要る Lv・技の種・待ち時間、技の木、奥義の試練、務め、灯魚図鑑、技の組み立て。</span></span><span class="wb-go">開く<i></i></span></a>
-    <a href="akashi.html" class="wiki-band ak-band"><span class="wb-k dot">WIKI</span><span class="wb-b"><b class="disp">実績 Wiki</b><span>880の実績の目標と報酬、段の道、10の位、称号・灯りの色・足跡の手に入れ方。</span></span><span class="wb-go">開く<i></i></span></a>
-    <a href="himon.html" class="wiki-band hm-band"><span class="wb-k dot">WIKI</span><span class="wb-b"><b class="disp">紋 Wiki</b><span>{len(HM["defs"])}の紋の段・効き目・刻めるもの、紋書の引き方、刻み方と重ね方。</span></span><span class="wb-go">開く<i></i></span></a>
-    <a href="hisato.html" class="wiki-band hs-band"><span class="wb-k dot">WIKI</span><span class="wb-b"><b class="disp">里 Wiki</b><span>4つの格、5つの職のバフと日課・週課、位と棟梁の試し、施設の素材、礎、ずるの防ぎ方。</span></span><span class="wb-go">開く<i></i></span></a>
-    </div>
-    <a href="commands.html" class="wiki-band cmd-band"><span class="wb-k dot">CMD</span><span class="wb-b"><b class="disp">コマンド一覧</b><span>/menu・/tomoshibi・/sato・/akashi・/waza・/himon・/yomatsuri・/tokoyo のすべて。探して、すぐ見つかる。</span></span><span class="wb-go">開く<i></i></span></a>
+<section class="stratum s-deep field-index">
+  <div class="edge"></div><div class="wrap">
+    <h2 class="disp h2">やりたいことから探す</h2>
+    {paths}
+    <section id="reference" class="way-group"><h3>Wiki・コマンド</h3><div>{refs}</div></section>
   </div>
 </section>'''
-
 
 
 # ───────────────────────── 夜祭 ─────────────────────────
@@ -1954,7 +1982,7 @@ def _ritsu_html():
     {steps([("camera", "#5AAAFF", "その場をはなれて、画面を写す", "名前・言葉・場所が分かるように"), ("chat", "#8EA2FF", "Discord で /通報", "相手の MCID・画像1〜5枚・何をされたか"), ("house", "#6FD39A", "専用のスレッドで待つ", "記録と照らして、結果をそこで")])}
     {more("種類ごとに、あるとよいもの", f'<ul class="rt-kinds">{kinds}</ul>')}
     {cards([("flag", "#F2B544", "罰が違うと思ったら", "#異議 で「異議を出す」。1つの罰に1回、72時間を目安に返事"), ("warn", "#FF8A80", "うその通報は違反", "画像だけでは罰を出さず、かならず記録と照らす。通報は1人1日5件まで")], cols=2)}
-    <div class="btns" style="margin-top:24px"><a href="{DISCORD}" class="pbtn dbtn" target="_blank" rel="noopener">Discord を開く</a></div>
+    <div class="btns" style="margin-top:24px"><a href="{DISCORD}" class="pbtn dbtn" target="_blank" rel="noopener">{DISCORD_USE}Discord を開く</a></div>
   </div>
 </section>"""
 
@@ -2238,16 +2266,11 @@ def wiki_index():
     allnodes = [(i, p, n) for i, p in enumerate(HW["paths"]) for n in p["nodes"]]
     cards = ""
     for i, p in enumerate(HW["paths"]):
-        mini = ""
-        for t in (1, 2, 3):
-            for b in range(4):
-                n = next(x for x in p["nodes"] if x["branch"] == b and x["tier"] == t)
-                mini += f'<i class="k{n["kind"]}"></i>'
         cap = next(x for x in p["nodes"] if x["tier"] == 4)
         cards += f'''<a href="wiki-{p["id"]}.html" class="wpc" style="--c:{_PCOL[i]}">
         <span class="wpc-k">{p["k"]}</span>
         <span class="wpc-b"><b class="disp">{p["name"]}</b><span>{_E(p["desc"][0])}</span><small>奥義「{_E(cap["name"])}」</small></span>
-        <span class="wpc-mini" aria-hidden="true">{mini}<i class="cap"></i></span>
+        <span class="wpc-arrow" aria-hidden="true"></span>
       </a>'''
     rows = ""
     for i, p, n in allnodes:
@@ -2274,18 +2297,19 @@ def wiki_index():
         return "・".join(w) or "だれでも"
     taskrows = "".join(f'<tr><th style="color:{_PCOL[t["path"]]}">{HW["paths"][t["path"]]["k"]}</th><td>{_E(t["text"])}</td><td class="mu">{_twhen(t)}</td><td class="n">+{t["xp"]}</td></tr>' for t in HW["tasks"])
     tot = HW["total"]
-    hero = _wiki_hero("技 完全解説", "10の道、130の技、327種の灯魚。プラグインの定義からそのまま作った、技のすべてです。数字はゲームと同じです。", "#5AAAFF", "", CH_ICONS["hiwaza"], "HIWAZA WIKI")
+    hero = _wiki_hero("技 完全解説", "よく遊ぶ道から技を選んで、効果と必要なレベルを確認しよう。", "#5AAAFF", "", CH_ICONS["hiwaza"], "HIWAZA WIKI")
     return hero + f'''
 <section class="stratum s-deep wk">
   <div class="edge"></div>
   <div class="wrap wk-in">
     {_wiki_side("top")}
     <div class="wk-main">
+      <nav class="wk-jump find-first" aria-label="技を探す"><a href="#all">名前・効果で技を探す</a><a href="#actives">発動技</a><a href="#toggles">切替技</a><a href="#tasks">今日の務め</a></nav>
+      <details class="totals"><summary>技の数と内訳</summary>
       <div class="wk-stats big">
         <div><b class="dot">10</b><span>道</span></div><div><b class="dot">{len(allnodes)}</b><span>技</span></div><div><b class="dot">{len(acts)}</b><span>使う技（発動）</span></div><div><b class="dot">{len(togs)}</b><span>切り替える技</span></div><div><b class="dot">{len(HW["fish"])}</b><span>灯魚</span></div><div><b class="dot">{len(HW["tasks"])}</b><span>務め</span></div>
       </div>
-
-      <nav class="wk-jump" aria-label="一覧へ"><a href="#actives">使う技（発動）の一覧 →</a><a href="#toggles">切り替える技の一覧 →</a><a href="#tasks">今日の務め →</a></nav>
+      </details>
 
       <h2 class="disp h2 wk-h" id="paths">10の道</h2>
       <div class="wpcs">{cards}</div>
@@ -2395,7 +2419,6 @@ WIKI_PAGES += [("wiki-hiuo.html", "灯魚図鑑｜灯魚 Wiki｜灯原", f"灯�
 
 
 # ───────────────────────── 実績 Wiki ─────────────────────────
-AK = _wj.loads((pathlib.Path(__file__).parent / "data" / "akashi.json").read_text(encoding="utf-8"))
 _MC = {"0": "#3A3F55", "1": "#5A5AFF", "2": "#3CC83C", "3": "#3CC8C8", "4": "#E04848", "5": "#C77DFF", "6": "#FFAA00", "7": "#AAB0BD", "8": "#7A8295", "9": "#7C7CFF",
        "a": "#55FF55", "b": "#55FFFF", "c": "#FF5555", "d": "#FF55FF", "e": "#FFFF55", "f": "#FFFFFF"}
 _AK_SLUG = ["light", "night", "hunt", "travel", "craft", "life", "fest", "secret"]
@@ -2562,13 +2585,10 @@ def akashi_index():
     cards = ""
     for i, c in enumerate(AK["cats"]):
         d = _ak_defs(i)
-        tiers = [sum(1 for x in d if x["tier"] == t) for t in range(1, 6)]
-        tb = "".join(f'<i style="--t:{_TCOL[t + 1]};flex:{n}"></i>' for t, n in enumerate(tiers) if n)
         cards += f'''<a href="akashi-{_AK_SLUG[i]}.html" class="akc" style="--c:{_AK_COL[i]}">
         <span class="akc-k">{c["k"]}</span>
         <span class="akc-b"><b class="disp">{c["name"]}</b><span>{_E(c["desc"][0])}</span></span>
-        <span class="akc-n dot">{len(d)}</span>
-        <span class="tbar sm" aria-hidden="true">{tb}</span>
+        <span class="akc-n">{len(d)}件</span>
       </a>'''
     rows = ""
     hidn = {i: 0 for i in range(8)}
@@ -2628,9 +2648,12 @@ def akashi_index():
   <div class="wrap wk-in">
     {_ak_side("top")}
     <div class="wk-main">
+      <nav class="wk-jump find-first" aria-label="実績を探す"><a href="#all">条件・報酬で実績を探す</a><a href="#tiers">難度と報酬</a><a href="#emaki">絵巻</a></nav>
+      <details class="totals"><summary>実績の数と内訳</summary>
       <div class="wk-stats big" style="--c:var(--pink)">
         <div><b class="dot">{len(ds)}</b><span>実績</span></div><div><b class="dot">8</b><span>章</span></div><div><b class="dot">{_num(AK["total"])}</b><span>実績の点の合計</span></div><div><b class="dot">{len(AK["ranks"])}</b><span>位</span></div><div><b class="dot">{len(AK["titles"])}</b><span>称号</span></div><div><b class="dot">{len(AK["trails"])}</b><span>足跡</span></div>
       </div>
+      </details>
 
       <h2 class="disp h2 wk-h" id="cats">8つの章</h2>
       <div class="akcs">{cards}</div>
@@ -3779,7 +3802,7 @@ support = f'''<div class="hero sp-hero">
     </ul>
     <p class="mu" style="margin-top:12px;font-size:15px">どの段も：支え手ロール・支え手の壁。<b>シーズンの終わりまで</b>（壁の名前はずっと残る）。</p>
     {steps([("phone", "#F29BB8", "PayPay で送金リンクを作る", "「送る」→ 金額 → リンクをコピー"), ("chat", "#8EA2FF", "Discord の「寄付する」に貼る", "MCID・金額・リンク"), ("heart", "#F2B544", "運営が受け取って、印がつく", "たいてい1日以内・DM でお知らせ")])}
-    <div class="btns" style="margin-top:20px"><a href="{DISCORD}" class="pbtn dbtn" target="_blank" rel="noopener">Discord で支える</a></div>
+    <div class="btns" style="margin-top:20px"><a href="{DISCORD}" class="pbtn dbtn" target="_blank" rel="noopener">{DISCORD_USE}Discord で支える</a></div>
   </div>
 </section>
 
@@ -4152,7 +4175,7 @@ _PS = [
          ("小さな拠点は狙われない", "灯籠が3基より少ない灯籠のつながりと、地下や高い塔の灯籠は狙われません。"),
          ("自分の灯籠を5基つなぐ", "ひとりでも二ノ灯になり、名前つき灯籠どうしを行き来できます。"),
          ("技を育てる", f"{_K('/waza')}。遊んだ道の Lv が上がり、毎日3つの「今日の務め」もあります。"),
-         ("図鑑と実績を埋める", "灯魚は327種、実績は880個あります。"),
+         ("図鑑と実績を埋める", f"灯魚は{len(HW['fish'])}種、実績は{AK_COUNT}個あります。"),
      ],
      "cmds": [("/waza", "技"), ("/isaribi", "釣り"), ("/akashi", "実績"), ("/yomatsuri out", "夜祭を見送る")],
      "note": "迷ったら画面の下を見てください。灯りの外では、いちばん近い灯りの方角が出ます。"},
@@ -4347,7 +4370,7 @@ guide = _guide_index()
 PAGES = [
     ("index.html", "灯原｜夜が24分つづく、灯りをつなぐマインクラフトサーバー", "灯籠を置いた場所だけが安全。灯りをつないで道をつくり、灯りを喰いに来る夜から守る。Java版・統合版対応、参加無料のサバイバルサーバー「灯原」。シーズン1「灯ノ海」開催中（2026年11月7日開幕）。", index),
     ("start.html", "はじめる｜灯原", "灯原への入り方を機種別に。Java版、スマホ、Windows、Switch・PS・Xbox。最初の夜の過ごし方と、よくある質問。", start),
-    ("guide.html", "遊び方｜灯原", f"灯原のしくみを{len(CH)}の章で。灯籠と光の道、昼4分・夜24分の長い夜、灯りを消しに来る灯喰い、8つの加護、10の道・130の技「技」、327種の灯魚と釣り、{len(HM['defs'])}の特別な付呪「紋」、880の進捗「実績」、名前つき灯籠と灯りの色、仲間と開く里と5つの職「里」、仲間。", guide),
+    ("guide.html", "遊び方｜灯原", f"灯原のしくみを{len(CH)}の章で。灯籠と光の道、昼4分・夜24分の長い夜、灯りを消しに来る灯喰い、8つの加護、10の道・130の技「技」、327種の灯魚と釣り、{len(HM['defs'])}の特別な付呪「紋」、{AK_COUNT}の進捗「実績」、名前つき灯籠と灯りの色、仲間と開く里と5つの職「里」、仲間。", guide),
 ] + [(f"guide-{c['id']}.html", f"{c['t']}｜遊び方｜灯原", c['desc'], chapter_page(k)) for k, c in enumerate(CH)] + [
     ("events.html", "夜祭｜灯原", "毎週土曜21時。人数がそろえば「祭の町」で遊びを3つ続けて、合計の点で順位。灯取り合戦・消える床・闇かくれんぼ・夜明けまで・灯籠かけっこから毎週3つ。", events),
     ("playstyle.html", "遊び方を選ぶ｜灯原", "みんなで・身内で・ひとりで。3つの遊び方ごとのマニュアル。はじめの5つ、よく使うコマンド、コツ、気をつけること。", playstyle()),
