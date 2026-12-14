@@ -12,7 +12,7 @@
   cv.setAttribute('aria-hidden', 'true');
   var gl = null;
   try { gl = cv.getContext('webgl2', { antialias: !coarse, alpha: false, powerPreference: 'high-performance' }); } catch (e) { gl = null; }
-  if (!gl) return;
+  if (!gl) { hero.classList.add('nogl'); return; }
 
   // ───────── 世界をつくる ─────────
   var W = 140, D = 120, SEED = 7.31;
@@ -1018,7 +1018,7 @@
   } catch (err) {
     if (cv.parentNode) cv.parentNode.removeChild(cv);
     if (hud.parentNode) hud.parentNode.removeChild(hud);
-    hero.classList.remove('webgl');
+    hero.classList.remove('webgl'); hero.classList.add('nogl');
     if (window.console) console.warn('hero gl', err);
     return;
   }
