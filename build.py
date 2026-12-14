@@ -97,7 +97,14 @@ _LIVE_H = "" if _SEASON_LIVE else " hidden"
 _PRE_H = " hidden" if _SEASON_LIVE else ""
 
 
-def footer():
+def foot_end():
+    return f'''<div class="wrap foot-end"><a href="index.html" class="logo">{LOGO}<span>灯原</span></a><p class="legal">灯原は非公式のファンサーバーです。Mojang Studios および Microsoft とは関係ありません。Minecraft は Mojang Synergies AB の商標です。<a class="zero" href="reiji.html" aria-label="0:00">0:00</a></p></div>'''
+
+
+def footer(compact=False):
+    if compact:
+        return f'<footer class="guide-end">{foot_end()}</footer>'
+
     ch = "".join(f'<li><a href="guide-{c["id"]}.html">{c["t"]}</a></li>' for c in CH)
     cols = [
         ("はじめる", [("start.html#join", "入り方"), ("start.html#first", "最初の夜"), ("playstyle.html", "遊び方を選ぶ"), ("commands.html", "コマンド一覧"), ("words.html", "ことばの辞典"), ("start.html#faq", "よくある質問")]),
@@ -123,7 +130,7 @@ def footer():
   <div class="camp" aria-hidden="true"><div class="camp-in">{camp}</div><div class="camp-g"></div></div>
   <div style="background:#101215">
   <nav class="wrap foot-map" aria-label="サイトの地図">{cm}</nav>
-  <div class="wrap foot-end"><a href="index.html" class="logo">{LOGO}<span>灯原</span></a><p class="legal">灯原は非公式のファンサーバーです。Mojang Studios および Microsoft とは関係ありません。Minecraft は Mojang Synergies AB の商標です。<a class="zero" href="reiji.html" aria-label="0:00">0:00</a></p></div>
+  {foot_end()}
   </div>
 </footer>
 <div class="gauge" aria-hidden="true"><i></i></div>'''
@@ -248,7 +255,9 @@ def _guide_version(*files):
 
 _ART_V = _guide_version("chapter-art.svg", "first-light.svg")
 _GUIDE_V = _guide_version("guide.css")
-_READER_V = _guide_version("reader.css", "reader.js", "lesson.css", "lesson.js", "lesson-forest.svg")
+_READER_V = _guide_version("reader.css", "reader.js")
+_LESSON_V = _guide_version("lesson.css", "lesson.js", "lesson-forest.svg")
+_BOOK_V = _guide_version("guide-book.css", "guide-book.js")
 _DISCOVER_V = _guide_version("discover.css")
 
 
@@ -260,11 +269,16 @@ def page(file, title, desc, body, hero_min=""):
     plaza = file in PLAZA_FILES
     plaza_css = f'<link rel="stylesheet" href="assets/plaza.css?v={_PLAZA_V}">' if plaza else ""
     extra_css = ""
-    if file == "guide.html" or file.startswith("guide-"):
+    if file == "guide.html":
         extra_css = f'<link rel="stylesheet" href="assets/guide.css?v={_GUIDE_V}">'
+    elif file.startswith(("guide-", "wiki-guide")):
+        extra_css = f'<link rel="stylesheet" href="assets/guide-book.css?v={_BOOK_V}">'
         if file.startswith("guide-"):
+            extra_css += f'<link rel="stylesheet" href="assets/lesson.css?v={_LESSON_V}"><script defer src="assets/lesson.js?v={_LESSON_V}"></script>'
+        elif file == "wiki-guide.html":
+            extra_css += f'<script defer src="assets/guide-book.js?v={_BOOK_V}"></script>'
+        else:
             extra_css += f'<link rel="stylesheet" href="assets/reader.css?v={_READER_V}"><script defer src="assets/reader.js?v={_READER_V}"></script>'
-            extra_css += f'<link rel="stylesheet" href="assets/lesson.css?v={_READER_V}"><script defer src="assets/lesson.js?v={_READER_V}"></script>'
     elif is_top:
         extra_css = f'<link rel="stylesheet" href="assets/discover.css?v={_DISCOVER_V}">'
     if plaza and file != "hiroba.html":
@@ -299,7 +313,7 @@ def page(file, title, desc, body, hero_min=""):
 <main>
 {body}
 </main>
-{footer()}
+{footer(file.startswith(("guide-", "wiki-guide")))}
 <script src="assets/site.js?v={_ASSET_V}" defer></script>
 <script src="assets/fx.js?v={_ASSET_V}" defer></script>{f"<script src=\"assets/hero.js?v={_ASSET_V}\" defer></script>" if is_top else ""}
 </body>
@@ -1948,7 +1962,7 @@ def chapter_contents(k, body):
     body = _re.sub(r'<h2 class="disp h2">', intro, body)
     return f'''<div class="chapter-reader" id="chapter-notes" style="--accent:{c["c"]};--blocks:{len(section_ids)}">
     <div class="topics"><nav class="wrap" aria-label="この章の目次">
-      <a href="guide.html" aria-label="遊び方の一覧" class="topics-home">{icon("guide.html")}<span>遊び方の一覧へ</span></a>
+      <a href="wiki-guide.html" aria-label="遊び方Wikiの索引" class="topics-home">{icon("guide.html")}<span>Wikiの索引へ</span></a>
       <div class="read-title">{island_art(c["id"], "read-art")}<span>第{k+1}章<b>{c["t"]}</b></span></div>
       <div class="topics-links">{links}</div>
       <button type="button" aria-label="右の項目を表示" hidden></button>
@@ -2022,23 +2036,48 @@ def _cover(k, label=""):
       <span>{caption}</span><b>{action}</b></a>'''
 
 
-def chapter_page(k):
-    c = CH[k]
-    key = c["id"]
-    contents, anchors = chapter_contents(k, _body(k))
-    if any(a not in anchors for a, *_ in GUIDE_PICKS[key]):
-        raise ValueError(f"{key}: 表紙のリンク先が目次にありません")
-    hero = guide_play.render(c, anchors, GUIDE_SECTIONS[key].split(), island_art, HW,
-                             f"assets/first-light.svg?v={_ART_V}", lantern_recipe() if key == "lantern" else "")
-    neighbors = "".join(_cover(i, direction) for i, direction in [(k-1, "前の章"), (k+1, "次の章")] if 0 <= i < len(CH))
-    pager = f'''<section class="stratum s-rock pager-s">
-  <div class="edge"></div>
-  <div class="wrap">
-    <nav class="isle-pair" aria-label="前後の章">{neighbors}</nav>
-    <p class="pager-toc"><a href="guide.html" class="gbtn sm">≡ 遊び方の目次</a></p>
-  </div>
-</section>'''
-    return hero + "\n" + contents + "\n" + pager
+def chapter_pages():
+    """遊び方にはその場で使える答えだけ。本文と既存の節 ID は章別 Wiki に置く。"""
+    pages, rows = [], []
+    for k, c in enumerate(CH):
+        key, name = c["id"], c["t"]
+        guide, wiki = f"guide-{key}.html", f"wiki-guide-{key}.html"
+        contents, anchors = chapter_contents(k, _body(k))
+        labels = GUIDE_SECTIONS[key].split()
+        if any(a not in anchors for a, *_ in GUIDE_PICKS[key]):
+            raise ValueError(f"{key}: 表紙のリンク先が目次にありません")
+
+        def turn(index, direction):
+            if not 0 <= index < len(CH):
+                return '<a href="guide.html"><span>遊び方の一覧</span></a>'
+            dest = CH[index]
+            return f'''<a href="guide-{dest["id"]}.html">
+              {island_art(dest["id"], "turn-art")}<span><small>{direction}</small>{GUIDE_GOALS[dest["id"]][0]}</span></a>'''
+
+        pager = f'''<nav class="book-turn" aria-label="前後の章">
+          {turn(k-1, "前の章")}{turn(k+1, "次の章")}</nav>'''
+        brief = guide_play.render(c, anchors, labels, island_art, HW, f"assets/first-light.svg?v={_ART_V}",
+                                  lantern_recipe() if key == "lantern" else "", wiki)
+        pages.append((guide, f"{name}｜遊び方｜灯原", c["desc"], brief + pager))
+        bar = f'''<div class="book-bar" id="content">
+          <div class="wrap"><a href="{guide}">‹ 遊び方に戻る</a>
+          <h1>{name}<span> Wiki</span></h1><a href="wiki-guide.html">全章の索引</a></div></div>'''
+        back = f'<nav class="book-back"><a href="{guide}">‹ {name}の遊び方</a><a href="wiki-guide.html">Wikiの索引へ ›</a></nav>'
+        pages.append((wiki, f"{name}｜遊び方Wiki｜灯原", c["desc"], bar + contents + back))
+        # 目的別の別名も検索対象。節名で検索したときは直接その節に進める。
+        topics = "".join(f'<a href="{wiki}#{a}">{label}</a>' for a, label in zip(anchors, labels, strict=True))
+        aliases = " ".join(item[0] for item in guide_play.LESSONS[key])
+        rows.append(f'''<details data-words="{aliases} {GUIDE_GOALS[key][0]}">
+          <summary>{island_art(key, "book-art")}<span>{name}</span></summary>
+          <div><a href="{wiki}">章全体</a>{topics}</div></details>''')
+    index = f'''<div class="book-index" id="content">
+      <a href="guide.html">‹ 遊び方の一覧</a>
+      <h1 class="disp">遊び方<span>Wiki</span></h1>
+      <label hidden>章・項目を検索<input type="search" aria-label="章・項目を検索" placeholder="例　設置条件、釣り場、転職" autocomplete="off"></label>
+      <p hidden role="status">見つかりません。短い言葉で試してください。</p>
+      <div class="book-rows">{"".join(rows)}</div></div>'''
+    pages.append(("wiki-guide.html", "遊び方Wiki｜灯原", "遊び方の詳細な手順・条件・数値を章や項目から探す。", index))
+    return pages
 
 
 def _guide_index():
@@ -2056,12 +2095,12 @@ def _guide_index():
         if len(entries) % 2:
             i = entries.pop(0)
             key = CH[i]["id"]
-            shortcuts = _picks(key, f"guide-{key}.html")
+            shortcuts = _picks(key, f"wiki-guide-{key}.html")
             feature = f'<div class="isle-set">{_cover(i)}{shortcuts}</div>'
         pairs = "".join(_cover(i) for i in entries)
         paths += f'<section id="{anchor}" class="isle-group"><h3>{label}</h3>{feature}<div class="isle-pair">{pairs}</div></section>'
         jumps += f'<a href="#{anchor}">{label}</a>'
-    refs = [("wiki", "hiwaza", "技 Wiki", "効果・必要レベル"), ("akashi", "akashi", "実績 Wiki", "達成条件・報酬"),
+    refs = [("wiki-guide", "lantern", "遊び方 Wiki", "全章の手順・条件・数値"), ("wiki", "hiwaza", "技 Wiki", "効果・必要レベル"), ("akashi", "akashi", "実績 Wiki", "達成条件・報酬"),
             ("himon", "himon", "紋 Wiki", "効果・刻める道具"), ("hisato", "sato", "里 Wiki", "施設の素材・維持費"),
             ("wiki-hiuo", "fish", "灯魚図鑑", "釣り場・時間帯"), ("commands", "more", "コマンド一覧", "名前や用途で検索")]
     refs = "".join(_way(f"{slug}.html", key, title, note) for slug, key, title, note in refs)
@@ -4614,7 +4653,7 @@ PAGES = [
     ("index.html", "灯原｜夜が24分つづく、灯りをつなぐマインクラフトサーバー", "灯籠を置いた場所だけが安全。灯りをつないで道をつくり、灯りを喰いに来る夜から守る。Java版・統合版対応、参加無料のサバイバルサーバー「灯原」。シーズン1「灯ノ海」開催中（2026年11月7日開幕）。", index),
     ("start.html", "はじめる｜灯原", "灯原への入り方を機種別に。Java版、スマホ、Windows、Switch・PS・Xbox。最初の夜の過ごし方と、よくある質問。", start),
     ("guide.html", "遊び方｜灯原", f"灯原のしくみを{len(CH)}の章で。灯籠と光の道、昼4分・夜24分の長い夜、灯りを消しに来る灯喰い、8つの加護、10の道・130の技「技」、327種の灯魚と釣り、{len(HM['defs'])}の特別な付呪「紋」、{AK_COUNT}の進捗「実績」、名前つき灯籠と灯りの色、仲間と開く里と5つの職「里」、仲間。", guide),
-] + [(f"guide-{c['id']}.html", f"{c['t']}｜遊び方｜灯原", c['desc'], chapter_page(k)) for k, c in enumerate(CH)] + [
+] + chapter_pages() + [
     ("events.html", "夜祭｜灯原", "毎週土曜21時。人数がそろえば「祭の町」で遊びを3つ続けて、合計の点で順位。灯取り合戦・消える床・闇かくれんぼ・夜明けまで・灯籠かけっこから毎週3つ。", events),
     ("playstyle.html", "遊び方を選ぶ｜灯原", "みんなで・身内で・ひとりで。3つの遊び方ごとのマニュアル。はじめの5つ、よく使うコマンド、コツ、気をつけること。", playstyle()),
     ("rules.html", "きまり｜灯原", "灯原のきまり。してはいけないこと、しくみで守られていること、困ったときの連絡先、保護者の方へ。", rules),
@@ -4744,7 +4783,7 @@ for t, s_, u, a in reversed(_GUIDE):
 for x in HM["defs"]:
     _idx.append({"k": "紋", "t": x["name"], "s": HM["rarity"][x["r"]]["jp"] + "・" + x["on"] + "・" + x["desc"][0][:36], "u": f"himon.html#m-{x['id']}", "c": HM["rarity"][x["r"]]["hex"]})
 for j in HS["jobs"]:
-    _idx.append({"k": "職", "t": j["jp"], "s": j["role"] + "・棟梁の務め「" + j["service"] + "」", "u": f"guide-shoku.html#j-{j['key']}", "c": _HS_JC[j["key"]]})
+    _idx.append({"k": "職", "t": j["jp"], "s": j["role"] + "・棟梁の務め「" + j["service"] + "」", "u": f"wiki-guide-shoku.html#j-{j['key']}", "c": _HS_JC[j["key"]]})
 for f in HS["facilities"]:
     _idx.append({"k": "施設", "t": f["jp"], "s": f["grade"] + "・" + f["text"][:40], "u": "hisato.html#facilities", "c": "#E9824A"})
 for _gi, g in enumerate(_WORDS):
