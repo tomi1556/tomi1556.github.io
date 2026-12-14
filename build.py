@@ -4310,16 +4310,17 @@ _HB_TIERS = [("一", "灯原の声", "はじめて声か案を出す（問いに
 
 def hiroba_page():
     # 扉：押すと別のページ（または下の節）へ。行き先がわかるよう、いつも「開く →」の札を出す
-    def door(href, ic, t, d, k, go, feat=False, down=False):
+    def door(href, ic, t, d, k, go, feat=False, down=False, quiet=False):
         arrow = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + ("M12 5v14M6 13l6 6 6-6" if down else "M5 12h14M13 6l6 6-6 6") + '"/></svg>'
-        return (f'<a class="hb-door{" feat" if feat else ""}" href="{href}"><span class="hb-door-ic" data-ic="{ic}" aria-hidden="true"></span>'
+        return (f'<a class="hb-door{" feat" if feat else ""}{" quiet" if quiet else ""}" href="{href}"><span class="hb-door-ic" data-ic="{ic}" aria-hidden="true"></span>'
                 f'<span class="hb-door-t"><b>{t}</b><small>{d}</small><em data-k="{k}">&nbsp;</em></span>'
-                f'<span class="hb-go">{'<b class="hb-go-ring" aria-hidden="true"></b>' if feat else ''}<span>{go}</span><i>{arrow}</i></span></a>')
+                f'<span class="hb-go">{'<b class="hb-go-ring" aria-hidden="true"></b>' if feat and not quiet else ''}<span>{go}</span><i>{arrow}</i></span></a>')
     tiers = "".join(f'<li class="hb-tier{" gold" if n in ("三", "公") else ""}"><span class="hb-tier-n disp">{n}</span><div><b>{t}</b><small>{c}</small></div><em>{g}</em></li>' for n, t, c, g in _HB_TIERS)
     inner = f'''<section class="hb-sec"><div class="wrap">
     <div class="hb-me" data-me></div>
     <nav class="hb-doors" aria-label="広場の場所">
       {door("iken.html", "quill", "意見の広場", "いまの遊びへの★と声、これからの案。意見・要望はここへ", "iken", "意見を書きに行く", feat=True)}
+      {door("fuguai.html", "bug", "不具合の報告", "おかしな動きを見つけたら。直るまでの進みが見られます", "fuguai", "知らせる", feat=True, quiet=True)}
       {door("techo.html", "book", "自分の帳面", "ゲームの自分・書いたもの・お礼", "techo", "帳面を開く")}
       {door("satos.html", "house", "里の一覧", "いまの里と、その物語", "satos", "里を見に行く")}
       {door("#ayumi", "path", "案の歩み", "みんなの案が、灯原に入るまで", "ayumi", "このページの下へ", down=True)}

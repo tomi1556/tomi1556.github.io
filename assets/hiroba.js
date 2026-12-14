@@ -199,6 +199,7 @@
   // ───────── 絵（線の絵。色は文字の色） ─────────
   function line(d) { return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + d + '"/></svg>'; }
   var ICON = {
+    bug: line('M8.5 8.5a3.5 3.5 0 0 1 7 0M7 10.5h10v4a5 5 0 0 1-10 0zM12 10.5V19.5M4 12h3M17 12h3M4.5 17.5l2.6-1.3M19.5 17.5l-2.6-1.3M5 7l2.4 2M19 7l-2.4 2'),
     quill: line('M20 4c-6 0-11 4-13 11l-2 5 5-2c7-2 10-8 10-14zM7 15c2-1 5-3 7-6M4 20.5h16'),
     chat: line('M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12zM8.5 12h.01M12 12h.01M15.5 12h.01'),
     book: line('M4 4.5h6a2 2 0 0 1 2 2V20a2 2 0 0 0-2-2H4zM20 4.5h-6a2 2 0 0 0-2 2V20a2 2 0 0 1 2-2h6z'),
@@ -259,6 +260,10 @@
       var k = $('[data-k="iken"]');
       if (k) k.textContent = '声 ' + s.voices + '・案 ' + s.ideas.length;
     }, function () {});
+    api('/api/bugs').then(function (b) {
+      var k = $('[data-k="fuguai"]');
+      if (k) k.textContent = '動いている ' + b.counts.open + '・直った ' + b.counts.fixed;
+    }, function () {});
     loadWorld();
     api('/api/wall').then(function (w) {
       var box = $('[data-wall]');
@@ -279,28 +284,33 @@
       box.textContent = '';
       var g = w.game, h = w.hiroba || {};
       var tiles = el('div', 'hb-tiles');
-      function tile(ic, big, label, sub, cls) {
+      // 札は「印と名前」の行・大きな数（折り返さない）・小さな説明の3段
+      function tile(ic, big, label, sub, cls, unit) {
         var t = el('div', 'hb-tile' + (cls ? ' ' + cls : ''));
         var i = el('span', 'hb-tile-ic');
         i.innerHTML = ICON[ic] || '';
-        add(t, i, add(el('div'), typeof big === 'number' ? num('b', null, big) : el('b', null, big), el('span', null, label), sub ? el('small', null, sub) : null));
+        var v = add(el('div', 'hb-tile-v'), typeof big === 'number' ? num('b', null, big) : el('b', null, big), unit ? el('em', null, unit) : null);
+        add(t, add(el('div', 'hb-tile-h'), i, el('span', null, label)), v, sub ? el('small', null, sub) : null);
         tiles.appendChild(t);
       }
       if (g) {
-        tile('people', g.online || 0, 'いま遊んでいる人', g.max ? g.max + ' 人まで' : '');
+        tile('people', g.online || 0, '遊んでいる人', g.max ? g.max + ' 人まで入れます' : '', '', '人');
         if (g.night) {
           var n = g.night;
-          tile('moon', '第' + n.number + '夜', n.blood ? '朱月の夜' : n.night ? '夜' : '昼', (n.night ? '夜明けまで ' : '夜まで ') + n.minutes + ' 分' + (n.blood ? '' : '・朱月まで ' + n.untilBlood + ' 夜'), n.blood ? 't-blood' : n.night ? 't-night' : 't-day');
+          tile('moon', String(n.number), n.blood ? '朱月の夜' : n.night ? 'いまは夜' : 'いまは昼', (n.night ? '夜明けまで ' : '夜まで ') + n.minutes + ' 分' + (n.blood ? '' : '・朱月まで ' + n.untilBlood + ' 夜'), n.blood ? 't-blood' : n.night ? 't-night' : 't-day', '夜目');
         }
-        if (g.lanterns != null) tile('lantern', Number(g.lanterns), 'ともっている灯籠', 'みんなが置いた数');
+        if (g.lanterns != null) tile('lantern', Number(g.lanterns), 'ともる灯籠', 'みんなが置いた数', '', '基');
         if (g.festival) {
-          var f = g.festival, when = '';
-          if (f.phase && f.phase !== 'IDLE') when = 'いま開いています';
-          else if (f.next) { var d = new Date(f.next * 1000); when = (d.getMonth() + 1) + '/' + d.getDate() + '（' + '日月火水木金土'[d.getDay()] + '）' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'); }
-          tile('fest', f.game || '夜祭', '次の夜祭', when, 't-txt');
+          // 「祭の夜（灯取り合戦・夜明けまで・灯籠かけっこ）」は、大きく日にち、小さく遊びの名前
+          var f = g.festival, gm = /^(.*?)（(.*)）$/.exec(f.game || ''), games = gm ? gm[2] : (f.game || '');
+          if (f.phase && f.phase !== 'IDLE') tile('fest', 'いま', '夜祭', games, 't-live', '開いています');
+          else if (f.next) {
+            var d = new Date(f.next * 1000);
+            tile('fest', (d.getMonth() + 1) + '/' + d.getDate(), '次の夜祭', games, '', '（' + '日月火水木金土'[d.getDay()] + '）' + d.getHours() + ':' + String(d.getMinutes()).padStart(2, '0'));
+          } else tile('fest', '–', '次の夜祭', games);
         }
       }
-      tile('quill', h.ideas || 0, 'みんなの案', '公式 ' + (h.official || 0) + '・入った ' + (h.done || 0));
+      tile('quill', h.ideas || 0, 'みんなの案', '公式 ' + (h.official || 0) + '・入った ' + (h.done || 0), '', 'つ');
       box.appendChild(tiles);
       if (g && g.ranking) {
         var rk = el('div', 'hb-ranks');
