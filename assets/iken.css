@@ -421,3 +421,22 @@ textarea.ik-in{resize:vertical;min-height:110px;line-height:1.75}
 .ik-go::after,.ik-go::before{display:none}
 .ik-ph h2{letter-spacing:.01em}
 .ik-camp-gift,.ik-camp-gift *{box-shadow:none!important;text-shadow:none!important}
+
+/* ───────── 運営の返事と改善の進み（12/14） ───────── */
+.ik-vh{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.ik-vs{font-size:11.5px;font-weight:700;padding:1px 9px;border-radius:999px;border:1px solid var(--ik-line-2);color:var(--mu-3)}
+.ik-vs.look{color:#A9C8F5;border-color:rgba(125,182,255,.4)}
+.ik-vs.plan{color:var(--amber-hi);border-color:rgba(242,181,68,.45)}
+.ik-vs.done{color:var(--on-amber);background:var(--ik-good);border-color:var(--ik-good)}
+.ik-vs.keep{color:var(--mu-3)}
+.ik-voice.st-done{--c:var(--ik-good)}
+.ik-reply{margin:2px 0 10px;padding:9px 12px;border-radius:10px;background:rgba(242,181,68,.07);border-left:2px solid var(--amber)}
+.ik-reply b{font-size:12px;color:var(--amber-hi)}
+.ik-reply p{margin:3px 0 0;font-size:14px;line-height:1.7;white-space:pre-wrap;color:var(--paper-2)}
+.ik-reply small{font-size:11.5px;color:var(--mu-4)}
+.ik-replyform{display:grid;gap:8px;margin-top:10px;padding-top:10px;border-top:1px dashed var(--ik-line-2)}
+.ik-replyform textarea,.ik-replyform select{font:inherit;font-size:14px;color:var(--paper);background:rgba(6,10,22,.6);border:1px solid var(--ik-line-2);border-radius:10px;padding:8px 10px}
+.ik-replyform textarea{resize:vertical}
+.ik-replyrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.ik-replyform .ik-go.sm{border:0;border-radius:999px;padding:7px 16px;font-weight:700;font-size:13.5px;background:var(--amber);color:var(--on-amber);cursor:pointer}
+.ik-replyform .ik-go.sm::after{display:none}
