@@ -523,7 +523,8 @@ def teaser():
 '''
 
 
-PATCHES = __import__("json").loads((pathlib.Path(__file__).parent / "data" / "patches.json").read_text(encoding="utf-8"))
+# "draft": true の版は下書き（サイトにも出さず、ボットも Discord へ送らない）
+PATCHES = [x for x in __import__("json").loads((pathlib.Path(__file__).parent / "data" / "patches.json").read_text(encoding="utf-8")) if not x.get("draft")]
 
 
 def news_band():
