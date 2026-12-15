@@ -619,6 +619,7 @@
     paintStars(d, f.mine);
     var tot = vtot(f);
     $$('.ik-sec .ik-chips button', d).forEach(function (y) { var k = y.getAttribute('data-v'); y.querySelector('i').textContent = k === 'all' ? tot : (f.voices[k] || 0); });
+    if (voicesCache.length) chipCounts();
   }
 
   var voicesCache = [], replyDrafts = new Map(), voiceLoad = 0;
@@ -632,6 +633,7 @@
         return (b.pinnedAt || 0) - (a.pinnedAt || 0) || b.agrees - a.agrees || b.at - a.at;
       });
       sheet.focus = focus;
+      chipCounts();
       filterVoices();
       sheet.focus = null;
       if (focus) {
@@ -663,18 +665,24 @@
     return line;
   }
 
+  function chipCounts() {
+    var n = { all: voicesCache.length, good: 0, bad: 0, wish: 0, done: 0 };
+    voicesCache.forEach(function (c) { if (n[c.kind] != null) n[c.kind]++; if (c.state === 'done') n.done++; });
+    $$('.ik-sheet .ik-sec .ik-chips button').forEach(function (y) { var k = y.getAttribute('data-v'); if (n[k] != null) y.querySelector('i').textContent = n[k]; });
+  }
+
   function filterVoices() {
     var box = $('.ik-sheet .ik-voices');
     box.textContent = '';
     var src = voicesCache.slice();
     if (sheet.order === 'new') src.sort(function (a, b) { return b.at - a.at; });
-    var fixed = src.filter(function (c) { return c.state === 'done'; });
+    var fixed = src.filter(function (c) { return c.state === 'done' && (sheet.kind === 'all' || sheet.kind === 'done' || c.kind === sheet.kind); });
     if (sheet.order === 'done') fixed.sort(function (a, b) { return (b.state_at || b.reply_at || 0) - (a.state_at || a.reply_at || 0); });
     var list = sheet.kind === 'done' ? [] : src.filter(function (c) {
       if (c.state === 'done') return false;
       return sheet.kind === 'all' || c.kind === sheet.kind;
     });
-    var showFixed = sheet.kind === 'all' || sheet.kind === 'done';
+    var showFixed = true; // 種類で選んだときも、その種類の改善した声を上に出す（改善しても声の数に入る）
     if (showFixed && fixed.length) box.appendChild(fixedGroup(fixed, sheet.kind === 'done' || sheet.order === 'done'));
     if (!list.length && !(showFixed && fixed.length)) { box.appendChild(el('p', 'ik-none', sheet.kind === 'all' ? 'まだ声はありません。最初の声をどうぞ。' : sheet.kind === 'done' ? '改善した声は、まだありません。' : 'この種類の声は、まだありません。')); return; }
     if (showFixed && fixed.length && list.length) box.appendChild(el('h5', 'ik-vlist-h', 'みんなの声'));
