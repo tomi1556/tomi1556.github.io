@@ -676,10 +676,8 @@
   // 改善した声の枠：困った所（前）→ 改善しました（あと）
   function fixedGroup(fixed, all) {
     var g = el('section', 'ik-fixg');
-    var h = el('header', 'ik-fixg-h');
-    var mark = el('span', 'ik-fixg-m'); mark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    var ht = el('div'); ht.append(el('b', null, '声から、改善したこと'), el('small', null, '困った所・こうしてほしいから、灯原が変わりました。'));
-    h.append(mark, ht, el('em', 'ik-fixg-n', fixed.length + '件'));
+    var h = el('h5', 'ik-fixg-h');
+    h.append(el('span', null, '改善したこと'), el('em', null, String(fixed.length)));
     g.appendChild(h);
     var max = all ? fixed.length : 2;
     var fi = sheet.focus ? fixed.findIndex(function (c) { return String(c.id) === String(sheet.focus); }) : -1;
@@ -688,7 +686,7 @@
     fixed.slice(0, max).forEach(function (c, i) { wrap.appendChild(voiceCard(c, i)); });
     g.appendChild(wrap);
     if (fixed.length > max) {
-      var more = action('ik-fixg-more', 'ほかの改善も見る（' + (fixed.length - max) + '件）', function () {
+      var more = action('ik-fixg-more', 'ほかに ' + (fixed.length - max) + ' 件', function () {
         fixed.slice(max).forEach(function (c, i) { wrap.appendChild(voiceCard(c, i)); });
         more.remove();
       });
@@ -710,19 +708,17 @@
       }
       hd.appendChild(el('span', 'ik-vk', KIND[c.kind] || '声'));
       if (c.state === 'done') {
-        // 前（困った所・こうしてほしい）→ 改善しました → 運営の返事
+        // 改善した声：印と日時 → もとの声（引用・控えめ）→ 運営の言葉（主役）
         v.classList.add('ik-fx');
-        var before = el('div', 'ik-fx-b');
-        before.append(hd, authorLine(c, c.staff), el('p', 't', c.body));
-        var path = el('div', 'ik-fx-path');
-        var pm = el('span', 'ik-fx-pm');
-        pm.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-        path.append(pm, el('b', null, '改善しました'));
-        if (c.reply_at) path.appendChild(el('small', null, ago(c.reply_at)));
-        var after = el('aside', 'ik-fx-a');
-        var at = el('b', null, '運営から'); at.prepend(svg(ICON.lantern));
-        after.append(at, el('p', null, c.reply || 'この声をもとに、改善しました。'));
-        v.append(before, path, after);
+        var top = el('div', 'ik-fx-top');
+        var pill = el('span', 'ik-fx-pill');
+        pill.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        pill.appendChild(document.createTextNode('改善しました'));
+        top.appendChild(pill);
+        if (c.reply_at) top.appendChild(el('small', null, ago(c.reply_at)));
+        var q = el('blockquote', 'ik-fx-q');
+        q.append(el('p', null, c.body), el('cite', null, who(c.by) + '・' + (KIND[c.kind] || '声')));
+        v.append(top, q, el('p', 'ik-fx-r', c.reply || 'この声をもとに、改善しました。'));
       } else {
       if (c.state) hd.appendChild(el('span', 'ik-vs ' + c.state, VST[c.state]));
       v.append(hd, authorLine(c, c.staff), el('p', 't', c.body));
