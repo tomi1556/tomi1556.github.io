@@ -514,6 +514,9 @@
     paintStars(c, f.mine);
     var total = vtot(f);
     c.querySelector('.ik-open').textContent = 'みんなの声 ' + total + '件';
+    var done = f.voices.done || 0, fx = c.querySelector('.ik-fdone');
+    if (done && !fx) { fx = el('button', 'ik-fdone'); fx.type = 'button'; fx.onclick = function () { openSheet(f.id, false, null, 'done'); }; c.querySelector('.ik-ft').appendChild(fx); }
+    if (fx) { fx.hidden = !done; fx.textContent = ''; fx.appendChild(el('i')); fx.appendChild(document.createTextNode('声から改善 ' + done + '件')); }
     var add = c.querySelector('.ik-add');
     if (add) add.hidden = !!S.closed;
   }
@@ -542,10 +545,10 @@
   }
 
   // ───────── 機能のくわしい画面（★の割合と声） ─────────
-  function openSheet(id, writing, focus) {
+  function openSheet(id, writing, focus, kind0) {
     var d = $('.ik-sheet');
     voicesCache = [];
-    sheet.id = id; sheet.kind = 'all'; sheet.write = 'good';
+    sheet.id = id; sheet.kind = kind0 || 'all'; sheet.write = 'good';
     d.textContent = '';
     var f = S.features.find(function (x) { return x.id === id; });
     var head = el('header', 'ik-sh');
@@ -566,7 +569,7 @@
     var ch = el('div', 'ik-chips'); ch.setAttribute('role', 'group'); ch.setAttribute('aria-label', '声の種類');
     [['all', 'すべて'], ['good', KIND.good], ['bad', KIND.bad], ['wish', KIND.wish], ['done', '改善した']].forEach(function (k) {
       var b = el('button', k[0]); b.type = 'button'; b.setAttribute('data-v', k[0]); b.textContent = k[1];
-      b.appendChild(el('i')); b.setAttribute('aria-pressed', k[0] === 'all' ? 'true' : 'false');
+      b.appendChild(el('i')); b.setAttribute('aria-pressed', k[0] === sheet.kind ? 'true' : 'false');
       b.onclick = function () { sheet.kind = k[0]; $$('button', ch).forEach(function (y) { y.setAttribute('aria-pressed', y === b ? 'true' : 'false'); }); filterVoices(); };
       ch.appendChild(b);
     });
@@ -623,7 +626,9 @@
       voicesCache = r.comments.slice().sort(function (a, b) {
         return (b.pinnedAt || 0) - (a.pinnedAt || 0) || b.agrees - a.agrees || b.at - a.at;
       });
+      sheet.focus = focus;
       filterVoices();
+      sheet.focus = null;
       if (focus) {
         var card = box.querySelector('[data-voice="' + focus + '"]');
         if (!card) { toast('この声は現在表示できません。', true); return; }
@@ -656,13 +661,43 @@
   function filterVoices() {
     var box = $('.ik-sheet .ik-voices');
     box.textContent = '';
-    var list = voicesCache.filter(function (c) {
-      if (sheet.kind === 'all') return true;
-      if (sheet.kind === 'done') return c.state === 'done';
-      return c.kind === sheet.kind && c.state !== 'done';
+    var fixed = voicesCache.filter(function (c) { return c.state === 'done'; });
+    var list = sheet.kind === 'done' ? [] : voicesCache.filter(function (c) {
+      if (c.state === 'done') return false;
+      return sheet.kind === 'all' || c.kind === sheet.kind;
     });
-    if (!list.length) { box.appendChild(el('p', 'ik-none', sheet.kind === 'all' ? 'まだ声はありません。最初の声をどうぞ。' : 'この種類の声は、まだありません。')); return; }
-    list.forEach(function (c, i) {
+    var showFixed = sheet.kind === 'all' || sheet.kind === 'done';
+    if (showFixed && fixed.length) box.appendChild(fixedGroup(fixed, sheet.kind === 'done'));
+    if (!list.length && !(showFixed && fixed.length)) { box.appendChild(el('p', 'ik-none', sheet.kind === 'all' ? 'まだ声はありません。最初の声をどうぞ。' : sheet.kind === 'done' ? '改善した声は、まだありません。' : 'この種類の声は、まだありません。')); return; }
+    if (showFixed && fixed.length && list.length) box.appendChild(el('h5', 'ik-vlist-h', 'みんなの声'));
+    list.forEach(function (c, i) { box.appendChild(voiceCard(c, i)); });
+  }
+
+  // 改善した声の枠：困った所（前）→ 改善しました（あと）
+  function fixedGroup(fixed, all) {
+    var g = el('section', 'ik-fixg');
+    var h = el('header', 'ik-fixg-h');
+    var mark = el('span', 'ik-fixg-m'); mark.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+    var ht = el('div'); ht.append(el('b', null, '声から、改善したこと'), el('small', null, '困った所・こうしてほしいから、灯原が変わりました。'));
+    h.append(mark, ht, el('em', 'ik-fixg-n', fixed.length + '件'));
+    g.appendChild(h);
+    var max = all ? fixed.length : 2;
+    var fi = sheet.focus ? fixed.findIndex(function (c) { return String(c.id) === String(sheet.focus); }) : -1;
+    if (fi >= max) max = fi + 1;
+    var wrap = el('div', 'ik-fixg-l');
+    fixed.slice(0, max).forEach(function (c, i) { wrap.appendChild(voiceCard(c, i)); });
+    g.appendChild(wrap);
+    if (fixed.length > max) {
+      var more = action('ik-fixg-more', 'ほかの改善も見る（' + (fixed.length - max) + '件）', function () {
+        fixed.slice(max).forEach(function (c, i) { wrap.appendChild(voiceCard(c, i)); });
+        more.remove();
+      });
+      g.appendChild(more);
+    }
+    return g;
+  }
+
+  function voiceCard(c, i) {
       var v = el('article', 'ik-voice ' + (c.kind || '') + (c.hidden ? ' hid' : '') + (c.state ? ' st-' + c.state : '') + (c.pinnedAt ? ' pinned' : ''));
       v.dataset.voice = c.id;
       v.tabIndex = -1;
@@ -674,9 +709,25 @@
         hd.appendChild(flag);
       }
       hd.appendChild(el('span', 'ik-vk', KIND[c.kind] || '声'));
+      if (c.state === 'done') {
+        // 前（困った所・こうしてほしい）→ 改善しました → 運営の返事
+        v.classList.add('ik-fx');
+        var before = el('div', 'ik-fx-b');
+        before.append(hd, authorLine(c, c.staff), el('p', 't', c.body));
+        var path = el('div', 'ik-fx-path');
+        var pm = el('span', 'ik-fx-pm');
+        pm.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+        path.append(pm, el('b', null, '改善しました'));
+        if (c.reply_at) path.appendChild(el('small', null, ago(c.reply_at)));
+        var after = el('aside', 'ik-fx-a');
+        var at = el('b', null, '運営から'); at.prepend(svg(ICON.lantern));
+        after.append(at, el('p', null, c.reply || 'この声をもとに、改善しました。'));
+        v.append(before, path, after);
+      } else {
       if (c.state) hd.appendChild(el('span', 'ik-vs ' + c.state, VST[c.state]));
       v.append(hd, authorLine(c, c.staff), el('p', 't', c.body));
-      if (c.reply) {
+      }
+      if (c.reply && c.state !== 'done') {
         var rp = el('aside', 'ik-reply'), title = el('b', null, '運営からの返事');
         title.prepend(svg(ICON.lantern));
         rp.appendChild(title);
@@ -724,8 +775,7 @@
         }
         v.appendChild(controls);
       }
-      box.appendChild(v);
-    });
+      return v;
   }
 
   // 公式の返事は常に声の直下。会話は開いたときだけ取得する。
