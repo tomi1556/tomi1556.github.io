@@ -373,6 +373,7 @@
     return list.slice().sort(function (a, b) {
       if (fsort === 'avg') return (b.count > 0) - (a.count > 0) || b.avg - a.avg || b.count - a.count || base.indexOf(a.id) - base.indexOf(b.id);
       if (fsort === 'voices') return tot(b) - tot(a) || b.count - a.count || base.indexOf(a.id) - base.indexOf(b.id);
+      if (fsort === 'done') return (b.voices.done || 0) - (a.voices.done || 0) || tot(b) - tot(a) || base.indexOf(a.id) - base.indexOf(b.id);
       if (fsort === 'count') return b.count - a.count || b.avg - a.avg || base.indexOf(a.id) - base.indexOf(b.id);
       return base.indexOf(a.id) - base.indexOf(b.id);
     });
@@ -548,7 +549,7 @@
   function openSheet(id, writing, focus, kind0) {
     var d = $('.ik-sheet');
     voicesCache = [];
-    sheet.id = id; sheet.kind = kind0 || 'all'; sheet.write = 'good';
+    sheet.id = id; sheet.kind = kind0 || 'all'; sheet.write = 'good'; sheet.order = sheet.order || 'pick';
     d.textContent = '';
     var f = S.features.find(function (x) { return x.id === id; });
     var head = el('header', 'ik-sh');
@@ -574,6 +575,10 @@
       ch.appendChild(b);
     });
     sec.appendChild(ch);
+    var ord = el('select', 'ik-vorder'); ord.setAttribute('aria-label', '声の並べ方');
+    [['pick', 'おすすめ順'], ['new', '新しい順'], ['done', '改善した順']].forEach(function (x) { var o = el('option', null, x[1]); o.value = x[0]; if (sheet.order === x[0]) o.selected = true; ord.appendChild(o); });
+    ord.onchange = function () { sheet.order = ord.value; filterVoices(); };
+    sec.appendChild(ord);
     body.appendChild(sec);
     body.appendChild(el('div', 'ik-voices'));
     var editor = writeBox(f);
@@ -661,13 +666,16 @@
   function filterVoices() {
     var box = $('.ik-sheet .ik-voices');
     box.textContent = '';
-    var fixed = voicesCache.filter(function (c) { return c.state === 'done'; });
-    var list = sheet.kind === 'done' ? [] : voicesCache.filter(function (c) {
+    var src = voicesCache.slice();
+    if (sheet.order === 'new') src.sort(function (a, b) { return b.at - a.at; });
+    var fixed = src.filter(function (c) { return c.state === 'done'; });
+    if (sheet.order === 'done') fixed.sort(function (a, b) { return (b.state_at || b.reply_at || 0) - (a.state_at || a.reply_at || 0); });
+    var list = sheet.kind === 'done' ? [] : src.filter(function (c) {
       if (c.state === 'done') return false;
       return sheet.kind === 'all' || c.kind === sheet.kind;
     });
     var showFixed = sheet.kind === 'all' || sheet.kind === 'done';
-    if (showFixed && fixed.length) box.appendChild(fixedGroup(fixed, sheet.kind === 'done'));
+    if (showFixed && fixed.length) box.appendChild(fixedGroup(fixed, sheet.kind === 'done' || sheet.order === 'done'));
     if (!list.length && !(showFixed && fixed.length)) { box.appendChild(el('p', 'ik-none', sheet.kind === 'all' ? 'まだ声はありません。最初の声をどうぞ。' : sheet.kind === 'done' ? '改善した声は、まだありません。' : 'この種類の声は、まだありません。')); return; }
     if (showFixed && fixed.length && list.length) box.appendChild(el('h5', 'ik-vlist-h', 'みんなの声'));
     list.forEach(function (c, i) { box.appendChild(voiceCard(c, i)); });
@@ -922,7 +930,7 @@
     }
   }
 
-  // 運営だけ：声への返事（よい所はお礼、困った所・こうしてほしいは進みも）
+  // 運営だけ：声への返事と進み（よい所は「改善しました」だけ）
   function replyBox(v, c) {
     var old = v.querySelector('.ik-replyform');
     if (old) { old.remove(); return; }
@@ -936,9 +944,9 @@
     fm.appendChild(ta);
     var row = el('div', 'ik-replyrow');
     var sel = null;
-    if (c.kind !== 'good') {
+    {
       sel = el('select');
-      [['', '進みなし']].concat(Object.keys(VST).map(function (k) { return [k, VST[k]]; })).forEach(function (x) {
+      [['', '進みなし']].concat(Object.keys(VST).filter(function (k) { return c.kind !== 'good' || k === 'done'; }).map(function (k) { return [k, VST[k]]; })).forEach(function (x) {
         var o = el('option', null, x[1]); o.value = x[0]; if ((c.state || '') === x[0]) o.selected = true; sel.appendChild(o);
       });
       sel.setAttribute('aria-label', '進み');
