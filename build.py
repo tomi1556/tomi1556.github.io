@@ -4636,7 +4636,7 @@ def iken_page():
     <div class="ik-tools">
       <label class="pl-search"><span class="sr">遊びを検索</span><input type="search" id="ik-find" placeholder="遊びを探す　例：灯籠" autocomplete="off"></label>
       <select id="ik-sort" aria-label="評価の並べ方">
-        <option value="avg">評価が高い順</option><option value="voices">声が多い順</option><option value="count">評価人数順</option><option value="default">通常の順</option>
+        <option value="avg">評価が高い順</option><option value="voices">声が多い順</option><option value="done">改善が多い順</option><option value="count">評価人数順</option><option value="default">通常の順</option>
       </select>
     </div>
     <p class="pl-none" role="status" hidden>該当する遊びがありません。<button type="button">検索を解除</button></p>
