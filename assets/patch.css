@@ -1,0 +1,111 @@
+/* パッチノート（patch.html）。広場と同じ夜の藍に琥珀の灯り。左に版の柱、右に版。 */
+.pn-page{--pn-line:rgba(233,238,246,.09);--pn-line-2:rgba(233,238,246,.16);--pn-card:rgba(18,24,42,.72);--pn-ease:cubic-bezier(.16,1,.3,1);
+  position:relative;color:var(--paper);padding:40px 0 120px;
+  background:radial-gradient(900px 420px at 15% 0%,rgba(242,181,68,.06),transparent 70%),linear-gradient(180deg,#0B1124 0%,#0A0F1E 40%,#090D19 100%)}
+.pn-grid{display:grid;grid-template-columns:210px minmax(0,1fr);gap:48px;align-items:start}
+
+/* ───── 版の柱 ───── */
+.pn-rail{position:sticky;top:96px;max-height:calc(100vh - 120px);overflow:auto;padding-right:6px;scrollbar-width:thin;scrollbar-color:rgba(233,238,246,.18) transparent}
+.pn-rail-h{font-size:12px;letter-spacing:.2em;color:var(--mu-3);margin:0 0 10px}
+.pn-rail ol{list-style:none;margin:0;padding:0;border-left:1px solid var(--pn-line-2)}
+.pn-g{font-size:12px;color:var(--amber);letter-spacing:.12em;padding:14px 0 6px 14px}
+.pn-g:first-child{padding-top:2px}
+.pn-rail a{position:relative;display:flex;gap:10px;align-items:baseline;padding:6px 8px 6px 14px;text-decoration:none;color:var(--mu-2);font-size:14px;line-height:1.45;transition:color .2s}
+.pn-rail a::before{content:"";position:absolute;left:-1px;top:0;bottom:0;width:2px;background:var(--amber);transform:scaleY(0);transition:transform .35s var(--pn-ease)}
+.pn-rail a b{flex:none;min-width:2.6em;font-weight:400;color:var(--mu-3);transition:color .2s}
+.pn-rail a span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap!important}
+.pn-rail a.big b{color:var(--amber-soft)}
+.pn-rail a:hover{color:#fff}
+.pn-rail a.on{color:#fff}
+.pn-rail a.on b{color:var(--amber-hi)}
+.pn-rail a.on::before{transform:none;box-shadow:0 0 10px rgba(242,181,68,.6)}
+
+/* ───── 上の棒 ───── */
+.pn-bar{position:sticky;top:72px;z-index:3;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;padding:12px 0;margin-bottom:18px;
+  background:#0A1022;box-shadow:0 1px 0 var(--pn-line),-40px 0 0 #0A1022,40px 0 0 #0A1022}
+.pn-chips{display:flex;flex-wrap:wrap;gap:6px}
+.pn-chips button,.pn-all{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:6px 14px;border-radius:999px;border:1px solid var(--pn-line-2);
+  background:transparent;color:var(--mu-2);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .2s,border-color .2s,color .2s}
+.pn-chips button i{width:8px;height:8px;background:currentColor}
+.pn-chips button:hover,.pn-all:hover{border-color:rgba(242,181,68,.45);color:#fff}
+.pn-chips button[aria-pressed="true"]{background:rgba(242,181,68,.14);border-color:rgba(242,181,68,.55);color:var(--amber-hi)}
+.pn-chips .pt-new{color:#7DDC8F}.pn-chips .pt-chg{color:#6FB4FF}.pn-chips .pt-fix{color:#F2A0BE}
+.pn-all{margin-left:auto}
+.pn-jump{display:none}
+.pn-jump select{min-height:40px;max-width:100%;padding:6px 12px;border-radius:10px;border:1px solid var(--pn-line-2);background:#0E1528;color:var(--paper);font:inherit;font-size:14px}
+
+/* ───── 版 ───── */
+.pn-item{display:block;border-top:1px solid var(--pn-line);scroll-margin-top:140px}
+.pn-item:last-of-type{border-bottom:1px solid var(--pn-line)}
+.pn-sum{display:grid;grid-template-columns:4.2em minmax(0,1fr) auto 20px;gap:4px 18px;align-items:center;padding:18px 6px;cursor:pointer;list-style:none;transition:background .2s}
+.pn-sum::-webkit-details-marker{display:none}
+details.pn-item > .pn-sum:hover{background:rgba(255,255,255,.025)}
+details.pn-item > .pn-sum:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+.pn-v{font-weight:400;font-size:22px;color:var(--mu-3);line-height:1}
+.pn-v-big .pn-v{color:var(--amber)}
+.pn-t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.pn-t strong{font-size:17px;line-height:1.5;color:#EEF1F7}
+.pn-v-big .pn-t strong{font-size:19px}
+.pn-t time{font-size:12px;color:var(--mu-3)}
+.pn-n{display:flex;gap:12px;font-size:13px;font-weight:700}
+.pn-n span{display:inline-flex;align-items:center;gap:5px}
+.pn-n i{width:8px;height:8px;background:currentColor}
+.pn-chev{width:9px;height:9px;border:solid var(--mu-3);border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-3px);transition:transform .35s var(--pn-ease),border-color .2s}
+details[open] > .pn-sum .pn-chev{transform:rotate(225deg) translateY(-1px);border-color:var(--amber)}
+details[open] > .pn-sum .pn-v{color:var(--amber-hi)}
+.pn-in{padding:2px 6px 26px calc(4.2em + 24px)}
+.pn-in .pt-l{margin-top:4px}
+.pn-in .pt-lead{margin:0 0 10px;color:var(--mu-2);line-height:1.85}
+details.pn-item[open] > .pn-in{animation:pn-open .45s var(--pn-ease)}
+@keyframes pn-open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+
+/* いちばん新しい版 */
+.pn-now{border-top:0;padding-bottom:20px}
+.pn-new{display:inline-flex;align-items:center;gap:8px;margin:0 0 14px;font-size:12px;letter-spacing:.14em;color:var(--amber-hi)}
+.pn-new::before{content:"";width:8px;height:8px;background:var(--amber);box-shadow:0 0 10px var(--amber);animation:pn-glow 2.4s ease-in-out infinite}
+@keyframes pn-glow{50%{opacity:.45}}
+.pn-now .pn-sum{cursor:default;padding:0 0 8px;grid-template-columns:auto minmax(0,1fr) auto}
+.pn-now .pn-v{font-size:40px;color:var(--amber)}
+.pn-now .pn-t strong{font-size:24px}
+.pn-now > .pn-in{padding:6px 0 0}
+.pn-now + .pn-item{border-top-color:var(--pn-line-2)}
+
+/* 大きな更新（mega）は版の中に収める */
+.pn-in .pm{border:0;padding:0;background:none}
+details .pm-top,details .pm-badge{display:none}
+details .pm-hero{padding:20px 22px 20px}
+details .pm-lead0{margin-top:0}
+
+/* しぼりこみ */
+.pn-main[data-f="pt-new"] .pt-l li:not(.pt-new),
+.pn-main[data-f="pt-chg"] .pt-l li:not(.pt-chg),
+.pn-main[data-f="pt-fix"] .pt-l li:not(.pt-fix){display:none}
+.pn-main[data-f]:not([data-f=""]) .pm-hls,.pn-main[data-f]:not([data-f=""]) .pm-lead{display:none}
+.pn-item.pn-none{display:none}
+
+.pn-foot{margin-top:28px;font-size:13px;color:var(--mu-3);line-height:1.8}
+
+@media (max-width:960px){
+  .pn-grid{grid-template-columns:1fr;gap:0}
+  .pn-rail{display:none}
+  .pn-jump{display:block;flex:1 1 220px}
+  .pn-jump select{width:100%}
+  .pn-all{margin-left:0}
+}
+@media (max-width:640px){
+  .pn-page{padding-top:20px}
+  .pn-bar{position:static;box-shadow:none;background:none;padding-top:0}
+  .pn-chips{flex-wrap:nowrap;overflow-x:auto;width:100%;scrollbar-width:none}
+  .pn-chips button{flex:none}
+  .pn-all{min-height:40px}
+  .pn-sum{grid-template-columns:3.4em minmax(0,1fr) 16px;gap:4px 12px;padding:16px 2px}
+  .pn-n{grid-column:2;grid-row:2}
+  .pn-chev{grid-column:3;grid-row:1}
+  .pn-in{padding:0 2px 22px}
+  .pn-now .pn-sum{grid-template-columns:auto minmax(0,1fr)}
+  .pn-now .pn-v{font-size:32px}
+  .pn-now .pn-t strong{font-size:20px}
+  details .pm-hero{padding:16px 12px}
+}
+.rm .pn-item[open] > .pn-in,.rm .pn-new::before{animation:none}
+@media (prefers-reduced-motion:reduce){.pn-item[open] > .pn-in,.pn-new::before{animation:none}}

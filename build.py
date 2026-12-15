@@ -65,11 +65,11 @@ def icon(h):
 def mokuji():
     """すべてのページへの入口（ヘッダーの「もくじ」で開く）。"""
     groups = [
-        ("よく使う", [("start.html", "はじめての方へ"), ("words.html", "ことばの辞典"), ("commands.html", "コマンド一覧"), ("patch.html", "更新のお知らせ"), ("start.html#faq", "よくある質問")]),
+        ("よく使う", [("start.html", "はじめての方へ"), ("words.html", "ことばの辞典"), ("commands.html", "コマンド一覧"), ("start.html#faq", "よくある質問")]),
         ("遊び方", [("guide.html", "遊び方のはじめ")] + [(f"guide-{c['id']}.html", c["t"]) for c in CH]),
         ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚図鑑"), ("wiki-build.html", "技の組み立て"), ("wiki-combo.html", "合わせ技と熟練"), ("wiki-hiden.html", "秘伝"), ("wiki-ude.html", "腕試し")]),
         ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("characters.html", "ひとびと"), ("playstyle.html", "遊び方を選ぶ"), ("rules.html", "きまり"), ("support.html", "支える")]),
-        ("広場", [("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("hiroba.html#ayumi", "案の歩み"), ("hiroba.html#toi", "運営からの問い"), ("techo.html", "自分の帳面"), ("fuguai.html", "不具合の報告")]),
+        ("広場", [("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("hiroba.html#ayumi", "案の歩み"), ("patch.html", "パッチノート"), ("hiroba.html#toi", "運営からの問い"), ("techo.html", "自分の帳面"), ("fuguai.html", "不具合の報告")]),
     ]
     cols = "".join(f'<div class="mk-g"><h2>{h}</h2><ul>' + "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in items) + "</ul></div>" for h, items in groups)
     return f'''<dialog class="mk" id="mokuji" aria-label="もくじ"><div class="wrap mk-in"><div class="mk-top"><b>もくじ</b><button type="button" class="mk-s" data-qs>ことばで探す</button><button type="button" class="mk-x" data-mk-x aria-label="とじる">×</button></div><div class="mk-cols">{cols}</div></div></dialog>'''
@@ -110,7 +110,7 @@ def footer(compact=False):
         ("はじめる", [("start.html#join", "入り方"), ("start.html#first", "最初の夜"), ("playstyle.html", "遊び方を選ぶ"), ("commands.html", "コマンド一覧"), ("words.html", "ことばの辞典"), ("start.html#faq", "よくある質問")]),
         ("遊び方", None),
         ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚 Wiki（図鑑）")]),
-        ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("patch.html", "更新のお知らせ"), ("characters.html", "ひとびと"), ("rules.html", "きまり"), ("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("fuguai.html", "不具合の報告"), ("support.html", "支える"), (DISCORD, "Discord")]),
+        ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("characters.html", "ひとびと"), ("rules.html", "きまり"), ("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("fuguai.html", "不具合の報告"), ("patch.html", "パッチノート"), ("support.html", "支える"), (DISCORD, "Discord")]),
     ]
     cm = ""
     for h, items in cols:
@@ -243,7 +243,7 @@ def landscape(file):
     return "village"
 
 
-PLAZA_FILES = {"hiroba.html", "techo.html", "satos.html", "iken.html", "fuguai.html"}
+PLAZA_FILES = {"hiroba.html", "techo.html", "satos.html", "iken.html", "fuguai.html", "patch.html"}
 _PLAZA_V = _hl.sha1(b"".join((pathlib.Path(__file__).parent / "assets" / f).read_bytes()
                              for f in ("plaza.css", "quill.svg", "lens.svg"))).hexdigest()[:8]
 
@@ -262,7 +262,7 @@ _DISCOVER_V = _guide_version("discover.css")
 
 
 def page(file, title, desc, body, hero_min=""):
-    cur = file if file in dict(NAV) else "hiroba.html" if file in ("iken.html", "techo.html", "satos.html", "fuguai.html") else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
+    cur = file if file in dict(NAV) else "hiroba.html" if file in ("iken.html", "techo.html", "satos.html", "fuguai.html", "patch.html") else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
     body = _with_ridge(file, body)
     url = SITE + ("/" if file == "index.html" else "/" + file)
     is_top = file == "index.html"
@@ -532,7 +532,7 @@ def news_band():
     _E = _h.escape
     x = PATCHES[0]
     links = [("start.html", "はじめての方へ"), ("guide.html", "遊び方"), ("words.html", "ことばの辞典"), ("commands.html", "コマンド一覧"), ("wiki.html", "Wiki"), ("satos.html", "里の一覧")]
-    return f'''<section class="nb"><div class="wrap nb-in"><a class="nb-new" href="patch.html"><span class="nb-k">更新</span><b class="dot">{_E(x["ver"])}</b><span class="nb-t">{_E(x["title"])}</span><time class="dot">{_E(x["date"])}</time><span class="nb-go">更新のお知らせ →</span></a>
+    return f'''<section class="nb"><div class="wrap nb-in"><a class="nb-new" href="patch.html"><span class="nb-k">更新</span><b class="dot">{_E(x["ver"])}</b><span class="nb-t">{_E(x["title"])}</span><time class="dot">{_E(x["date"])}</time><span class="nb-go">パッチノート →</span></a>
 <nav class="nb-links" aria-label="よく使うページ">{"".join(f'<a href="{u}">{t}</a>' for u, t in links)}</nav></div></section>'''
 
 
@@ -4404,21 +4404,81 @@ def _patch_mega(x):
 {"".join(secs)}</article>'''
 
 
+def _pn_count(x):
+    """版の中の 新・改・直 の数（大きな更新は節の中も数える）。"""
+    items = list(x.get("items", []))
+    for sec in x.get("sections", []):
+        items += sec.get("items", [])
+    return {t: sum(1 for k, _ in items if k == t) for t in _PN_TAG}
+
+
+def _pn_tally(x):
+    c = _pn_count(x)
+    return "".join(f'<span class="{_PN_TAG[t][1]}"><i></i>{n}</span>' for t, n in c.items() if n)
+
+
+def _pn_body(x):
+    """版の中身（目印の行）。大きな更新は節ごとの作り。"""
+    if x.get("mega"):
+        return _patch_mega(x).replace(f' id="v{_E(x["ver"])}"', "", 1)
+    lead = f'<p class="pt-lead">{_E(x["lead"])}</p>' if x.get("lead") else ""
+    return f'{lead}<ul class="pt-l">{_pm_items(x["items"])}</ul>'
+
+
+def _pn_major(v):
+    return v.split(".")[0] + ".x"
+
+
 def _patch_body():
-    rows = []
-    for x in PATCHES:
-        if x.get("mega"):
-            rows.append(_patch_mega(x))
-            continue
-        items = "".join(f'<li class="{_PN_TAG[t][1]}"><span class="pt-k">{_PN_TAG[t][0]}</span><span>{_E(i)}</span></li>' for t, i in x["items"])
-        lead = f'<p class="pt-lead">{_E(x["lead"])}</p>' if x.get("lead") else ""
-        rows.append(f'''<article class="pt{" big" if x.get("big") else ""}" id="v{_E(x["ver"])}"><header class="pt-h"><b class="dot pt-v">{_E(x["ver"])}</b><h2 class="disp">{_E(x["title"])}</h2><time class="dot">{_E(x["date"])}</time></header>
-{lead}<ul class="pt-l">{items}</ul></article>''')
-    legend = "".join(f'<span class="{c}"><i></i>{t}</span>' for t, c in _PN_TAG.values())
-    return f'''<section class="stratum s-rock" id="patch"><div class="edge"></div><div class="wrap narrow"><p class="pt-legend">{legend}<span class="mu">とても大きな更新は 2.0、大きな更新は 1.x、手直しは 1.x.y</span></p>{"".join(rows)}</div></section>'''
+    """パッチノート：左に版の柱、右に版。いちばん新しい版は開いたまま、ほかはたたむ。"""
+    rail, rows, jump = [], [], []
+    major = None
+    for k, x in enumerate(PATCHES):
+        v = _E(x["ver"])
+        if _pn_major(x["ver"]) != major:
+            major = _pn_major(x["ver"])
+            rail.append(f'<li class="pn-g dot">{major}</li>')
+        rail.append(f'<li><a href="#v{v}"{" class=\"big\"" if x.get("big") else ""}><b class="dot">{v}</b><span class="nw">{_E(x["title"])}</span></a></li>')
+        jump.append(f'<option value="v{v}">{v}　{_E(x["title"])}</option>')
+        head = f'''<b class="dot pn-v">{v}</b><span class="pn-t"><strong>{_E(x["title"])}</strong><time class="dot">{_E(x["date"])}</time></span><span class="pn-n">{_pn_tally(x)}</span>'''
+        cls = "pn-v-big" if x.get("big") else ""
+        if k == 0:
+            rows.append(f'''<article class="pn-item pn-now {cls}" id="v{v}"><p class="pn-new dot">いちばん新しい版</p>{"" if x.get("mega") else f'<header class="pn-sum">{head}</header>'}<div class="pn-in">{_pn_body(x)}</div></article>''')
+        else:
+            rows.append(f'''<details class="pn-item {cls}" id="v{v}"><summary class="pn-sum">{head}<i class="pn-chev" aria-hidden="true"></i></summary><div class="pn-in">{_pn_body(x)}</div></details>''')
+    chips = "".join(f'<button type="button" class="{c}" data-f="{c}" aria-pressed="false"><i></i>{t}</button>' for t, c in _PN_TAG.values())
+    return f'''<link rel="stylesheet" href="assets/patch.css?v={_PN_V}">
+<div class="pn-page"><section class="pn-sec"><div class="wrap pn-grid">
+  <aside class="pn-rail" aria-label="版の一覧"><p class="pn-rail-h dot">VERSIONS</p><ol>{"".join(rail)}</ol></aside>
+  <div class="pn-main" data-f="">
+    <div class="pn-bar">
+      <div class="pn-chips" role="group" aria-label="しぼりこみ"><button type="button" data-f="" aria-pressed="true">すべて</button>{chips}</div>
+      <label class="pn-jump"><span class="sr">版へ飛ぶ</span><select>{"".join(jump)}</select></label>
+      <button type="button" class="pn-all" data-open="0">すべて開く</button>
+    </div>
+    {"".join(rows)}
+    <p class="pn-foot">大きな更新は 2.0・1.x、手直しは 1.x.y。サイトの更新は Discord の「更新のお知らせ」にも届きます。</p>
+  </div>
+</div></section></div>
+<script src="assets/patch.js?v={_PN_V}" defer></script>'''
 
 
-patch = sub_hero("patch.html", "更新のお知らせ", "灯原の新しいこと・変えたこと・直したこと。新しい順です。", []) + _patch_body()
+_PN_V = _guide_version("patch.css", "patch.js")
+
+
+def patch_page():
+    return _hb_hero("PATCH NOTES", "パッチノート", "灯原の新しいこと・変えたこと・直したこと。新しい順です。") + _patch_body()
+
+
+def _hb_patch():
+    """広場に置く、パッチノートの小さな節（新しい3つ）。"""
+    rows = "".join(f'''<li><a href="patch.html#v{_E(x["ver"])}"><b class="dot">{_E(x["ver"])}</b><span class="hb-pn-t">{_E(x["title"])}</span><span class="hb-pn-n">{_pn_tally(x)}</span><time class="dot">{_E(x["date"])}</time></a></li>''' for x in PATCHES[:3])
+    return f'''<section class="hb-sec" id="pn"><div class="wrap">
+    <header class="hb-ph"><p class="hb-kicker dot">パッチノート</p><h2 class="disp">最近の更新</h2>
+      <p>灯原の新しいこと・変えたこと・直したこと。</p></header>
+    <ol class="hb-pn">{rows}</ol>
+    <a class="hb-pn-all" href="patch.html">すべてのパッチノート</a>
+  </div></section>'''
 
 words = sub_hero("words.html", "ことばの辞典", "灯原だけのことばを、ひとことで。分からないことばがあったら、ここで探してください。",
                  [(f"c{i}", g[2]) for i, g in enumerate(_WORDS)]) + f'''
@@ -4672,6 +4732,7 @@ def hiroba_page():
       <p>採用された案の進み具合を確認できます。</p></header>
     <div class="hb-road" data-road><p class="hb-wait">読みこみ中…</p></div>
   </div></section>
+  '''+_hb_patch()+f'''
   <section class="hb-sec" id="orei"><div class="wrap">
     <header class="hb-ph"><p class="hb-kicker dot">お礼</p><h2 class="disp">書いた声が、灯りになる。</h2>
       <p>意見の広場で声や案を出し、ほかの人から「わかる」「灯す」が集まると、ゲームで称号が届きます。強さには関わりません。自分で押したものは数えません。</p></header>
@@ -4711,7 +4772,7 @@ PAGES = [
     ("support.html", "支える｜灯原", "灯原を支える（寄付）。Discord から PayPay で、500円から（1000円・3000円・5000円で名前の印が変わる）。お礼は名前につく灯の印と「支え手の壁」への掲載だけで、強さには関わりません。", support),
     ("characters.html", "ひとびと｜灯原", "灯原の案内役、6人の旅人（ヒノ・モモ・ソラ・ワカ・シノ・ユキ）と、灯りを喰う灯喰い、夜の敵。予告編に出てくるドット絵の登場人物たち。", characters),
     ("words.html", "ことばの辞典｜灯原", "灯原だけのことばを、ひとことで。灯籠・光の道・格・細る灯・加護のかけら・技の種・紋のかけら・灯銭・鱗・鱗とり場・里・夜祭など。", words),
-    ("patch.html", "更新のお知らせ｜灯原", "灯原の新しいこと・直したこと（パッチノート）。", patch),
+    ("patch.html", "パッチノート｜灯原", "灯原のパッチノート。新しいこと・変えたこと・直したことを、版ごとに。", patch_page()),
     ("satos.html", "里の一覧｜灯原", "灯原のいまの里。格・民の数・土地・施設・名所・里の年代記。サーバーから自動で届きます。", satos_page),
     ("commands.html", "コマンド一覧｜灯原", "灯原のすべてのコマンド。灯原のメニュー（/menu）、灯籠と光の道（/tomoshibi）、里（/sato）、実績（/akashi）、技（/waza）、夜祭（/yomatsuri）、長い夜（/tokoyo）。", commands),
     ("iken.html", "意見の広場｜灯原", "いまの機能への★と声、これからの案。灯原をいっしょに育てる場所（Discord でログイン・名前を出さずにも書ける）。", iken_page()),
