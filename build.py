@@ -2273,7 +2273,7 @@ events = f'''<div class="hero">
         <h3 class="disp">曲が止まったら、その色へ。</h3>
         <p class="vz-venue">桜の山にかこまれた、光る色の床の大舞台。</p>
         <ol class="vz-steps"><li>曲のあいだは、色とりどりの床を自由に歩く</li><li>曲が止まると、色が1つ示される（手もとと、真上の箱がその色に）</li><li>少しすると、ほかの色の床が消える。それまでに、その色の上へ</li></ol>
-        <div class="vz-pt"><b>点</b><p>残った回ごとに1点。最後の1人は +3。回を重ねるほど色はふえ（6色→16色）、乗るまでの時間は短く（5秒→1.4秒）。</p></div>
+        <div class="vz-pt"><b>点</b><p>残った回ごとに1点。最後の1人は +3。回を重ねるほど色はふえ（8色→16色）、乗るまでの時間は短く（3.5秒→1秒）。3回目から床に穴があき、選ばれるのは床に少ない色。</p></div>
         <p class="vz-tip"><b>こつ</b>床に出る「灯り玉」に触れると、跳ぶ・速い・守り（1度だけ落ちても戻れる）のどれか。</p>
         <span class="vtags"><span class="vtag">{ic("clock", "#6FD39A")}最大5分・30回まで</span><span class="vtag">{ic("people", "#6FD39A")}ひとりずつ</span></span>
       </div>
@@ -2332,7 +2332,7 @@ events = f'''<div class="hero">
         <p class="vz-no">{ic("moon", "#E0453A")}<span>06</span>夜明けまで</p>
         <h3 class="disp">みんなで、朝まで。</h3>
         <p class="vz-venue">白い壁と瓦の砦。四すみに二階の櫓、館と蔵、まわりは戦の跡。</p>
-        <ol class="vz-steps"><li>全員同じ鉄の装備（剣・弓・盾・矢48本・牛肉8つ）</li><li>敵の波は45秒ごとに強くなる</li><li>残り1分で「夜の主」が来る</li></ol>
+        <ol class="vz-steps"><li>全員同じ装備（くさりのよろい・鉄の剣・弓・盾・矢24本・牛肉6つ）</li><li>敵の波は45秒ごと。波ごとに敵がふえ、硬く・強く・速くなり、よろいを着た敵もまざる</li><li>残り1分で「夜の主」が来る</li></ol>
         <div class="vz-pt"><b>点</b><p>立っていた時間・倒した敵・夜の主で点。</p></div>
         <p class="vz-tip"><b>こつ</b>倒れても25秒はその場で待つだけ。仲間がそばでしゃがんで3秒で起こせる。離れすぎないこと。</p>
         <span class="vtags"><span class="vtag">{ic("clock", "#E0453A")}5分</span><span class="vtag">{ic("people", "#E0453A")}力を合わせる</span></span>
