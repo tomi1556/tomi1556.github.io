@@ -2225,15 +2225,15 @@ events = f'''<div class="hero">
     <h2 class="disp h2">山にかこまれた、夜祭だけの世界。</h2>
     <p class="lead">まん中が祭の町。まわりの7つの会場へは、遊びが始まると自動で運ばれます。名前を押すと、その遊びの説明へ。</p>
     <figure class="vmap">
-      <img src="assets/yomatsuri/map.webp" alt="夜祭の世界の見取り図。まん中に祭の町、まわりに色合わせ・空島合戦・消える床・灯籠づくり・釣り大会・夜明けまで・狐の面の会場が、山にかこまれて並ぶ" width="2000" height="1062" loading="lazy" decoding="async">
-      <span class="vpin plaza" style="left:50%;top:54%"><b>祭の町</b></span>
-      <a class="vpin" href="#g-iro" style="left:50.0%;top:22.2%;--c:#6FD39A"><b>色合わせ</b></a>
-      <a class="vpin" href="#g-sora" style="left:17.9%;top:48.6%;--c:#5AAAFF"><b>空島合戦</b></a>
-      <a class="vpin" href="#g-yuka" style="left:34.0%;top:34.0%;--c:#F29BB8"><b>消える床</b></a>
-      <a class="vpin" href="#g-toro" style="left:50.0%;top:84.4%;--c:#F2B544"><b>灯籠づくり</b></a>
-      <a class="vpin" href="#g-tsuri" style="left:82.1%;top:55.0%;--c:#4FC3D9"><b>釣り大会</b></a>
-      <a class="vpin" href="#g-dawn" style="left:66.0%;top:39.3%;--c:#E0453A"><b>夜明けまで</b></a>
-      <a class="vpin" href="#g-kitsune" style="left:82.1%;top:84.4%;--c:#9C8CFF"><b>狐の面</b></a>
+      <img src="assets/yomatsuri/map.webp" alt="夜祭の世界の見取り図。まん中に祭の町、まわりに色合わせ・空島合戦・消える床・灯籠づくり・釣り大会・夜明けまで・狐の面の会場が、山にかこまれて並ぶ" width="2000" height="1104" loading="lazy" decoding="async">
+      <span class="vpin plaza" style="left:50.0%;top:51.8%"><b>祭の町</b></span>
+      <a class="vpin" href="#g-iro" style="left:50.0%;top:21.1%;--c:#6FD39A"><b>色合わせ</b></a>
+      <a class="vpin" href="#g-sora" style="left:17.9%;top:46.6%;--c:#5AAAFF"><b>空島合戦</b></a>
+      <a class="vpin" href="#g-yuka" style="left:34.0%;top:32.5%;--c:#F29BB8"><b>消える床</b></a>
+      <a class="vpin" href="#g-toro" style="left:50.0%;top:81.1%;--c:#F2B544"><b>灯籠づくり</b></a>
+      <a class="vpin" href="#g-tsuri" style="left:82.0%;top:52.8%;--c:#4FC3D9"><b>釣り大会</b></a>
+      <a class="vpin" href="#g-dawn" style="left:66.0%;top:37.6%;--c:#E0453A"><b>夜明けまで</b></a>
+      <a class="vpin" href="#g-kitsune" style="left:66.0%;top:66.6%;--c:#9C8CFF"><b>狐の面</b></a>
     </figure>
     <p class="mu vnote">夜祭のないときも <span class="kbd">/yomatsuri visit</span> で祭の町を見学できます。</p>
   </div>
