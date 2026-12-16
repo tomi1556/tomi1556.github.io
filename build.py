@@ -2228,15 +2228,15 @@ events = f'''<div class="hero">
     <h2 class="disp h2">山にかこまれた、夜祭だけの世界。</h2>
     <p class="lead">まん中が祭の町。まわりの7つの会場へは、遊びが始まると自動で運ばれます。名前を押すと、その遊びの説明へ。</p>
     <figure class="vmap">
-      <img src="assets/yomatsuri/map.webp" alt="夜祭の世界の見取り図。まん中に祭の町、まわりに色合わせ・空島合戦・消える床・灯籠づくり・釣り大会・夜明けまで・狐の面の会場が、山にかこまれて並ぶ" width="2000" height="1104" loading="lazy" decoding="async">
+      <img src="assets/yomatsuri/map.webp" alt="夜祭の世界の見取り図。まん中に祭の町、まわりに色合わせ・空島合戦・消える床・灯籠づくり・釣り大会・夜明けまで・狐の面の会場が、山にかこまれて並ぶ" width="2000" height="1116" loading="lazy" decoding="async">
       <span class="vpin plaza" style="left:50.0%;top:51.8%"><b>祭の町</b></span>
       <a class="vpin" href="#g-iro" style="left:50.0%;top:21.1%;--c:#6FD39A"><b>色合わせ</b></a>
       <a class="vpin" href="#g-sora" style="left:17.9%;top:46.6%;--c:#5AAAFF"><b>空島合戦</b></a>
       <a class="vpin" href="#g-yuka" style="left:34.0%;top:32.5%;--c:#F29BB8"><b>消える床</b></a>
-      <a class="vpin" href="#g-toro" style="left:50.0%;top:81.1%;--c:#F2B544"><b>灯籠づくり</b></a>
+      <a class="vpin" href="#g-toro" style="left:34.0%;top:64.0%;--c:#F2B544"><b>灯籠づくり</b></a>
       <a class="vpin" href="#g-tsuri" style="left:82.0%;top:52.8%;--c:#4FC3D9"><b>釣り大会</b></a>
       <a class="vpin" href="#g-dawn" style="left:66.0%;top:37.6%;--c:#E0453A"><b>夜明けまで</b></a>
-      <a class="vpin" href="#g-kitsune" style="left:66.0%;top:66.6%;--c:#9C8CFF"><b>狐の面</b></a>
+      <a class="vpin" href="#g-kitsune" style="left:58.0%;top:71.1%;--c:#9C8CFF"><b>狐の面</b></a>
     </figure>
     <p class="mu vnote">夜祭のないときも <span class="kbd">/yomatsuri visit</span> で祭の町を見学できます。</p>
   </div>
@@ -2249,7 +2249,7 @@ events = f'''<div class="hero">
     <h2 class="disp h2">3つ遊んで、合計で決まる。</h2>
     <p class="lead">遊びごとの順位で「祭の点」。苦手な遊びがあっても、ほかの2つで取りかえせます。</p>
     {bars([("1位", 10, "#FFD98A"), ("2位", 8, "#F2B544"), ("3位", 7, "#F29BB8"), ("4位", 6, "#C79BFF"), ("5位", 5, "#9C8CFF"), ("参加するだけで", 2, "#6FD39A")], unit="点", maxv=10)}
-    <h3 class="disp vh3">7つの遊び（毎週3つ）</h3>
+    <h3 class="disp vh3">7つの遊び（毎週3つ・3週に1度は狐の夜）</h3>
     <ul class="vgames" data-rot>
       <li data-g="0" style="--c:#6FD39A"><a href="#g-iro"><img class="vthumb" src="assets/yomatsuri/iro.webp" alt="色合わせの会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">色合わせ</h3><p>曲が止まったら、その色へ。</p><span class="vtags"><span class="vtag">{ic("clock", "#6FD39A")}最大5分・30回まで</span><span class="vtag">{ic("people", "#6FD39A")}ひとりずつ</span></span></a></li>
       <li data-g="1" style="--c:#5AAAFF"><a href="#g-sora"><img class="vthumb" src="assets/yomatsuri/sora.webp" alt="空島合戦の会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">空島合戦</h3><p>空の島で、最後のひとりに。</p><span class="vtags"><span class="vtag">{ic("clock", "#5AAAFF")}6分</span><span class="vtag">{ic("people", "#5AAAFF")}みんな敵</span></span></a></li>
@@ -2257,7 +2257,7 @@ events = f'''<div class="hero">
       <li data-g="3" style="--c:#F2B544"><a href="#g-toro"><img class="vthumb" src="assets/yomatsuri/toro.webp" alt="灯籠づくりの会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">灯籠づくり</h3><p>お題を、形にする。</p><span class="vtags"><span class="vtag">{ic("clock", "#F2B544")}4分＋見て回る</span><span class="vtag">{ic("people", "#F2B544")}作って見せる</span></span></a></li>
       <li data-g="4" style="--c:#4FC3D9"><a href="#g-tsuri"><img class="vthumb" src="assets/yomatsuri/tsuri.webp" alt="釣り大会の会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">釣り大会</h3><p>珍しく、大きく、たくさん。</p><span class="vtags"><span class="vtag">{ic("clock", "#4FC3D9")}4分</span><span class="vtag">{ic("people", "#4FC3D9")}ひとりずつ</span></span></a></li>
       <li data-g="5" style="--c:#E0453A"><a href="#g-dawn"><img class="vthumb" src="assets/yomatsuri/dawn.webp" alt="夜明けまでの会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">夜明けまで</h3><p>みんなで、朝まで。</p><span class="vtags"><span class="vtag">{ic("clock", "#E0453A")}5分</span><span class="vtag">{ic("people", "#E0453A")}力を合わせる</span></span></a></li>
-      <li data-g="6" style="--c:#9C8CFF"><a href="#g-kitsune"><img class="vthumb" src="assets/yomatsuri/kitsune.webp" alt="狐の面の会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">狐の面</h3><p>狐は、だれだ。</p><span class="vtags"><span class="vtag">{ic("clock", "#9C8CFF")}4分半</span><span class="vtag">{ic("people", "#9C8CFF")}見ぬき合い</span></span></a></li>
+      <li data-g="6" style="--c:#9C8CFF"><a href="#g-kitsune"><img class="vthumb" src="assets/yomatsuri/kitsune.webp" alt="狐の面の会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">狐の面</h3><p>つとめを終えるか、狐を射るか。</p><span class="vtags"><span class="vtag">{ic("clock", "#9C8CFF")}12分・狐の夜</span><span class="vtag">{ic("people", "#9C8CFF")}見ぬき合い</span></span></a></li>
     </ul>
     <p class="mu vnote">札を押すと、下の「遊びの図鑑」へ。</p>
   </div>
@@ -2342,15 +2342,15 @@ events = f'''<div class="hero">
       </div>
     </article>
     <article class="vz" id="g-kitsune" style="--c:#9C8CFF">
-      <figure class="vz-art"><img src="assets/yomatsuri/kitsune.webp" alt="狐の面の会場（稲荷の村。千本鳥居の奥にお社、狐の像、田んぼと竹やぶ。）" width="900" height="900" loading="lazy" decoding="async"></figure>
+      <figure class="vz-art"><img src="assets/yomatsuri/kitsune.webp" alt="狐の面の会場（2区画ぶんの大きな狐の屋敷。座敷・庭・蔵・竹林・千本鳥居のお社）" width="900" height="900" loading="lazy" decoding="async"></figure>
       <div class="vz-b">
         <p class="vz-no">{ic("eye", "#9C8CFF")}<span>07</span>狐の面</p>
-        <h3 class="disp">狐は、だれだ。</h3>
-        <p class="vz-venue">稲荷の村。千本鳥居の奥にお社、狐の像、田んぼと竹やぶ。</p>
-        <ol class="vz-steps"><li>はじめに自分の役が出る（狐・見回り・村人）。頭の上の名前は消える</li><li>狐は10秒後に刀をもらい、ふれてたおす。狐火も飛ばせる（10秒に1回）</li><li>見回りの弓で狐を射れば村の勝ち。朝まで村人が残っても村の勝ち</li></ol>
-        <div class="vz-pt"><b>点</b><p>勝った側に点。狐は、朝までに村をたおしきれば勝ち。</p></div>
-        <p class="vz-tip"><b>こつ</b>狐でない人を射ると、射た人もたおれる。見回りがたおれると弓が落ち、村人が拾える。灯りのかけらを10こ集めても弓がもらえる。</p>
-        <span class="vtags"><span class="vtag">{ic("clock", "#9C8CFF")}4分半</span><span class="vtag">{ic("people", "#9C8CFF")}見ぬき合い</span></span>
+        <h3 class="disp">つとめを終えるか、狐を射るか。</h3>
+        <p class="vz-venue">2区画ぶんの大きな「狐の屋敷」。表座敷・奥座敷・風呂・離れ・池の庭・茶室・蔵・畑・竹林、奥に千本鳥居のお社。</p>
+        <ol class="vz-steps"><li>はじめに自分の役が出る（狐・見回り・村人）。頭の上の名前は消える</li><li>村の人は屋敷じゅうの「つとめ」（灯をともす・火をおこす・水をくむ・運ぶ…）をみんなで終わらせる。方角の針と光る印が場所を教える</li><li>狐はつとめのふりをしながら、ふれてたおす（25秒に1回）。狐火・霧も使う</li><li>つとめを全部終えるか、弓で狐を射れば村の勝ち。12分たつか、村がたおれきれば狐の勝ち</li></ol>
+        <div class="vz-pt"><b>点</b><p>つとめ1つで +2。勝った側に点。狐を射た人は +8。</p></div>
+        <p class="vz-tip"><b>こつ</b>狐のつとめでは灯がともらない。そばで見ていればわかる。つとめを4つ終えると弓がもらえる。狐でない人を射ると、射た人もたおれる。長いので、3週に1度の「狐の夜」に狐の面だけを遊ぶ。</p>
+        <span class="vtags"><span class="vtag">{ic("clock", "#9C8CFF")}12分</span><span class="vtag">{ic("people", "#9C8CFF")}見ぬき合い</span></span>
       </div>
     </article>
   </div>
@@ -4904,7 +4904,7 @@ PAGES = [
     ("start.html", "はじめる｜灯原", "灯原への入り方を機種別に。Java版、スマホ、Windows、Switch・PS・Xbox。最初の夜の過ごし方と、よくある質問。", start),
     ("guide.html", "遊び方｜灯原", f"灯原のしくみを{len(CH)}の章で。灯籠と光の道、昼4分・夜24分の長い夜、灯りを消しに来る灯喰い、8つの加護、10の道・130の技「技」、327種の灯魚と釣り、{len(HM['defs'])}の特別な付呪「紋」、{AK_COUNT}の進捗「実績」、名前つき灯籠と灯りの色、仲間と開く里と5つの職「里」、仲間。", guide),
 ] + chapter_pages() + [
-    ("events.html", "夜祭｜灯原", "毎週土曜21時。人数がそろえば「祭の町」で遊びを3つ続けて、合計の点で順位。色合わせ・空島合戦・消える床・灯籠づくり・釣り大会・夜明けまで・狐の面から毎週3つ。", events),
+    ("events.html", "夜祭｜灯原", "毎週土曜21時。人数がそろえば「祭の町」で遊びを3つ続けて、合計の点で順位。色合わせ・空島合戦・消える床・灯籠づくり・釣り大会・夜明けまでから毎週3つ。3週に1度は狐の面だけの「狐の夜」。", events),
     ("playstyle.html", "遊び方を選ぶ｜灯原", "みんなで・身内で・ひとりで。3つの遊び方ごとのマニュアル。はじめの5つ、よく使うコマンド、コツ、気をつけること。", playstyle()),
     ("rules.html", "きまり｜灯原", "灯原のきまり。してはいけないこと、しくみで守られていること、困ったときの連絡先、保護者の方へ。", rules),
 ] + WIKI_PAGES + AK_PAGES + HM_PAGES + HS_PAGES + [
