@@ -2284,7 +2284,7 @@ events = f'''<div class="hero">
         <p class="vz-no">{ic("sword", "#5AAAFF")}<span>02</span>空島合戦</p>
         <h3 class="disp">空の島で、最後のひとりに。</h3>
         <p class="vz-venue">雲の海に浮かぶ島々。まん中の島には、八本柱のあずまやと塔。</p>
-        <ol class="vz-steps"><li>1人1つの島から始まる（はじめの5秒はガラスのかこいの中）</li><li>宝箱で、武器・よろい・ブロック・食べ物をそろえる</li><li>ブロックで橋をかけて、ほかの島へ。下へ落ちるか、たおれるとおしまい</li></ol>
+        <ol class="vz-steps"><li>1人1つの島から始まる（はじめの5秒はガラスのかこいの中）</li><li>島の宝箱は2つ。武器・よろいの箱と、ブロック・食べ物・道具の箱でそろえる</li><li>ブロックで橋をかけて、ほかの島へ。下へ落ちるか、たおれるとおしまい</li></ol>
         <div class="vz-pt"><b>点</b><p>長く残るほど点。たおすと +2。おしまいになった人は、空から見物。</p></div>
         <p class="vz-tip"><b>こつ</b>まん中の島の宝箱は、もっと強い。とちゅうで宝箱が満ち、最後の1分はみんなが光る。</p>
         <span class="vtags"><span class="vtag">{ic("clock", "#5AAAFF")}6分</span><span class="vtag">{ic("people", "#5AAAFF")}みんな敵</span></span>
