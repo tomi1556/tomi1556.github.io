@@ -2213,6 +2213,29 @@ events = f'''<div class="hero">
     {steps([("clock", "#F29BB8", "21時、120秒の募集", "画面の上にバー"), ("people", "#F2B544", "そのまま待つ", "見送るなら <span class=\"kbd\">/yomatsuri out</span>"), ("bolt", "#6FD39A", "そろえば自動で開始", "いる人の4割（最大8人）"), ("map", "#5AAAFF", "祭の町へ移動", "3つ遊んで表彰。終われば元の場所・持ち物に戻る")])}
     <h3 class="disp vh3">始まるのに必要な人数</h3>
     {bars([("5人いるとき", 2, "#F29BB8"), ("10人", 4, "#F29BB8"), ("15人", 6, "#F29BB8"), ("20人〜", 8, "#F29BB8")], unit="人", maxv=8)}
+    <h3 class="disp vh3">全員、同じ条件で</h3>
+    {cards([("chest", "#F2B544", "持ち物は預かる", "始まるときに預かり、全員に同じ道具。技・紋・職の力も止まる"), ("ok", "#6FD39A", "終われば元どおり", "持ち物も場所も戻る。サーバーが落ちても、次に入ったときに戻る"), ("hammer", "#5AAAFF", "会場も自動で直る", "壊したり置いたりした所は、終わると元どおり。運営の手はいらない")], cols=3)}
+  </div>
+</section>
+
+<section class="stratum s-dusk" id="map">
+  <div class="edge"></div>
+  <div class="wrap">
+    <p class="depth">会場の見取り図</p>
+    <h2 class="disp h2">山にかこまれた、夜祭だけの世界。</h2>
+    <p class="lead">まん中が祭の町。まわりの7つの会場へは、遊びが始まると自動で運ばれます。名前を押すと、その遊びの説明へ。</p>
+    <figure class="vmap">
+      <img src="assets/yomatsuri/map.webp" alt="夜祭の世界の見取り図。まん中に祭の町、まわりに色合わせ・空島合戦・消える床・灯籠づくり・釣り大会・夜明けまで・狐の面の会場が、山にかこまれて並ぶ" width="2000" height="1062" loading="lazy" decoding="async">
+      <span class="vpin plaza" style="left:50%;top:54%"><b>祭の町</b></span>
+      <a class="vpin" href="#g-iro" style="left:50.0%;top:22.2%;--c:#6FD39A"><b>色合わせ</b></a>
+      <a class="vpin" href="#g-sora" style="left:17.9%;top:48.6%;--c:#5AAAFF"><b>空島合戦</b></a>
+      <a class="vpin" href="#g-yuka" style="left:34.0%;top:34.0%;--c:#F29BB8"><b>消える床</b></a>
+      <a class="vpin" href="#g-toro" style="left:50.0%;top:84.4%;--c:#F2B544"><b>灯籠づくり</b></a>
+      <a class="vpin" href="#g-tsuri" style="left:82.1%;top:55.0%;--c:#4FC3D9"><b>釣り大会</b></a>
+      <a class="vpin" href="#g-dawn" style="left:66.0%;top:39.3%;--c:#E0453A"><b>夜明けまで</b></a>
+      <a class="vpin" href="#g-kitsune" style="left:82.1%;top:84.4%;--c:#9C8CFF"><b>狐の面</b></a>
+    </figure>
+    <p class="mu vnote">夜祭のないときも <span class="kbd">/yomatsuri visit</span> で祭の町を見学できます。</p>
   </div>
 </section>
 
@@ -2225,15 +2248,108 @@ events = f'''<div class="hero">
     {bars([("1位", 10, "#FFD98A"), ("2位", 8, "#F2B544"), ("3位", 7, "#F29BB8"), ("4位", 6, "#C79BFF"), ("5位", 5, "#9C8CFF"), ("参加するだけで", 2, "#6FD39A")], unit="点", maxv=10)}
     <h3 class="disp vh3">7つの遊び（毎週3つ）</h3>
     <ul class="vgames" data-rot>
-      <li data-g="0" style="--c:#6FD39A">{ic("bell", "#6FD39A", 56)}<h3 class="disp">色合わせ</h3><p>曲が止まったら、言われた色の床へ。ほかの色は消える</p><span class="vtags"><span class="vtag">{ic("clock", "#6FD39A")}最大5分</span><span class="vtag">{ic("people", "#6FD39A")}ひとりずつ</span></span></li>
-      <li data-g="1" style="--c:#5AAAFF">{ic("sword", "#5AAAFF", 56)}<h3 class="disp">空島合戦</h3><p>空の島で宝箱を開け、橋をかけて戦う。最後の1人まで</p><span class="vtags"><span class="vtag">{ic("clock", "#5AAAFF")}6分</span><span class="vtag">{ic("people", "#5AAAFF")}みんな敵</span></span></li>
-      <li data-g="2" style="--c:#F29BB8">{ic("warn", "#F29BB8", 56)}<h3 class="disp">消える床</h3><p>4段の舞台。踏んだ床は消える。羽で跳んで最後まで残れ</p><span class="vtags"><span class="vtag">{ic("clock", "#F29BB8")}2回戦</span><span class="vtag">{ic("people", "#F29BB8")}ひとりずつ</span></span></li>
-      <li data-g="3" style="--c:#F2B544">{ic("hammer", "#F2B544", 56)}<h3 class="disp">灯籠づくり</h3><p>お題に合わせて自分の区画に作り、みんなで点をつける</p><span class="vtags"><span class="vtag">{ic("clock", "#F2B544")}4分＋見て回る</span><span class="vtag">{ic("people", "#F2B544")}作って見せる</span></span></li>
-      <li data-g="4" style="--c:#4FC3D9">{ic("fish", "#4FC3D9", 56)}<h3 class="disp">釣り大会</h3><p>祭の釣り堀で、珍しく大きい魚ほど高い点</p><span class="vtags"><span class="vtag">{ic("clock", "#4FC3D9")}4分</span><span class="vtag">{ic("people", "#4FC3D9")}ひとりずつ</span></span></li>
-      <li data-g="5" style="--c:#E0453A">{ic("moon", "#E0453A", 56)}<h3 class="disp">夜明けまで</h3><p>敵の波から生き延びる。倒れても仲間が起こせる。最後に夜の主</p><span class="vtags"><span class="vtag">{ic("clock", "#E0453A")}5分</span><span class="vtag">{ic("people", "#E0453A")}力を合わせる</span></span></li>
-      <li data-g="6" style="--c:#9C8CFF">{ic("eye", "#9C8CFF", 56)}<h3 class="disp">狐の面</h3><p>村にまぎれた狐をさがせ。見回りの弓で射れば村の勝ち</p><span class="vtags"><span class="vtag">{ic("clock", "#9C8CFF")}4分半</span><span class="vtag">{ic("people", "#9C8CFF")}見ぬき合い</span></span></li>
+      <li data-g="0" style="--c:#6FD39A"><a href="#g-iro"><img class="vthumb" src="assets/yomatsuri/iro.webp" alt="色合わせの会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">色合わせ</h3><p>曲が止まったら、その色へ。</p><span class="vtags"><span class="vtag">{ic("clock", "#6FD39A")}最大5分・30回まで</span><span class="vtag">{ic("people", "#6FD39A")}ひとりずつ</span></span></a></li>
+      <li data-g="1" style="--c:#5AAAFF"><a href="#g-sora"><img class="vthumb" src="assets/yomatsuri/sora.webp" alt="空島合戦の会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">空島合戦</h3><p>空の島で、最後のひとりに。</p><span class="vtags"><span class="vtag">{ic("clock", "#5AAAFF")}6分</span><span class="vtag">{ic("people", "#5AAAFF")}みんな敵</span></span></a></li>
+      <li data-g="2" style="--c:#F29BB8"><a href="#g-yuka"><img class="vthumb" src="assets/yomatsuri/yuka.webp" alt="消える床の会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">消える床</h3><p>踏んだ床は、すぐ消える。</p><span class="vtags"><span class="vtag">{ic("clock", "#F29BB8")}2回戦</span><span class="vtag">{ic("people", "#F29BB8")}ひとりずつ</span></span></a></li>
+      <li data-g="3" style="--c:#F2B544"><a href="#g-toro"><img class="vthumb" src="assets/yomatsuri/toro.webp" alt="灯籠づくりの会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">灯籠づくり</h3><p>お題を、形にする。</p><span class="vtags"><span class="vtag">{ic("clock", "#F2B544")}4分＋見て回る</span><span class="vtag">{ic("people", "#F2B544")}作って見せる</span></span></a></li>
+      <li data-g="4" style="--c:#4FC3D9"><a href="#g-tsuri"><img class="vthumb" src="assets/yomatsuri/tsuri.webp" alt="釣り大会の会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">釣り大会</h3><p>珍しく、大きく、たくさん。</p><span class="vtags"><span class="vtag">{ic("clock", "#4FC3D9")}4分</span><span class="vtag">{ic("people", "#4FC3D9")}ひとりずつ</span></span></a></li>
+      <li data-g="5" style="--c:#E0453A"><a href="#g-dawn"><img class="vthumb" src="assets/yomatsuri/dawn.webp" alt="夜明けまでの会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">夜明けまで</h3><p>みんなで、朝まで。</p><span class="vtags"><span class="vtag">{ic("clock", "#E0453A")}5分</span><span class="vtag">{ic("people", "#E0453A")}力を合わせる</span></span></a></li>
+      <li data-g="6" style="--c:#9C8CFF"><a href="#g-kitsune"><img class="vthumb" src="assets/yomatsuri/kitsune.webp" alt="狐の面の会場" width="900" height="900" loading="lazy" decoding="async"><h3 class="disp">狐の面</h3><p>狐は、だれだ。</p><span class="vtags"><span class="vtag">{ic("clock", "#9C8CFF")}4分半</span><span class="vtag">{ic("people", "#9C8CFF")}見ぬき合い</span></span></a></li>
     </ul>
-    {more("くわしく：祭の町と7つの遊び", "<p><b>祭の町</b>：夜祭だけの世界にある、いつも真夜中の町です。まん中に櫓（太鼓と表彰台）、まわりに屋台通り（金魚すくい・りんご飴・焼きそば・射的・お面・綿あめ・かき氷・風鈴）、提灯の綱、池と赤い橋。鳥居の先に遊びの場があります。夜祭のないときも <span class=\"kbd\">/yomatsuri visit</span> で見学できます。</p><p><b>全員同じ条件で</b>：始まるときに持ち物を預かり、全員に同じ道具を配ります。技・紋・職のバフは止まり、コマンドは夜祭とあいさつだけ。終わる・抜けると、持ち物も場所も元に戻ります（サーバーが落ちても、次に入ったときに戻ります）。遊びで壊したり置いたりした会場は、終わると自動で元どおりになります。</p><p><b>色合わせ</b>：曲のあいだは色とりどりの床を歩き、曲が止まると色が1つ示されます（手もとと、真上の箱がその色に）。少しすると、ほかの色の床が消えます。回を重ねるほど色がふえ（6色から16色）、乗るまでの時間が短くなります（5秒から1.4秒）。床に出る「灯り玉」に触れると、跳ぶ・速い・守り（1度だけ落ちても戻れる）のどれか。残った回ごとに1点、最後の1人は +3。</p><p><b>空島合戦</b>：1人1つの空の島から始まり、はじめの5秒はガラスのかこいの中。宝箱には武器・よろい・ブロック・食べ物、まん中の島の宝箱はもっと強い。ブロックで橋をかけて渡れます。下へ落ちるか、たおれるとおしまい（持ち物はその場に落ち、空から見物）。とちゅうで宝箱が満ち、最後の1分はみんなが光ります。長く残るほど点、たおすと +2。</p><p><b>消える床</b>：半径20の舞台が4段。踏んだ床は赤くなって、すぐ消えます。下の段で生き残れますが、いちばん下の水に落ちたら見物席へ。跳ねる羽（使うと前へ大きく跳ぶ）は1回戦に3回。終わりが近いと、床が外からせまります。2回戦で、残った人ほど点が多い。</p><p><b>灯籠づくり</b>：お題（50種類から1つ）に合わせ、16×16・高さ24の自分の区画に、好きなブロックで作ります（何でも出せて、空も飛べます）。作る時間のあと、区画を1つ12秒ずつ見て回り、手もとの6つの札（いまいち・まあまあ・よい・とてもよい・すごい・最高）で点をつけます。自分の区画にはつけられません。合計がいちばん多い人の勝ち。</p><p><b>釣り大会</b>：池に桟橋がのびる祭の釣り堀で、全員に同じ竿。魚は祭だけの13種で、珍しいほど（並1・よい2・めずらしい4・まれ8・ぬし15・幻30点）、大きいほど（大1.5倍・特大2倍）点が高い。ときどき池に泡の立つ「ぬしの影」が出て、その近くで釣ると、まれな魚がかかりやすい。最後の60秒は「金の時間」で点が2倍。技の釣りの記録には数えません。</p><p><b>夜明けまで</b>：全員同じ鉄の装備で、砦の中で敵の波を待ちます。波は45秒ごとに強くなり、残り1分で「夜の主」が来ます。倒れると25秒、その場で動けなくなり、仲間がそばでしゃがんで3秒で起こせます。間に合わなければ見物に。立っている時間・倒した敵・夜の主で点。</p><p><b>狐の面</b>：夜の村に、ひとりだけ「狐」がまぎれています（頭の上の名前は消えます）。はじめに自分の役（狐・見回り・村人）が出ます。狐は10秒後に刀をもらい、ふれてたおします。刀を使うと狐火を飛ばせます（10秒に1回）。見回りは弓を持ち、狐を射ればみんなの勝ち。ただし狐でない人を射ると、射た人もたおれます。見回りがたおれると弓が落ち、村人が拾えます。村人は灯りのかけらを10こ集めても弓をもらえます。朝まで村人が残れば村の勝ち。</p>")}
+    <p class="mu vnote">札を押すと、下の「遊びの図鑑」へ。</p>
+  </div>
+</section>
+
+<section class="stratum s-deep" id="zukan">
+  <div class="edge"></div>
+  <div class="wrap">
+    <p class="depth">遊びの図鑑</p>
+    <h2 class="disp h2">7つの会場と、遊び方。</h2>
+    <p class="lead">どれも、はじめてでもすぐ遊べます。こつを知っていると、少し有利。</p>
+    <article class="vz" id="g-iro" style="--c:#6FD39A">
+      <figure class="vz-art"><img src="assets/yomatsuri/iro.webp" alt="色合わせの会場（桜の山にかこまれた、光る色の床の大舞台。）" width="900" height="900" loading="lazy" decoding="async"></figure>
+      <div class="vz-b">
+        <p class="vz-no">{ic("bell", "#6FD39A")}<span>01</span>色合わせ</p>
+        <h3 class="disp">曲が止まったら、その色へ。</h3>
+        <p class="vz-venue">桜の山にかこまれた、光る色の床の大舞台。</p>
+        <ol class="vz-steps"><li>曲のあいだは、色とりどりの床を自由に歩く</li><li>曲が止まると、色が1つ示される（手もとと、真上の箱がその色に）</li><li>少しすると、ほかの色の床が消える。それまでに、その色の上へ</li></ol>
+        <div class="vz-pt"><b>点</b><p>残った回ごとに1点。最後の1人は +3。回を重ねるほど色はふえ（6色→16色）、乗るまでの時間は短く（5秒→1.4秒）。</p></div>
+        <p class="vz-tip"><b>こつ</b>床に出る「灯り玉」に触れると、跳ぶ・速い・守り（1度だけ落ちても戻れる）のどれか。</p>
+        <span class="vtags"><span class="vtag">{ic("clock", "#6FD39A")}最大5分・30回まで</span><span class="vtag">{ic("people", "#6FD39A")}ひとりずつ</span></span>
+      </div>
+    </article>
+    <article class="vz" id="g-sora" style="--c:#5AAAFF">
+      <figure class="vz-art"><img src="assets/yomatsuri/sora.webp" alt="空島合戦の会場（雲の海に浮かぶ島々。まん中の島には、八本柱のあずまやと塔。）" width="900" height="900" loading="lazy" decoding="async"></figure>
+      <div class="vz-b">
+        <p class="vz-no">{ic("sword", "#5AAAFF")}<span>02</span>空島合戦</p>
+        <h3 class="disp">空の島で、最後のひとりに。</h3>
+        <p class="vz-venue">雲の海に浮かぶ島々。まん中の島には、八本柱のあずまやと塔。</p>
+        <ol class="vz-steps"><li>1人1つの島から始まる（はじめの5秒はガラスのかこいの中）</li><li>宝箱で、武器・よろい・ブロック・食べ物をそろえる</li><li>ブロックで橋をかけて、ほかの島へ。下へ落ちるか、たおれるとおしまい</li></ol>
+        <div class="vz-pt"><b>点</b><p>長く残るほど点。たおすと +2。おしまいになった人は、空から見物。</p></div>
+        <p class="vz-tip"><b>こつ</b>まん中の島の宝箱は、もっと強い。とちゅうで宝箱が満ち、最後の1分はみんなが光る。</p>
+        <span class="vtags"><span class="vtag">{ic("clock", "#5AAAFF")}6分</span><span class="vtag">{ic("people", "#5AAAFF")}みんな敵</span></span>
+      </div>
+    </article>
+    <article class="vz" id="g-yuka" style="--c:#F29BB8">
+      <figure class="vz-art"><img src="assets/yomatsuri/yuka.webp" alt="消える床の会場（緑の山にそびえる、4段の円い舞台。いちばん下は水。）" width="900" height="900" loading="lazy" decoding="async"></figure>
+      <div class="vz-b">
+        <p class="vz-no">{ic("warn", "#F29BB8")}<span>03</span>消える床</p>
+        <h3 class="disp">踏んだ床は、すぐ消える。</h3>
+        <p class="vz-venue">緑の山にそびえる、4段の円い舞台。いちばん下は水。</p>
+        <ol class="vz-steps"><li>半径20の舞台が4段。踏んだ床は赤くなって、すぐ消える</li><li>落ちても、下の段でまだ生き残れる</li><li>いちばん下の水に落ちたら、見物席へ</li></ol>
+        <div class="vz-pt"><b>点</b><p>長く残った人ほど点。2回戦の合計で決まる。</p></div>
+        <p class="vz-tip"><b>こつ</b>跳ねる羽（前へ大きく跳ぶ）は1回戦に3回。終わりが近いと、床が外からせまる。</p>
+        <span class="vtags"><span class="vtag">{ic("clock", "#F29BB8")}2回戦</span><span class="vtag">{ic("people", "#F29BB8")}ひとりずつ</span></span>
+      </div>
+    </article>
+    <article class="vz" id="g-toro" style="--c:#F2B544">
+      <figure class="vz-art"><img src="assets/yomatsuri/toro.webp" alt="灯籠づくりの会場（提灯の綱がわたる町並み。北と南に町家、四すみに鐘の櫓。）" width="900" height="900" loading="lazy" decoding="async"></figure>
+      <div class="vz-b">
+        <p class="vz-no">{ic("hammer", "#F2B544")}<span>04</span>灯籠づくり</p>
+        <h3 class="disp">お題を、形にする。</h3>
+        <p class="vz-venue">提灯の綱がわたる町並み。北と南に町家、四すみに鐘の櫓。</p>
+        <ol class="vz-steps"><li>お題が出る（50種類から1つ）</li><li>自分の区画（16×16・高さ24）に作る。ブロックは何でも出せて、空も飛べる</li><li>区画を1つ12秒ずつ見て回り、手もとの6つの札で点をつける</li></ol>
+        <div class="vz-pt"><b>点</b><p>いまいち1点〜最高6点。合計がいちばん多い人の勝ち。自分の区画には点をつけられない。</p></div>
+        <p class="vz-tip"><b>こつ</b>見て回る時間は12秒。ひと目でお題とわかる形を、大きく。</p>
+        <span class="vtags"><span class="vtag">{ic("clock", "#F2B544")}4分＋見て回る</span><span class="vtag">{ic("people", "#F2B544")}作って見せる</span></span>
+      </div>
+    </article>
+    <article class="vz" id="g-tsuri" style="--c:#4FC3D9">
+      <figure class="vz-art"><img src="assets/yomatsuri/tsuri.webp" alt="釣り大会の会場（もみじの山の庭。苔の庭・太鼓橋・滝の岩山・茶屋・目方の小屋。）" width="900" height="900" loading="lazy" decoding="async"></figure>
+      <div class="vz-b">
+        <p class="vz-no">{ic("fish", "#4FC3D9")}<span>05</span>釣り大会</p>
+        <h3 class="disp">珍しく、大きく、たくさん。</h3>
+        <p class="vz-venue">もみじの山の庭。苔の庭・太鼓橋・滝の岩山・茶屋・目方の小屋。</p>
+        <ol class="vz-steps"><li>全員に同じ竿</li><li>祭だけの13種の魚を釣る</li><li>最後の60秒は「金の時間」。点が2倍</li></ol>
+        <div class="vz-pt"><b>点</b><p>並1・よい2・めずらしい4・まれ8・ぬし15・幻30点。大きいと1.5倍、特大は2倍。</p></div>
+        <p class="vz-tip"><b>こつ</b>池に泡の立つ「ぬしの影」の近くで釣ると、まれな魚がかかりやすい。技の釣りの記録には数えない。</p>
+        <span class="vtags"><span class="vtag">{ic("clock", "#4FC3D9")}4分</span><span class="vtag">{ic("people", "#4FC3D9")}ひとりずつ</span></span>
+      </div>
+    </article>
+    <article class="vz" id="g-dawn" style="--c:#E0453A">
+      <figure class="vz-art"><img src="assets/yomatsuri/dawn.webp" alt="夜明けまでの会場（白い壁と瓦の砦。四すみに二階の櫓、館と蔵、まわりは戦の跡。）" width="900" height="900" loading="lazy" decoding="async"></figure>
+      <div class="vz-b">
+        <p class="vz-no">{ic("moon", "#E0453A")}<span>06</span>夜明けまで</p>
+        <h3 class="disp">みんなで、朝まで。</h3>
+        <p class="vz-venue">白い壁と瓦の砦。四すみに二階の櫓、館と蔵、まわりは戦の跡。</p>
+        <ol class="vz-steps"><li>全員同じ鉄の装備（剣・弓・盾・矢48本・牛肉8つ）</li><li>敵の波は45秒ごとに強くなる</li><li>残り1分で「夜の主」が来る</li></ol>
+        <div class="vz-pt"><b>点</b><p>立っていた時間・倒した敵・夜の主で点。</p></div>
+        <p class="vz-tip"><b>こつ</b>倒れても25秒はその場で待つだけ。仲間がそばでしゃがんで3秒で起こせる。離れすぎないこと。</p>
+        <span class="vtags"><span class="vtag">{ic("clock", "#E0453A")}5分</span><span class="vtag">{ic("people", "#E0453A")}力を合わせる</span></span>
+      </div>
+    </article>
+    <article class="vz" id="g-kitsune" style="--c:#9C8CFF">
+      <figure class="vz-art"><img src="assets/yomatsuri/kitsune.webp" alt="狐の面の会場（稲荷の村。千本鳥居の奥にお社、狐の像、田んぼと竹やぶ。）" width="900" height="900" loading="lazy" decoding="async"></figure>
+      <div class="vz-b">
+        <p class="vz-no">{ic("eye", "#9C8CFF")}<span>07</span>狐の面</p>
+        <h3 class="disp">狐は、だれだ。</h3>
+        <p class="vz-venue">稲荷の村。千本鳥居の奥にお社、狐の像、田んぼと竹やぶ。</p>
+        <ol class="vz-steps"><li>はじめに自分の役が出る（狐・見回り・村人）。頭の上の名前は消える</li><li>狐は10秒後に刀をもらい、ふれてたおす。狐火も飛ばせる（10秒に1回）</li><li>見回りの弓で狐を射れば村の勝ち。朝まで村人が残っても村の勝ち</li></ol>
+        <div class="vz-pt"><b>点</b><p>勝った側に点。狐は、朝までに村をたおしきれば勝ち。</p></div>
+        <p class="vz-tip"><b>こつ</b>狐でない人を射ると、射た人もたおれる。見回りがたおれると弓が落ち、村人が拾える。灯りのかけらを10こ集めても弓がもらえる。</p>
+        <span class="vtags"><span class="vtag">{ic("clock", "#9C8CFF")}4分半</span><span class="vtag">{ic("people", "#9C8CFF")}見ぬき合い</span></span>
+      </div>
+    </article>
   </div>
 </section>
 
@@ -2258,7 +2374,7 @@ events = f'''<div class="hero">
   <div class="wrap">
     <p class="depth">シーズン1の予定</p>
     <h2 class="disp h2">おぼえておく夜。</h2>
-    {timeline([("11月7日", "flag", "#F2B544", "開幕の夜", "全員に「はじまりの灯」"), ("毎週土曜", "star", "#F29BB8", "夜祭", "21時から、遊びを3つ"), ("7夜ごと", "moon", "#E0453A", "朱月の夜", "現実でおよそ3時間ごと"), ("12月12日（予定）", "trophy", "#FFD98A", "大夜祭", "全員でひとつの光の道を")])}
+    {timeline([("11月7日", "flag", "#F2B544", "開幕の夜", "全員に「はじまりの灯」"), ("毎週土曜", "star", "#F29BB8", "夜祭", "21時から、遊びを3つ"), ("7夜ごと", "moon", "#E0453A", "朱月の夜", "現実でおよそ3時間ごと")])}
   </div>
 </section>
 '''
