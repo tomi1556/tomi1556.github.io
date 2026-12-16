@@ -3,13 +3,15 @@
   'use strict';
   var ADDRESS = 'tomoshibara.life';
   var SEASON_START = Date.parse('2026-11-07T18:00:00+09:00');
-  // 夜祭 2.0「祭の夜」：毎週この順に3つ（Yomatsuri の Rank.night と同じ選び方）
+  // 夜祭 3.2「祭の夜」：毎週この順に3つ（Yomatsuri の ROTATION・Rank.night と同じ選び方）
   var GAMES = [
-    { name: '灯取り合戦', desc: '赤と青の組。雪玉で灯の柱を自分の色に。持っている柱の数だけ点が入る。' },
-    { name: '消える床', desc: '踏んだ床は消える。落ちずに最後まで残った人の勝ち。3回戦。' },
-    { name: '闇かくれんぼ', desc: '捕まると鬼になる。最後まで隠れきるか、鬼でたくさん捕まえる。' },
+    { name: '色合わせ', desc: '曲が止まったら、言われた色の床へ。ほかの色は消える。' },
+    { name: '空島合戦', desc: '空の島で宝箱を開け、橋をかけて戦う。最後の1人まで。' },
+    { name: '消える床', desc: '4段の舞台。踏んだ床は消える。羽で跳んで最後まで残れ。' },
+    { name: '灯籠づくり', desc: 'お題に合わせて自分の区画に作り、みんなで点をつける。' },
+    { name: '釣り大会', desc: '祭の釣り堀で、珍しく大きい魚ほど高い点。' },
     { name: '夜明けまで', desc: '敵の波から生き延びる。倒れても仲間が起こせる。最後に夜の主。' },
-    { name: '灯籠かけっこ', desc: '屋台・飛び石・屋根・赤い橋の道を、いちばん先に走りきる。' }
+    { name: '狐の面', desc: '村にまぎれた狐をさがせ。見回りの弓で射れば村の勝ち。' }
   ];
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
