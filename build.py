@@ -1509,7 +1509,7 @@ def _boss_sec():
     <h2 class="disp h2">挑み方：画面で選んで、闘技場へ。</h2>
     {steps([("book", "#FF6B6B", "ボスを選ぶ", "/boss の章のページ"), ("one", "#FF6B6B", "ひとり か 組", "組は近くの人を誘う"), ("map", "#FF6B6B", "闘技場へ", "専用の丸い足場"), ("trophy", "#FF6B6B", "倒す", "コインと品")])}
     <p class="note"><b>倒れても、持ち物は落ちません。</b>元の場所へ戻り、その回は負けになります。場の外に出ると入口へ戻ります。闘技場ではブロックを置けず、こわせません。</p>
-    <p class="note cold"><b>組で挑むとき。</b>誘われた人はチャットの［加わる］か <span class="kbd">/boss join 名前</span>。人数が多いほどボスの体力が増えます（1人ごとに +60%）。呼びかけた人は <span class="kbd">/boss start</span> で待たずに始められます。</p>
+    <p class="note cold"><b>組で挑むとき。</b>誘われた人はチャットの［加わる］か <span class="kbd">/boss join 名前</span>。人数が多いほどボスの体力が増え（1人ごとに +90%）、技も速く多くなります。ボスは8秒ごとに、いちばん痛手を与えた人へねらいを変えます。呼びかけた人は <span class="kbd">/boss start</span> で待たずに始められます。</p>
   </div>
 </section>
 
@@ -2130,9 +2130,9 @@ def chapter_pages():
         pages.append((guide, f"{name}｜遊び方｜灯原", c["desc"], brief + pager))
         bar = f'''<div class="book-bar" id="content">
           <div class="wrap"><a href="{guide}">‹ 遊び方に戻る</a>
-          <h1>{name}<span> Wiki</span></h1><a href="wiki-guide.html">全章の索引</a></div></div>'''
-        back = f'<nav class="book-back"><a href="{guide}">‹ {name}の遊び方</a><a href="wiki-guide.html">Wikiの索引へ ›</a></nav>'
-        pages.append((wiki, f"{name}｜遊び方Wiki｜灯原", c["desc"], bar + contents + back))
+          <h1>{name}<span> くわしく</span></h1><a href="wiki-guide.html">全章の索引</a></div></div>'''
+        back = f'<nav class="book-back"><a href="{guide}">‹ {name}の遊び方</a><a href="wiki-guide.html">くわしい遊び方の索引へ ›</a></nav>'
+        pages.append((wiki, f"{name}｜くわしい遊び方｜灯原", c["desc"], bar + contents + back))
         # 検索できる語を実際の見出しと、プレイヤーが使う言い方から作る。
         heads = _re.findall(r'<h2 class="disp h2">(.*?)</h2>', contents, _re.S)
         topics = ""
@@ -2147,12 +2147,12 @@ def chapter_pages():
                      for i, name in enumerate(["最初の夜", "技と装備", "収集と装飾", "里と暮らし", "冒険と遊び"]))
     index = f'''<div class="book-index" id="content">
       <a href="guide.html">‹ 遊び方の一覧</a>
-      <div class="book-search"><h1 class="disp">遊び方<span>Wiki</span></h1>
+      <div class="book-search"><h1 class="disp">くわしい<span>遊び方</span></h1>
       <label hidden><input type="search" aria-label="章・項目を検索" placeholder="例　灯籠、手数料、転職" autocomplete="off"></label></div>
       <nav class="book-groups" aria-label="分野を選ぶ" hidden><button type="button" data-group="" aria-pressed="true">すべて</button>{groups}</nav>
       <p hidden role="status">見つかりません。短い言葉で試してください。</p>
       <div class="book-rows">{"".join(rows)}</div></div>'''
-    pages.append(("wiki-guide.html", "遊び方Wiki｜灯原", "遊び方の詳細な手順・条件・数値を章や項目から探す。", index))
+    pages.append(("wiki-guide.html", "くわしい遊び方｜灯原", "遊び方の詳細な手順・条件・数値を章や項目から探す。", index))
     return pages
 
 
@@ -2176,7 +2176,7 @@ def _guide_index():
         pairs = "".join(_cover(i) for i in entries)
         paths += f'<section id="{anchor}" class="isle-group"><h3>{label}</h3>{feature}<div class="isle-pair">{pairs}</div></section>'
         jumps += f'<a href="#{anchor}">{label}</a>'
-    refs = [("wiki-guide", "lantern", "遊び方 Wiki", "全章の手順・条件・数値"), ("wiki", "hiwaza", "技 Wiki", "効果・必要レベル"), ("akashi", "akashi", "実績 Wiki", "達成条件・報酬"),
+    refs = [("wiki-guide", "lantern", "くわしい遊び方", "全章の手順・条件・数値"), ("wiki", "hiwaza", "技 Wiki", "効果・必要レベル"), ("akashi", "akashi", "実績 Wiki", "達成条件・報酬"),
             ("himon", "himon", "紋 Wiki", "効果・刻める道具"), ("hisato", "sato", "里 Wiki", "施設の素材・維持費"),
             ("wiki-hiuo", "fish", "灯魚図鑑", "釣り場・時間帯"), ("commands", "more", "コマンド一覧", "名前や用途で検索")]
     refs = "".join(_way(f"{slug}.html", key, title, note) for slug, key, title, note in refs)
@@ -2770,7 +2770,7 @@ def wiki_index():
         return "・".join(w) or "だれでも"
     taskrows = "".join(f'<tr><th style="color:{_PCOL[t["path"]]}">{HW["paths"][t["path"]]["k"]}</th><td>{_E(t["text"])}</td><td class="mu">{_twhen(t)}</td><td class="n">+{t["xp"]}</td></tr>' for t in HW["tasks"])
     tot = HW["total"]
-    hero = _wiki_hero("技 完全解説", "よく遊ぶ道から技を選んで、効果と必要なレベルを確認しよう。", "#5AAAFF", "", CH_ICONS["hiwaza"], "HIWAZA WIKI")
+    hero = _wiki_hero("技 Wiki", "よく遊ぶ道から技を選んで、効果と必要なレベルを確認しよう。", "#5AAAFF", "", CH_ICONS["hiwaza"], "HIWAZA WIKI")
     return hero + f'''
 <section class="stratum s-deep wk">
   <div class="edge"></div>
@@ -2885,7 +2885,7 @@ def wiki_fish():
 <script src="assets/wiki.js" defer></script>'''
 
 
-WIKI_PAGES = [("wiki.html", "技 完全解説｜灯原", "技のすべて。10の道・130の技の効き目と要るLv・技の種・気力・待ち時間、奥義の試練、今日の務め、灯魚図鑑。", wiki_index())]
+WIKI_PAGES = [("wiki.html", "技 Wiki｜灯原", "技のすべて。10の道・130の技の効き目と要るLv・技の種・気力・待ち時間、奥義の試練、今日の務め、灯魚図鑑。", wiki_index())]
 WIKI_PAGES += [(f"wiki-{p['id']}.html", f"{p['name']}｜技 Wiki｜灯原", f"{p['name']}の13の技（{'・'.join(n['name'] for n in p['nodes'][:5])}…）の効き目、要るLv・技の種、技の木、育つこと、奥義の試練。", wiki_path(i))
                for i, p in enumerate(HW["paths"])]
 WIKI_PAGES += [("wiki-hiuo.html", "灯魚図鑑｜灯魚 Wiki｜灯原", f"灯魚{len(HW['fish'])}種の珍しさ・大きさ・水辺・手がかり。", wiki_fish())]
@@ -3114,7 +3114,7 @@ def akashi_index():
         items = "・".join(_E(_by[i]["name"]) for i in e["ids"] if i in _by)
         emk += f'<li style="--c:{col}"><span class="em-d dot">{nm}</span><b class="disp">{_E(e["name"])}</b><span class="mu">{_E(e["desc"])}</span><small>{items}</small><em>{" ・ ".join(rw)}</em></li>'
     tintl = "".join(f'<li style="--rgb:rgb({c[0]},{c[1]},{c[2]})"><i></i><b>{_E(n)}</b><span>{_E(h)}</span></li>' for n, c, h in tints)
-    hero = _ak_hero("実績 完全解説", f"灯原だけの進捗、{len(ds)}の実績。8つの章・5つの難度・10の位と、称号・灯りの色・足跡の手に入れ方。プラグインの定義からそのまま作りました。", "#F29BB8", "", CH_ICONS["akashi"], "AKASHI WIKI")
+    hero = _ak_hero("実績 Wiki", f"灯原だけの進捗、{len(ds)}の実績。8つの章・5つの難度・10の位と、称号・灯りの色・足跡の手に入れ方。プラグインの定義からそのまま作りました。", "#F29BB8", "", CH_ICONS["akashi"], "AKASHI WIKI")
     return hero + f'''
 <section class="stratum s-deep wk">
   <div class="edge"></div>
@@ -3181,7 +3181,7 @@ def akashi_index():
 <script src="assets/wiki.js" defer></script>'''
 
 
-AK_PAGES = [("akashi.html", "実績 完全解説｜灯原", f"実績{len(AK['defs'])}個のすべて。8つの章、難度と報酬（実績の点・経験値・かけら・称号・灯りの色・足跡）、段の道、10の位。秘められた実績は手がかりだけ。", akashi_index())]
+AK_PAGES = [("akashi.html", "実績 Wiki｜灯原", f"実績{len(AK['defs'])}個のすべて。8つの章、難度と報酬（実績の点・経験値・かけら・称号・灯りの色・足跡）、段の道、10の位。秘められた実績は手がかりだけ。", akashi_index())]
 AK_PAGES += [(f"akashi-{_AK_SLUG[i]}.html", f"{c['name']}｜実績 Wiki｜灯原", f"{c['name']}の{len(_ak_defs(i))}の実績。{c['desc'][0]}段の道、目標、報酬、秘められた実績の手がかり。", akashi_cat(i)) for i, c in enumerate(AK["cats"])]
 
 
