@@ -289,11 +289,11 @@ def render(c, anchors, labels, art, hw, lamp, recipe, wiki):
           <div class="lesson-world"><h2 class="disp">{title}<em>{focus}</em></h2>
             {f"<p>{lead}</p>" if lead else ""}<div class="lesson-scene">{scene}</div></div>
           <div class="lesson-tools">{tool}</div>
-          <a class="lesson-more" href="{wiki}#{anchor}"><span>Wiki</span>{labels[num-1]}を詳しく見る ›</a>
+          <a class="lesson-more" href="{wiki}#{anchor}"><span>くわしく</span>{labels[num-1]}を見る ›</a>
         </div>''')
     return f'''<div class="lesson" id="content" data-lesson="{key}" data-wiki="{wiki}">
       <div class="stars" aria-hidden="true"></div>
-      <div class="lesson-head"><a href="guide.html">‹ 遊び方</a><h1>{c["t"]}</h1><a href="wiki-guide.html">Wiki<span>で探す</span> ›</a></div>
+      <div class="lesson-head"><a href="guide.html">‹ 遊び方</a><h1>{c["t"]}</h1><a href="wiki-guide.html">くわしく<span>探す</span> ›</a></div>
       <nav class="lesson-tabs" aria-label="目的を選ぶ">{"".join(tabs)}</nav>
       {"".join(panels)}
     </div>'''
