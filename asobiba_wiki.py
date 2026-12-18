@@ -68,7 +68,7 @@ def render(art):
     data = json.dumps(GUIDE, ensure_ascii=False).replace('<', r'\u003c')
     return f'''<div id="content" class="aw">
       <a href="guide-asobiba.html">‹ 遊び場の遊び方</a>
-      <div class="aw-hero"><div><strong>遊び場 2.3　／　準備中</strong>
+      <div class="aw-hero"><div><strong>遊び場 2.4　／　準備中</strong>
       <h1>遊び場の<br>完全攻略Wiki</h1>
       <p>三つの目印から始めよう。どんな冒険にする？</p>
       <div class="aw-row"><a class="aw-btn" href="#start">まずは5分で作る</a><a class="aw-btn aw-alt" href="#ai">AIと一緒に考える ↓</a></div></div>
