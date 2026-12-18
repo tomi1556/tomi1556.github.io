@@ -24,7 +24,7 @@ GROUPS = {
         ('話す・釣る・買う', '#5AAAFF', '村人と話す 釣る 店で買う'),
     ],
     'effects': [
-        ('演出', '#F29BB8', '音を鳴らす 光を灯す 花火を咲かせる 時刻と天気 体の効果'),
+        ('演出', '#F29BB8', '音を鳴らす 光を灯す 花火を咲かせる 時刻と天気 体の効果 名札を消す・出す'),
         ('言葉', '#C9B8FF', 'せりふ 大きな文字'),
         ('道と扉', '#6FD39A', '扉を開く 地点へ飛ばす はね上げる 復帰地点 切り替える 信号を出す ブロックを変える 秒待つ 残り秒を設定'),
         ('敵とわな', '#FF8A7A', '敵を出す 番人を呼ぶ 体力を減らす'),
@@ -32,10 +32,10 @@ GROUPS = {
         ('数と記憶', '#5AAAFF', '組の得点 本人の得点 みんなの得点 数を足す 数を引く 数を決める くじを引く 記憶を足す もし…なら'),
     ],
 }
-ICON = {'通る': 'path', '範囲に入る': 'map', '乗って通る': 'flag', '信号が入る': 'bolt', '近くにいる間': 'clock', '調べる': 'eye', '品を渡す': 'gift', 'ブロックを置く': 'hammer', 'ブロックを壊す': 'pick', '食べる・飲む': 'heart', '作る・焼く': 'fire', '人にさわる': 'people', '敵を倒す': 'sword', '出した敵を全部倒す': 'shield', '矢を当てる': 'pin', '村人と話す': 'chat', '釣る': 'fish', '店で買う': 'coin', '音を鳴らす': 'bell', '光を灯す': 'lantern', '花火を咲かせる': 'star', '時刻と天気': 'sun', '体の効果': 'heart', 'せりふ': 'chat', '大きな文字': 'book', '扉を開く': 'house', '地点へ飛ばす': 'map', 'はね上げる': 'bolt', '復帰地点': 'pin', '切り替える': 'link', '信号を出す': 'bolt', 'ブロックを変える': 'hammer', '秒待つ': 'clock', '残り秒を設定': 'clock', '敵を出す': 'sword', '番人を呼ぶ': 'shield', '体力を減らす': 'warn', '本物の品を渡す': 'chest', '道具を貸す': 'gift', '道具を渡す': 'gift', '鍵を渡す': 'lock', '組の得点': 'trophy', '本人の得点': 'star', 'みんなの得点': 'people', '数を足す': 'one', '数を引く': 'one', '数を決める': 'pad', 'くじを引く': 'q', '記憶を足す': 'book', 'もし…なら': 'link'}
+ICON = {'通る': 'path', '範囲に入る': 'map', '乗って通る': 'flag', '信号が入る': 'bolt', '近くにいる間': 'clock', '調べる': 'eye', '品を渡す': 'gift', 'ブロックを置く': 'hammer', 'ブロックを壊す': 'pick', '食べる・飲む': 'heart', '作る・焼く': 'fire', '人にさわる': 'people', '敵を倒す': 'sword', '出した敵を全部倒す': 'shield', '矢を当てる': 'pin', '村人と話す': 'chat', '釣る': 'fish', '店で買う': 'coin', '音を鳴らす': 'bell', '光を灯す': 'lantern', '花火を咲かせる': 'star', '時刻と天気': 'sun', '体の効果': 'heart', 'せりふ': 'chat', '大きな文字': 'book', '扉を開く': 'house', '地点へ飛ばす': 'map', 'はね上げる': 'bolt', '復帰地点': 'pin', '切り替える': 'link', '信号を出す': 'bolt', 'ブロックを変える': 'hammer', '秒待つ': 'clock', '残り秒を設定': 'clock', '敵を出す': 'sword', '番人を呼ぶ': 'shield', '体力を減らす': 'warn', '本物の品を渡す': 'chest', '道具を貸す': 'gift', '道具を渡す': 'gift', '鍵を渡す': 'lock', '組の得点': 'trophy', '本人の得点': 'star', 'みんなの得点': 'people', '数を足す': 'one', '数を引く': 'one', '数を決める': 'pad', 'くじを引く': 'q', '記憶を足す': 'book', 'もし…なら': 'link', '名札を消す・出す': 'eye'}
 # 目的から探す入口：(行き先, 絵, 見出し, 説明)
 DOORS = [('start', 'star', 'まず5分で作る', '見本「星のくじ」で一作目'),
-         ('effects', 'chest', '仕掛けを探す', '何が起きる？ 32種を絵で'),
+         ('effects', 'chest', '仕掛けを探す', '何が起きる？ 33種を絵で'),
          ('trigger', 'eye', 'きっかけを選ぶ', 'いつ動く？ 18種'),
          ('recipes', 'book', 'まねして作る', '組み合わせのレシピ10'),
          ('plans', 'map', '作品の設計図', '物語・ホラー・戦い 6作'),
@@ -54,7 +54,7 @@ def check(plugin=None):
     for key, total in [('recipes', 10), ('plans', 6)]:
         if len(sections[key]) != total:
             raise ValueError(key)
-    for key, enum, count in [('trigger', 'Trigger', 18), ('effects', 'Effect', 32)]:
+    for key, enum, count in [('trigger', 'Trigger', 18), ('effects', 'Effect', 33)]:
         labels = re.findall(r'^- ([^｜\n]+)｜', '\n'.join(sections[key]), re.M)
         if len(set(labels)) != count or len(labels) != count:
             raise ValueError(key)
@@ -152,7 +152,7 @@ def doors_strip():
     doors = ''.join(f'<a class="aw-door" href="asobiba-wiki.html#{k}">{ic(icon, "var(--amber)")}<b>{t}</b><span>{d}</span></a>'
                     for k, icon, t, d in DOORS)
     return (f'<section class="aw aw-strip" aria-labelledby="aw-strip-h"><h2 id="aw-strip-h">作る人は、攻略Wikiへ</h2>'
-            f'<p class="aw-lead">きっかけ18 × 仕掛け32を絵で探せる。レシピと設計図もそのまま使える。</p>'
+            f'<p class="aw-lead">きっかけ18 × 仕掛け33を絵で探せる。レシピと設計図もそのまま使える。</p>'
             f'<nav class="aw-doors" aria-label="攻略Wikiを目的から開く">{doors}</nav></section>')
 
 
@@ -180,9 +180,9 @@ def render(art):
     data = json.dumps(GUIDE, ensure_ascii=False).replace('<', r'\u003c')
     return f'''<div id="content" class="aw">
       <a class="aw-back" href="guide-asobiba.html">‹ 遊び場の遊び方</a>
-      <header class="aw-hero"><div><strong class="aw-badge">遊び場 2.6　・　準備中</strong>
+      <header class="aw-hero"><div><strong class="aw-badge">遊び場 2.7　・　準備中</strong>
       <h1>遊び場の<br>完全攻略Wiki</h1>
-      <p class="aw-lead">きっかけ18 × 仕掛け32。組み合わせ次第で、宝探しも物語もボス戦も作れる。</p>
+      <p class="aw-lead">きっかけ18 × 仕掛け33。組み合わせ次第で、宝探しも物語もボス戦も作れる。</p>
       <form class="aw-find" id="lookup" role="search" hidden onsubmit="return false"><label class="aw-sr" for="q">Wiki内で検索</label>
       <input id="q" type="search" placeholder="鍵・扉・敵・花火…で探す" autocomplete="off"><button type="button" id="clear" hidden>消す</button></form>
       <div id="hits" role="status"></div></div>
