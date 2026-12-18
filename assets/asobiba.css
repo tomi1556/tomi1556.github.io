@@ -24,6 +24,7 @@
 .aw button,.aw .aw-btn{font-weight:800;line-height:1.5;text-decoration:none}
 .aw .aw-btn:not(.aw-alt){background:var(--amber);color:#121934;border-color:#ffd47d;box-shadow:0 4px #92501d}
 .aw button:hover,.aw-btn:hover{filter:brightness(1.15);border-color:var(--amber)}
+.aw button.done{background:var(--ok,#3f9a6b);border-color:#8fe0b4;color:#0b1a12}
 .aw input[type=search]{flex:1;min-width:160px}
 .aw #ai{background:linear-gradient(135deg,#1e3057,#121c39);border:1px solid #b58b50;padding:clamp(16px,3vw,32px);border-radius:14px}
 .aw-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}

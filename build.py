@@ -270,7 +270,8 @@ def page(file, title, desc, body, hero_min=""):
     plaza_css = f'<link rel="stylesheet" href="assets/plaza.css?v={_PLAZA_V}">' if plaza else ""
     extra_css = ""
     if file == "asobiba-wiki.html":
-        extra_css = '<link rel="stylesheet" href="assets/asobiba.css?v=1"><script defer src="assets/asobiba.js?v=1"></script>'
+        _aw = _hl.sha1(b"".join((pathlib.Path(__file__).parent / "assets" / n).read_bytes() for n in ("asobiba.css", "asobiba.js"))).hexdigest()[:8]
+        extra_css = f'<link rel="stylesheet" href="assets/asobiba.css?v={_aw}"><script defer src="assets/asobiba.js?v={_aw}"></script>'
     elif file == "guide.html":
         extra_css = f'<link rel="stylesheet" href="assets/guide.css?v={_GUIDE_V}">'
     elif file.startswith(("guide-", "wiki-guide")):
