@@ -2147,8 +2147,8 @@ def chapter_pages():
           <div>{topics}</div></article>''')
     # 催しの別冊。章番号や従来のリンク先はそのまま。
     wiki = "wiki-guide-asobiba.html"
-    anchors = ["visit", "make", "shrine"]
-    labels = ["参加の手順", "最初の一作", "神殿の仕掛け"]
+    anchors = ["visit", "make", "shrine", "money"]
+    labels = ["参加の手順", "最初の一作", "神殿の仕掛け", "種類と灯銭"]
     intro = guide_play.render({"id": "asobiba", "t": "遊び場"}, anchors, labels, island_art, HW, "", "", wiki)
     desc = "準備中。/asobu でみんなの遊び場を探す。宝探し、競走、物語を自分の灯りの中で作る手順。"
     pages.append(("guide-asobiba.html", "遊び場｜遊び方｜灯原", desc, intro))
@@ -2157,7 +2157,8 @@ def chapter_pages():
         <a class="book-name" href="{wiki}">{island_art("moyooshi", "book-art")}<h2>遊び場</h2></a>
         <div><a href="{wiki}#visit" data-words="仲間 協力 退出">参加の手順</a>
         <a href="{wiki}#make" data-words="灯台守の忘れ物 看板 試遊 公開">最初の一作</a>
-        <a href="{wiki}#shrine" data-words="星の神殿 番人 鍵 扉">神殿の仕掛け</a></div></article>''')
+        <a href="{wiki}#shrine" data-words="星の神殿 番人 鍵 扉">神殿の仕掛け</a>
+        <a href="{wiki}#money" data-words="競走 入場料 招待 お礼 手数料 灯銭 記録">種類と灯銭</a></div></article>''')
     groups = "".join(f'<button type="button" data-group="{i}" aria-pressed="false">{name}</button>'
                      for i, name in enumerate(["最初の夜", "技と装備", "収集と装飾", "里と暮らし", "冒険と遊び"]))
     index = f'''<div class="book-index" id="content">
@@ -2192,6 +2193,18 @@ def _asobiba_guide():
       <p class="lead">星の巫女に会ったら、月と星の石碑を調べて鍵を2本集めよう。夜に封印の扉を調べると鐘が鳴り、3秒後に番人が現れます。</p>
       <h3 class="vh3">番人の動きを読む</h3><p>扉から5歩以内で「続きを遊ぶ」→「番人に挑む」。矢は盾で防ぎ、大振りは横によけ、よろめいたら反撃。勝ったら「扉をくぐる」で泉へ進み、90秒以内に泉を調べます。</p>
       <h3 class="vh3">自分の冒険に変える</h3><p>作り手は地点の「動く条件」で夜や鍵の数を決め、「動きの順番」で音や待ち時間、番人、扉を一つの地点に12個まで並べられます。扉の行き先は48歩以内で、頭の上まで空いた安全な足場を用意しよう。</p></div></section>
+    <section class="stratum s-deep" id="money"><div class="wrap">
+      <h2 class="disp h2">4つの遊び方と、灯銭</h2>
+      <p class="lead">作るときに遊び方を選びます。どれも自分の灯籠の明かりの中に、32か所まで地点を置けます。</p>
+      {cards([("path", "#FFB347", "自由", "好きな順に。分かれ道と結末を選べる"),
+              ("flag", "#5AAAFF", "順番に", "決めた順に地点をめぐる"),
+              ("chest", "#6FD39A", "好きな順に全部", "印を全部集めてから終点へ"),
+              ("clock", "#F29BB8", "競走", "順番に走って最速を競う。上位10人が残る")], cols=4)}
+      <h3 class="vh3">競走の記録</h3><p>乗り物・空を飛ぶ・エリトラ・ほかの移動（作品の扉は除く）・倒れたときは、その回は「練習」になり記録に残りません。得点のある作品は最高点の上位10人が載ります。</p>
+      <h3 class="vh3">灯銭のやりとり</h3>
+      {stats([("coin", "#FFB347", "0〜1000", "銭", "入場料（主人は無料）"), ("trophy", "#6FD39A", "50", "銭", "主人が預ける初完走のお礼"), ("fire", "#9C8CFF", "5", "%", "人から人へ渡るときに消える")])}
+      <p>入場料は、退出・時間切れ・命切れ・完走のときは主人へ、休業や運営の停止のときは払った人へ戻ります。戻るときは手数料はかかりません。完走した人は、次の人の入場料を1人分「招待」として贈れます。使っていない招待とお礼は「その他」→「預けた灯銭」から取り戻せます。</p>
+      <p class="note warn"><b>有料の作品は一人で遊びます。</b> 仲間と遊べるのは無料の作品だけです。</p></div></section>
     <nav class="book-back"><a href="guide-asobiba.html">‹ 遊び場へ</a><a href="guide.html">遊び方の一覧へ ›</a></nav>'''
 
 
