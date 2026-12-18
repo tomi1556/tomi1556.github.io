@@ -139,7 +139,7 @@ def footer(compact=False):
 # 夜空の下に敷く景色の縁（ページごとに、立っている人とひとことが変わる）
 RIDGE = {
     "start.html": dict(seed=2, cast=[("hino", 9, True)], say=("hino", "最初の1基は、ここに置こう。")),
-    "guide.html": dict(seed=3, cast=[("hino", 7, True), ("yuki", 37, False)], say=("yuki", "18の章に、ぜんぶ書いたよ。")),
+    "guide.html": dict(seed=3, cast=[("hino", 7, True), ("yuki", 37, False)], say=("yuki", "好きな遊びを探してみてね。")),
     "events.html": dict(seed=4, cast=[("momo", 10, True), ("hino", 13, False), ("sora", 34, True)], say=("momo", "土曜の21時、広場でね！")),
     "rules.html": dict(seed=5, cast=[("shino", 9, True)], say=("shino", "人の灯りは、守るもの。")),
     "support.html": dict(seed=6, cast=[("yuki", 9, True), ("hino", 12, False)], say=("yuki", "名前は、ちゃんと残すからね。")),
@@ -2127,6 +2127,8 @@ def chapter_pages():
           {turn(k-1, "前の章")}{turn(k+1, "次の章")}</nav>'''
         brief = guide_play.render(c, anchors, labels, island_art, HW, f"assets/first-light.svg?v={_ART_V}",
                                   lantern_recipe() if key == "lantern" else "", wiki)
+        if key == "moyooshi":
+            brief += '<nav class="book-turn" aria-label="いつでも遊べる作品"><a href="guide-asobiba.html">' + island_art("lantern", "turn-art") + '<span><small>準備中</small>遊び場を作る ›</span></a></nav>'
         pages.append((guide, f"{name}｜遊び方｜灯原", c["desc"], brief + pager))
         bar = f'''<div class="book-bar" id="content">
           <div class="wrap"><a href="{guide}">‹ 遊び方に戻る</a>
@@ -2143,6 +2145,19 @@ def chapter_pages():
         rows.append(f'''<article data-group="{c['layer']}" data-words="{GUIDE_GOALS[key][0]}">
           <a class="book-name" href="{wiki}">{island_art(key, "book-art")}<h2>{name}</h2></a>
           <div>{topics}</div></article>''')
+    # 催しの別冊。章番号や従来のリンク先はそのまま。
+    wiki = "wiki-guide-asobiba.html"
+    anchors = ["visit", "make", "shrine"]
+    labels = ["参加の手順", "最初の一作", "神殿の仕掛け"]
+    intro = guide_play.render({"id": "asobiba", "t": "遊び場"}, anchors, labels, island_art, HW, "", "", wiki)
+    desc = "準備中。/asobu でみんなの遊び場を探す。宝探し、競走、物語を自分の灯りの中で作る手順。"
+    pages.append(("guide-asobiba.html", "遊び場｜遊び方｜灯原", desc, intro))
+    pages.append((wiki, "遊び場｜くわしい遊び方｜灯原", desc, _asobiba_guide()))
+    rows.append(f'''<article data-group="3" data-words="遊び場 準備中 asobiba asobu">
+        <a class="book-name" href="{wiki}">{island_art("moyooshi", "book-art")}<h2>遊び場</h2></a>
+        <div><a href="{wiki}#visit" data-words="仲間 協力 退出">参加の手順</a>
+        <a href="{wiki}#make" data-words="灯台守の忘れ物 看板 試遊 公開">最初の一作</a>
+        <a href="{wiki}#shrine" data-words="星の神殿 番人 鍵 扉">神殿の仕掛け</a></div></article>''')
     groups = "".join(f'<button type="button" data-group="{i}" aria-pressed="false">{name}</button>'
                      for i, name in enumerate(["最初の夜", "技と装備", "収集と装飾", "里と暮らし", "冒険と遊び"]))
     index = f'''<div class="book-index" id="content">
@@ -2154,6 +2169,30 @@ def chapter_pages():
       <div class="book-rows">{"".join(rows)}</div></div>'''
     pages.append(("wiki-guide.html", "くわしい遊び方｜灯原", "遊び方の詳細な手順・条件・数値を章や項目から探す。", index))
     return pages
+
+
+def _asobiba_guide():
+    return f'''<div class="book-bar" id="content"><div class="wrap"><a href="guide-asobiba.html">‹ 遊び場に戻る</a>
+      <h1>遊び場<span> くわしく</span></h1><a href="guide-moyooshi.html">催しへ ›</a></div></div>
+    <section class="stratum s-dusk" id="visit"><div class="wrap">
+      <h2 class="disp h2">誰かが作った冒険へ。</h2>
+      <p class="lead"><b>準備中</b>　遊び場は、作った人が留守でも遊べる散歩道や宝探し、競走、物語です。ここでは開始後の遊び方を紹介します。</p>
+      {steps([("flag","#FFB347","探す","/asobu → 近くを探す"),("path","#FFB347","入口へ歩く","作品の場所と参加条件を確認"),("people","#FFB347","遊ぶ","入口で始めて印を集める")])}
+      <h3 class="vh3">画面の見方</h3><p>灯原のパックを使うJava版では、6枚の絵から選びます。挑戦中は左上が「続きを遊ぶ」に替わり、「近くを探す」は「その他」から開けます。仲間からの招待やお気に入りも「その他」にあります。統合版のフォームやパックを使わない場合は、最初の画面から直接選べます。</p>
+      <h3 class="vh3">友達と遊ぶには？</h3><p>協力できる作品では、最初の印を取る前に「続きを遊ぶ」から「仲間を誘う」を選びます。友達が入口で /asobu を開き「仲間に加わる」を選ぶと、最大6人で印を集められます。</p>
+      <p class="note warn"><b>いつもの持ち物で遊びます。</b> 倒れたときの決まりも普段と同じです。ログアウト後は「続きを遊ぶ」で再開できますが、制限時間は進みます。/asobu leave で挑戦を終了します。代表がやめると全員終了し、帰りは徒歩です。</p></div></section>
+    <section class="stratum s-deep" id="make"><div class="wrap">
+      <h2 class="disp h2">最初の一作「灯台守の忘れ物」</h2>
+      <p class="lead">自分の灯籠で照らした場所に、小屋・橋・灯台を用意します。まずは小さな目印だけでも大丈夫。</p>
+      <h3 class="vh3">場所を決める</h3><p>入口で /asobu →「作る」→「灯台守の忘れ物」。絵の札では「灯台守」と表示されます。名前を付けたら作品番号を覚えよう。小屋に立って「自分の遊び場」（絵の札では「自分の作品」）から作品を開き、「作る・直す」→「浜辺の小屋」→「場所を足元へ」。橋と灯台でも同じように決めます。</p>
+      <h3 class="vh3">自分で歩いてから公開する</h3><p>入口から「お試し」を始め、小屋か橋で空の手でブロックを使います。灯台で手紙の行き先を選んだら、「作る・直す」→「この版を公開」。入口に看板を立てて1行目に「遊び場」、2行目に作品番号を数字だけで書くと、空の手で押して開けます。</p>
+      <p>公開後に遊んだ人には、選んだ結末の記念札が残ります。「来場帳」には、訪れた人からの感想が届きます。</p></div></section>
+    <section class="stratum s-dusk" id="shrine"><div class="wrap">
+      <h2 class="disp h2">「星の神殿」で仕掛けをつなぐ</h2>
+      <p class="lead">星の巫女に会ったら、月と星の石碑を調べて鍵を2本集めよう。夜に封印の扉を調べると鐘が鳴り、3秒後に番人が現れます。</p>
+      <h3 class="vh3">番人の動きを読む</h3><p>扉から5歩以内で「続きを遊ぶ」→「番人に挑む」。矢は盾で防ぎ、大振りは横によけ、よろめいたら反撃。勝ったら「扉をくぐる」で泉へ進み、90秒以内に泉を調べます。</p>
+      <h3 class="vh3">自分の冒険に変える</h3><p>作り手は地点の「動く条件」で夜や鍵の数を決め、「動きの順番」で音や待ち時間、番人、扉を一つの地点に12個まで並べられます。扉の行き先は48歩以内で、頭の上まで空いた安全な足場を用意しよう。</p></div></section>
+    <nav class="book-back"><a href="guide-asobiba.html">‹ 遊び場へ</a><a href="guide.html">遊び方の一覧へ ›</a></nav>'''
 
 
 def _guide_index():
@@ -2175,6 +2214,8 @@ def _guide_index():
             feature = f'<div class="isle-set">{_cover(i)}{shortcuts}</div>'
         pairs = "".join(_cover(i) for i in entries)
         paths += f'<section id="{anchor}" class="isle-group"><h3>{label}</h3>{feature}<div class="isle-pair">{pairs}</div></section>'
+        if anchor == "village":
+            paths += '<nav class="guide-refs" aria-label="催しの別冊">' + _way("guide-asobiba.html", "moyooshi", "遊び場を作る", "準備中 ・ 宝探しや物語を作ろう") + '</nav>'
         jumps += f'<a href="#{anchor}">{label}</a>'
     refs = [("wiki-guide", "lantern", "くわしい遊び方", "全章の手順・条件・数値"), ("wiki", "hiwaza", "技 Wiki", "効果・必要レベル"), ("akashi", "akashi", "実績 Wiki", "達成条件・報酬"),
             ("himon", "himon", "紋 Wiki", "効果・刻める道具"), ("hisato", "sato", "里 Wiki", "施設の素材・維持費"),
