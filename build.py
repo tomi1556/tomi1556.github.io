@@ -284,6 +284,9 @@ def page(file, title, desc, body, hero_min=""):
             extra_css += f'<link rel="stylesheet" href="assets/reader.css?v={_READER_V}"><script defer src="assets/reader.js?v={_READER_V}"></script>'
     elif is_top:
         extra_css = f'<link rel="stylesheet" href="assets/discover.css?v={_DISCOVER_V}">'
+    if file in ("guide-asobiba.html", "wiki-guide-asobiba.html"):
+        _aw = _hl.sha1((pathlib.Path(__file__).parent / "assets" / "asobiba.css").read_bytes()).hexdigest()[:8]
+        extra_css += f'<link rel="stylesheet" href="assets/asobiba.css?v={_aw}">'
     if plaza and file != "hiroba.html":
         body = body.replace('<h1 class="disp h1-sub">', '<a class="pl-back" href="hiroba.html">広場に戻る</a><h1 class="disp h1-sub">', 1)
     return f'''<!doctype html>
@@ -2158,8 +2161,9 @@ def chapter_pages():
     labels = ["参加の手順", "港の宝探し", "狐の手紙", "二人の花火", "最初の一作", "神殿の仕掛け", "種類と灯銭"]
     intro = guide_play.render({"id": "asobiba", "t": "遊び場"}, anchors, labels, island_art, HW, "", "", wiki)
     desc = "準備中。/asobu でみんなの遊び場を探す。宝探し、競走、物語を自分の灯りの中で作る手順。"
-    pages.append(("guide-asobiba.html", "遊び場｜遊び方｜灯原", desc, intro))
     import asobiba_wiki
+    intro += asobiba_wiki.doors_strip()
+    pages.append(("guide-asobiba.html", "遊び場｜遊び方｜灯原", desc, intro))
     pages.append(("asobiba-wiki.html", "遊び場2.5 完全攻略Wiki｜灯原", "仕掛け図鑑・本物の敵とダンジョン・レシピ10選・設計図6選。AI相談メーカーで冒険を一緒に考えよう。", asobiba_wiki.render(island_art)))
     pages.append((wiki, "遊び場｜くわしい遊び方｜灯原", desc, _asobiba_guide(anchors, labels)))
     rows.append(f'''<article data-group="3" data-words="遊び場 準備中 asobiba asobu">
@@ -2253,7 +2257,8 @@ def _asobiba_guide(anchors, labels):
       <p class="note warn"><b>有料の作品は一人で遊びます。</b> 仲間と遊べるのは無料の作品だけです。</p></div></section>
     '''
     reader, _ = _chapter_reader(body, anchors, labels, {"id": "moyooshi", "t": "遊び場", "c": "#FFB347"}, "別冊")
-    return bar + reader + '''<nav class="book-back"><a href="guide-asobiba.html">‹ 遊び場へ</a><a href="guide.html">遊び方の一覧へ ›</a></nav>'''
+    import asobiba_wiki
+    return bar + reader + asobiba_wiki.doors_strip() + '''<nav class="book-back"><a href="guide-asobiba.html">‹ 遊び場へ</a><a href="guide.html">遊び方の一覧へ ›</a></nav>'''
 
 
 def _guide_index():

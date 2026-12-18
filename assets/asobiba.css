@@ -1,48 +1,160 @@
-.aw{max-width:1100px;margin:auto;padding:100px 24px 80px;line-height:1.85;word-break:normal;overflow-wrap:anywhere;position:relative;color:var(--paper)}
+.aw{max-width:1180px;margin:auto;padding:96px 24px 80px;line-height:1.8;word-break:normal;overflow-wrap:anywhere;position:relative;color:var(--paper)}
 .aw [hidden]{display:none!important}
-.aw a,.aw button,.aw summary{font-weight:800}
-.aw-hero{display:flex;align-items:center;justify-content:space-between;padding:32px 0 40px;gap:16px;background:radial-gradient(ellipse at 78% 55%,#27397599,transparent 52%)}
-.aw-art{width:40%;height:auto;filter:drop-shadow(0 8px 28px #f2b54422)}
-.aw strong,.aw small,.aw b,.aw summary:hover,.aw details[open] summary{color:var(--amber-hi)}
-.aw h1,.aw h2{font-family:var(--disp);font-weight:400;color:#fff3d4;line-height:1.35;text-wrap:balance}
-.aw h1{font-size:clamp(34px,5vw,62px);margin:10px 0;text-shadow:0 4px #713e23}
-.aw-grid{display:grid;grid-template-columns:210px minmax(0,1fr);gap:40px;border-top:1px solid #6376a5;padding-top:28px}
-.aw nav{display:grid;position:sticky;top:90px;max-height:calc(100dvh - 120px);overflow:auto}
-.aw nav a{padding:7px 12px;border-left:2px solid #405277;color:#d8e7ff;text-decoration:none}
-.aw nav a:hover,.aw nav a:first-child{background:#242f50;color:var(--amber-hi);border-color:var(--amber)}
-.aw section{scroll-margin-top:90px;margin:36px 0}
-.aw h2{font-size:clamp(21px,3vw,28px);margin:0 0 16px}
-.aw small{font:20px var(--dot);margin-right:12px}
-.aw details{background:#142348;border:1px solid #344a78;border-radius:10px;margin:9px 0}
-.aw summary{cursor:pointer;padding:15px 18px;color:#eaf4ff}
-.aw ul{margin:0;padding:0 24px 16px 38px}
-.aw li{padding:6px 0}
+.aw-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.aw-back{color:#d8e7ff;font-weight:700;text-decoration:none}
+.aw-back:hover{color:var(--amber-hi)}
+.aw h1,.aw h2,.aw h3{font-family:var(--disp);font-weight:400;color:#fff3d4;line-height:1.35;text-wrap:balance;margin:0}
+
+/* 表紙 */
+.aw-hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);align-items:center;gap:24px;padding:24px 0 28px;background:radial-gradient(ellipse at 78% 55%,#27397599,transparent 55%)}
+.aw-art{width:100%;height:auto;filter:drop-shadow(0 8px 28px #f2b54422)}
+.aw-badge{display:inline-block;font:15px var(--dot);color:var(--on-amber);background:var(--amber);padding:2px 12px;border-radius:99px}
+.aw h1{font-size:clamp(34px,5vw,60px);margin:14px 0 10px;text-shadow:0 4px #713e23}
+.aw-lead{font-size:clamp(15px,1.6vw,18px);color:var(--mu-2);margin:0 0 20px}
+.aw-find{display:flex;gap:8px;position:relative}
+.aw-find::before{content:'';position:absolute;left:16px;top:50%;width:14px;height:14px;margin-top:-9px;border:2.5px solid var(--amber);border-radius:50%;pointer-events:none}
+.aw-find::after{content:'';position:absolute;left:30px;top:50%;width:8px;height:2.5px;margin-top:5px;background:var(--amber);transform:rotate(45deg);pointer-events:none}
+.aw-find input{flex:1;min-width:0;font:inherit;font-size:17px;color:var(--paper);background:#0a142ccc;border:1.5px solid #6382ad;border-radius:12px;padding:14px 16px 14px 46px;transition:border-color .15s,box-shadow .15s}
+.aw-find input:focus{outline:none;border-color:var(--amber);box-shadow:0 0 0 4px #f2b54433}
+.aw-find button{font:inherit;font-weight:800;color:var(--paper);background:#0a142c;border:1px solid #6382ad;border-radius:12px;padding:0 16px;cursor:pointer}
+#hits{min-height:1.6em;margin-top:8px;color:var(--amber-hi);font-weight:700}
+
+/* 目的から探す */
+.aw-doors{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin:0 0 36px}
+.aw-door{display:grid;grid-template-rows:auto auto 1fr;gap:4px;padding:16px 14px;border-radius:14px;text-decoration:none;background:linear-gradient(160deg,#1d2c55,#111c38);border:1px solid #344a78;color:var(--paper);transition:transform .18s cubic-bezier(.2,.8,.2,1),border-color .18s,box-shadow .18s}
+.aw-door .vi{width:34px;height:34px;margin-bottom:6px}
+.aw-door b{font-size:16px;color:#fff3d4}
+.aw-door span{font-size:13px;color:var(--mu-3);line-height:1.5}
+.aw-door:hover,.aw-door:focus-visible{transform:translateY(-3px);border-color:var(--amber);box-shadow:0 10px 28px #f2b54422}
+.aw-door:hover b{color:var(--amber-hi)}
+
+/* 目次と本文 */
+.aw-grid{display:grid;grid-template-columns:200px minmax(0,1fr);gap:40px;border-top:1px solid #405277;padding-top:28px}
+.aw-toc{display:grid;align-content:start;position:sticky;top:92px;max-height:calc(100dvh - 120px);overflow:auto}
+.aw-toc a{display:flex;gap:10px;align-items:baseline;padding:8px 12px;border-left:2px solid #34466b;color:#c8d6ef;text-decoration:none;font-weight:700;font-size:15px;transition:color .15s,background .15s,border-color .15s}
+.aw-toc small{font:13px var(--dot);color:var(--mu-4);min-width:1.6em}
+.aw-toc a:hover{color:#fff}
+.aw-toc a.on{background:#242f50;color:var(--amber-hi);border-color:var(--amber)}
+.aw-toc a.on small{color:var(--amber)}
+.aw-toc a.dim{opacity:.35}
+.aw-note{margin:0 0 8px;padding:12px 16px;border-radius:10px;background:#0d1834;border:1px dashed #405277;color:var(--mu-2);font-size:14px}
+.aw-sec{scroll-margin-top:92px;margin:44px 0}
+.aw-sec>h2{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 14px;font-size:clamp(22px,3vw,30px);margin:0 0 18px}
+.aw-sec>h2 small{font:20px var(--dot);color:var(--amber-hi)}
+.aw-sec>h2 span{font-family:var(--body);font-weight:700;font-size:15px;color:var(--mu-3)}
+.aw ul{margin:0;padding:0 0 0 20px}
+.aw li{padding:5px 0}
 .aw li::marker{color:var(--amber)}
+.aw li b,.aw-tip b{color:var(--amber-hi)}
+
+/* しぼりこみ */
+.aw-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.aw-chips button{--g:var(--amber);font:inherit;font-size:14px;font-weight:800;color:var(--paper);background:#0d1834;border:1px solid #3d5079;border-radius:99px;padding:6px 14px;cursor:pointer;display:inline-flex;gap:8px;align-items:center;transition:background .15s,border-color .15s,color .15s}
+.aw-chips button::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--g)}
+.aw-chips button[data-g=""]::before{display:none}
+.aw-chips i{font:12px var(--dot);font-style:normal;color:var(--mu-4)}
+.aw-chips button:hover{border-color:var(--g)}
+.aw-chips button[data-g="初級"]{--g:#6FD39A}.aw-chips button[data-g="上級"]{--g:#FF8A7A}
+.aw-chips button.on{background:var(--g);border-color:var(--g);color:var(--on-amber)}
+.aw-chips button.on::before{background:var(--on-amber)}
+.aw-chips button.on i{color:var(--on-amber)}
+
+/* 図鑑の札 */
+.aw-cat{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.aw-card{--g:var(--amber);display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;padding:14px 16px;border-radius:12px;background:#111d3d;border:1px solid #2c3d66;border-top:3px solid var(--g);animation:aw-in .28s both}
+.aw-ic{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;background:color-mix(in srgb,var(--g) 16%,transparent)}
+.aw-ic .vi{width:26px;height:26px}
+.aw-card h3{font-size:17px}
+.aw-card em{display:inline-block;font-style:normal;font-size:12px;font-weight:800;color:var(--g);margin:2px 0 4px}
+.aw-card p{margin:0;font-size:14px;line-height:1.7;color:var(--mu-2)}
+@keyframes aw-in{from{opacity:0;transform:translateY(6px)}}
+
+/* 読み物の札 */
+.aw-panels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.aw-panel,.aw-first{padding:18px 20px;border-radius:12px;background:#111d3d;border:1px solid #2c3d66}
+.aw-panel h3,.aw-first h3{font-size:18px;margin-bottom:10px}
+.aw-panel ul{font-size:15px}
+.aw-wide,.aw-first{grid-column:1/-1}
+.aw-tips{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px}
+.aw-tip{padding:12px 14px;border-radius:10px;background:#0b1530;border:1px solid #26365c}
+.aw-tip p{margin:4px 0 0;font-size:14px;line-height:1.7;color:var(--mu-2)}
+.aw-first{background:linear-gradient(135deg,#22325e,#121c39);border-color:#b58b50}
+.aw-first ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.aw-first li{display:grid;grid-template-columns:40px minmax(0,1fr);gap:14px;align-items:start;padding:0}
+.aw-first li span{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--amber);color:var(--on-amber);font:20px var(--dot)}
+.aw-first li p{margin:6px 0 0}
+
+/* レシピと設計図 */
+.aw-decks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+.aw-deal{--lv:var(--amber);border-radius:12px;background:#111d3d;border:1px solid #2c3d66;border-left:4px solid var(--lv);animation:aw-in .28s both}
+.aw-deal.lv1{--lv:#6FD39A}.aw-deal.lv3{--lv:#FF8A7A}
+.aw-deal summary{display:grid;grid-template-columns:48px minmax(0,1fr);gap:12px;padding:14px 16px;cursor:pointer;list-style:none}
+.aw-deal summary::-webkit-details-marker{display:none}
+.aw-num{font:26px var(--dot);color:var(--lv);line-height:1.2}
+.aw-num .vi{width:30px;height:30px}
+.aw-dt b{display:block;font-size:17px;color:#fff3d4}
+.aw-tags{display:flex;gap:6px;margin:4px 0}
+.aw-tags em{font-style:normal;font-size:12px;font-weight:800;padding:1px 9px;border-radius:99px;background:var(--lv);color:var(--on-amber)}
+.aw-tags em.g{background:#2a3b66;color:#d8e7ff}
+.aw-tease{display:block;font-size:13px;color:var(--mu-3)}
+.aw-deal[open] .aw-tease{display:none}
+.aw-deal summary:hover b{color:var(--amber-hi)}
+.aw-deal>ul{padding:0 18px 16px 80px;font-size:15px}
+.aw-deal[open]{grid-column:1/-1;border-color:#4a5f8f;border-left-color:var(--lv)}
+
+.aw-empty{padding:28px;text-align:center;border:1px dashed #405277;border-radius:12px;color:var(--mu-2)}
+mark.aw-hl{background:#f2b54455;color:inherit;border-radius:3px;padding:0 1px}
+
+/* AI 相談 */
 .aw-row{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:18px 0}
-.aw #lookup{margin-top:0}
-.aw input,.aw select,.aw textarea,.aw button,.aw-btn{font:inherit;color:inherit;background:#0a142c;padding:10px 14px;border:1px solid #6382ad;border-radius:8px;max-width:100%}
-.aw button,.aw .aw-btn{font-weight:800;line-height:1.5;text-decoration:none}
-.aw .aw-btn:not(.aw-alt){background:var(--amber);color:#121934;border-color:#ffd47d;box-shadow:0 4px #92501d}
-.aw button:hover,.aw-btn:hover{filter:brightness(1.15);border-color:var(--amber)}
-.aw button.done{background:var(--ok,#3f9a6b);border-color:#8fe0b4;color:#0b1a12}
-.aw input[type=search]{flex:1;min-width:160px}
+.aw #ai input,.aw select,.aw textarea,.aw #ai button,.aw-btn{font:inherit;color:inherit;background:#0a142c;padding:10px 14px;border:1px solid #6382ad;border-radius:8px;max-width:100%}
+.aw #ai button,.aw .aw-btn{font-weight:800;line-height:1.5;text-decoration:none;cursor:pointer}
+.aw .aw-btn{background:var(--amber);color:var(--on-amber);border-color:#ffd47d;box-shadow:0 4px #92501d}
+.aw #ai button:hover,.aw-btn:hover{filter:brightness(1.15);border-color:var(--amber)}
+.aw #ai button.done{background:var(--ok);border-color:#8fe0b4;color:#0b1a12}
 .aw #ai{background:linear-gradient(135deg,#1e3057,#121c39);border:1px solid #b58b50;padding:clamp(16px,3vw,32px);border-radius:14px}
+.aw #ai a{color:var(--amber-hi);font-weight:800}
 .aw-options{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .aw select,.aw textarea{display:block;width:100%;margin:5px 0 14px;resize:vertical}
-.aw fieldset{border:1px solid #536b95;margin:8px 0 18px;min-width:0}
+.aw fieldset{border:1px solid #536b95;margin:8px 0 18px;min-width:0;border-radius:8px}
 .aw fieldset label{display:inline-block;padding:6px 12px 6px 0;cursor:pointer}
 .aw input[type=checkbox]{accent-color:var(--amber);width:18px;height:18px;vertical-align:middle}
-.aw #feedback,.aw #hits{color:var(--amber-hi)}
-@media(max-width:760px){
-  .aw{padding:80px 16px}
-  .aw-grid{display:block;padding-top:14px}
-  .aw nav{position:static;max-height:none;grid-template-columns:1fr 1fr;margin-bottom:22px;font-size:14px}
-  .aw nav a{padding:7px}
-  .aw-art{position:absolute;right:0;top:18px;width:29%}
-  .aw-hero{position:relative;padding:16px 0 6px}
-  .aw h1{font-size:clamp(26px,7.9vw,44px)}
-  .aw .aw-btn{padding:11px 10px;font-size:14px}
-  .aw-row{gap:8px}
-  .aw select{padding:9px 4px}
-  .aw ul{padding:0 16px 12px 30px}
+.aw #feedback{color:var(--amber-hi)}
+.aw-top{position:fixed;right:18px;bottom:18px;z-index:40;width:46px;height:46px;display:grid;place-items:center;border-radius:50%;background:var(--amber);color:var(--on-amber);font-weight:900;font-size:20px;text-decoration:none;box-shadow:0 6px 18px #0008;opacity:0;pointer-events:none;transform:translateY(10px);transition:opacity .2s,transform .2s}
+.aw-top.show{opacity:1;pointer-events:auto;transform:none}
+.aw a:focus-visible,.aw button:focus-visible,.aw summary:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+
+.aw-strip{padding:36px 24px 8px}
+.aw-strip h2{font-size:clamp(22px,3vw,30px);margin-bottom:6px}
+
+@media(max-width:1000px){
+  .aw-doors{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
+@media(max-width:760px){
+  .aw{padding:80px 14px 70px}
+  .aw.aw-strip{padding:28px 14px 8px}
+  .aw-hero{grid-template-columns:1fr;padding:12px 0 18px;position:relative}
+  .aw-art{position:absolute;right:-6px;top:0;width:34%;opacity:.9}
+  .aw h1{font-size:clamp(28px,8.4vw,44px);margin-right:30%}
+  .aw-lead{margin-right:24%}
+  .aw-doors{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:20px}
+  .aw-door{padding:12px;grid-template-columns:30px minmax(0,1fr);grid-template-rows:auto auto;column-gap:10px}
+  .aw-door .vi{width:28px;height:28px;margin:0;grid-row:1/3}
+  .aw-door b{font-size:15px}
+  .aw-door span{font-size:12px}
+  .aw-grid{display:block;padding-top:0;border-top:0}
+  .aw-toc{position:sticky;top:var(--hdr-h,64px);z-index:30;display:flex;gap:6px;overflow-x:auto;max-height:none;margin:0 -14px;padding:8px 14px;background:#0a1226ee;-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);border-bottom:1px solid #2c3d66;scrollbar-width:none;transition:top .32s cubic-bezier(.2,.8,.2,1)}
+  body:has(.hdr.hide) .aw-toc{top:0}
+  .aw-toc::-webkit-scrollbar{display:none}
+  .aw-toc a{flex:none;border:1px solid #34466b;border-radius:99px;padding:5px 12px;font-size:13px}
+  .aw-toc a.on{border-color:var(--amber)}
+  .aw-sec{scroll-margin-top:130px;margin:34px 0}
+  .aw-panels,.aw-decks{grid-template-columns:1fr}
+  .aw-cat{grid-template-columns:1fr;gap:8px}
+  .aw-card{padding:12px}
+  .aw-deal>ul{padding:0 14px 14px 34px}
+  .aw-chips{flex-wrap:nowrap;overflow-x:auto;margin:0 -14px 12px;padding:0 14px 4px;scrollbar-width:none}
+  .aw-chips button{flex:none}
+  .aw select{padding:9px 4px}
+}
+@media(prefers-reduced-motion:reduce){.aw-card,.aw-deal{animation:none}.aw-door,.aw-top{transition:none}}

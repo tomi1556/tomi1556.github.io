@@ -1,38 +1,94 @@
 (() => {
   const byId = id => document.getElementById(id);
   const guide = JSON.parse(byId('aw-data').textContent);
-  const cards = [...document.querySelectorAll('.aw details')];
-  const search = byId('lookup').querySelector('input');
-  const expand = byId('expand');
   const normalize = s => s.normalize('NFKC').toLowerCase().trim();
-  const contents = cards.map(card => normalize(card.closest('section').querySelector('h2').textContent + ' ' + card.textContent));
-  function updateLabel() {
-    expand.textContent = cards.some(card => !card.hidden && !card.open) ? '全文を表示' : 'すべて閉じる';
-  }
-  function filter() {
-    const query = normalize(search.value);
-    cards.forEach((card, i) => {
-      card.hidden = !!query && !contents[i].includes(query);
-      card.open = query ? !card.hidden : i === 0;
+  const sections = [...document.querySelectorAll('.aw-book .aw-sec:not(#ai)')];
+  const units = [...document.querySelectorAll('.aw-card,.aw-deal,.aw-panel,.aw-first')];
+  const html = units.map(u => u.innerHTML);
+  const words = units.map(u => normalize(u.closest('section').querySelector('h2').textContent + ' ' + u.textContent));
+  const chipOf = u => u.closest('section').dataset.chip || '';
+  const search = byId('q');
+  const clear = byId('clear');
+  const toc = [...document.querySelectorAll('.aw-toc a')];
+  const escapeRe = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  // 見つけた言葉に印をつける（文字のところだけ。絵や札の作りは触らない）。
+  function mark(unit, query) {
+    const walker = document.createTreeWalker(unit, NodeFilter.SHOW_TEXT);
+    const re = new RegExp(escapeRe(query), 'gi');
+    const nodes = [];
+    while (walker.nextNode()) if (re.test(walker.currentNode.nodeValue)) nodes.push(walker.currentNode);
+    nodes.forEach(node => {
+      const span = document.createElement('span');
+      span.innerHTML = node.nodeValue.replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'})[c])
+        .replace(new RegExp(escapeRe(query.replace(/[&<>]/g, '')), 'gi'), m => '<mark class="aw-hl">' + m + '</mark>');
+      node.replaceWith(...span.childNodes);
     });
-    const visible = cards.filter(card => !card.hidden).length;
-    byId('hits').textContent = query ? visible + '件の項目が見つかりました' : '';
-    expand.disabled = !visible;
-    updateLabel();
+  }
+  function apply() {
+    const raw = search.value.trim();
+    const query = normalize(raw);
+    clear.hidden = !raw;
+    let total = 0;
+    units.forEach((unit, i) => {
+      unit.innerHTML = html[i];
+      const g = chipOf(unit);
+      const hit = (!query || words[i].includes(query)) && (query || !g || unit.dataset.g === g);
+      unit.hidden = !hit;
+      if (hit) total++;
+      if (unit.tagName === 'DETAILS') unit.open = !!query && hit;
+      if (query && hit) {
+        // 長い札は、見つけた行だけ残す。
+        unit.querySelectorAll(':scope>ul>li,.aw-tip,ol>li').forEach(row => {
+          if (unit.matches('.aw-deal') || words[i].indexOf(query) < 0) return;
+          row.hidden = !normalize(row.textContent).includes(query) && !normalize(unit.querySelector('h3').textContent).includes(query);
+        });
+        mark(unit, raw);
+      }
+    });
+    sections.forEach(section => {
+      const any = !!section.querySelector('.aw-card:not([hidden]),.aw-deal:not([hidden]),.aw-panel:not([hidden]),.aw-first:not([hidden])');
+      section.hidden = !!query && !any;
+      const chips = section.querySelector('.aw-chips');
+      if (chips) chips.hidden = !!query;
+      const link = toc.find(a => a.hash === '#' + section.id);
+      if (link) link.classList.toggle('dim', !!query && !any);
+    });
+    byId('hits').textContent = query ? total + '件　見つかりました' : '';
+    byId('empty').hidden = !query || total > 0;
   }
   byId('lookup').hidden = false;
-  search.addEventListener('input', filter);
-  cards.forEach(card => card.addEventListener('toggle', updateLabel));
-  expand.onclick = () => {
-    const open = cards.some(card => !card.hidden && !card.open);
-    cards.forEach(card => { if (!card.hidden) card.open = open; });
-    updateLabel();
-  };
-  document.querySelectorAll('.aw nav a').forEach(link => link.onclick = () => {
-    if (search.value) { search.value = ''; filter(); }
-    const first = byId(link.hash.slice(1)).querySelector('details');
-    if (first) first.open = true;
+  search.addEventListener('input', apply);
+  clear.onclick = () => { search.value = ''; apply(); search.focus(); };
+  document.querySelectorAll('.aw-chips').forEach(chips => {
+    chips.hidden = false;
+    chips.addEventListener('click', event => {
+      const button = event.target.closest('button');
+      if (!button) return;
+      chips.querySelectorAll('button').forEach(b => b.classList.toggle('on', b === button));
+      chips.closest('section').dataset.chip = button.dataset.g;
+      apply();
+    });
   });
+  // 目次や入口から飛ぶときは、しぼりこみを外して全部見せる。
+  document.querySelectorAll('.aw-toc a,.aw-door').forEach(link => link.addEventListener('click', () => {
+    if (search.value) { search.value = ''; apply(); }
+  }));
+  // いま読んでいる章を目次で光らせる（スマホは目次の帯をその章まで動かす）。
+  const seen = new Map();
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => seen.set(e.target.id, e.isIntersecting));
+    const current = [...document.querySelectorAll('.aw-sec')].find(s => seen.get(s.id));
+    if (!current) return;
+    toc.forEach(a => {
+      const on = a.hash === '#' + current.id;
+      if (on && !a.classList.contains('on') && a.parentElement.scrollWidth > a.parentElement.clientWidth)
+        a.parentElement.scrollTo({left: a.offsetLeft - 14, behavior: 'smooth'});
+      a.classList.toggle('on', on);
+    });
+  }, {rootMargin: '-30% 0px -60% 0px'});
+  document.querySelectorAll('.aw-sec').forEach(s => io.observe(s));
+  const top = document.querySelector('.aw-top');
+  addEventListener('scroll', () => top.classList.toggle('show', scrollY > 900), {passive: true});
 
   const maker = byId('maker');
   const prompt = byId('prompt');
