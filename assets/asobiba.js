@@ -68,20 +68,47 @@
   };
   document.querySelectorAll('.aw [data-aw-copy]').forEach(button => {
     button.hidden = false;
+    const label = button.innerHTML;
+    let timer;
+    // 押したことがボタンの上で分かるように（スマホでは下の知らせが画面の外になる）。
+    const show = (ok, message) => {
+      clearTimeout(timer);
+      button.classList.toggle('done', ok);
+      button.textContent = ok ? '✓ コピーしました' : '下の文章を選んでコピー';
+      feedback.textContent = message;
+      if (window.tomoToast) window.tomoToast(ok ? 'コピーしました' : '自動でコピーできませんでした', message);
+      timer = setTimeout(() => { button.classList.remove('done'); button.innerHTML = label; }, 2400);
+    };
+    const fallback = text => {
+      const area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      area.remove();
+      return ok;
+    };
     button.onclick = async () => {
       const spec = button.dataset.awCopy === 'guide';
       const text = spec ? guide : prompt.value;
+      const what = (spec ? '仕様をすべて' : 'お願い文を') + 'コピーしました。';
       manual.hidden = true;
+      let ok = false;
       try {
-        await navigator.clipboard.writeText(text);
-        feedback.textContent = (spec ? '仕様をすべて' : 'お願い文を') + 'コピーしました。';
-      } catch {
-        manual.hidden = false;
-        manual.value = text;
-        manual.focus();
-        manual.select();
-        feedback.textContent = '下の文章を全選択してコピーしてください。';
-      }
+        if (navigator.clipboard && navigator.clipboard.writeText) { await navigator.clipboard.writeText(text); ok = true; }
+      } catch (e) {}
+      if (!ok) ok = fallback(text);
+      if (ok) { show(true, what); return; }
+      manual.hidden = false;
+      manual.value = text;
+      manual.scrollIntoView({block: 'center'});
+      manual.focus();
+      manual.select();
+      show(false, '下の文章を全選択してコピーしてください。');
     };
   });
 })();
