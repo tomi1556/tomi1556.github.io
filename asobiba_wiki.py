@@ -180,7 +180,7 @@ def render(art):
     data = json.dumps(GUIDE, ensure_ascii=False).replace('<', r'\u003c')
     return f'''<div id="content" class="aw">
       <a class="aw-back" href="guide-asobiba.html">‹ 遊び場の遊び方</a>
-      <header class="aw-hero"><div><strong class="aw-badge">遊び場 2.7　・　準備中</strong>
+      <header class="aw-hero"><div><strong class="aw-badge">遊び場 2.8　・　準備中</strong>
       <h1>遊び場の<br>完全攻略Wiki</h1>
       <p class="aw-lead">きっかけ18 × 仕掛け33。組み合わせ次第で、宝探しも物語もボス戦も作れる。</p>
       <form class="aw-find" id="lookup" role="search" hidden onsubmit="return false"><label class="aw-sr" for="q">Wiki内で検索</label>
