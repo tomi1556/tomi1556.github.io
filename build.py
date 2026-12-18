@@ -2160,7 +2160,7 @@ def chapter_pages():
     desc = "準備中。/asobu でみんなの遊び場を探す。宝探し、競走、物語を自分の灯りの中で作る手順。"
     pages.append(("guide-asobiba.html", "遊び場｜遊び方｜灯原", desc, intro))
     import asobiba_wiki
-    pages.append(("asobiba-wiki.html", "遊び場2.1 完全攻略Wiki｜灯原", "仕掛け図鑑・本物の敵とダンジョン・レシピ10選・設計図6選。AI相談メーカーで冒険を一緒に考えよう。", asobiba_wiki.render(island_art)))
+    pages.append(("asobiba-wiki.html", "遊び場2.2 完全攻略Wiki｜灯原", "仕掛け図鑑・本物の敵とダンジョン・レシピ10選・設計図6選。AI相談メーカーで冒険を一緒に考えよう。", asobiba_wiki.render(island_art)))
     pages.append((wiki, "遊び場｜くわしい遊び方｜灯原", desc, _asobiba_guide(anchors, labels)))
     rows.append(f'''<article data-group="3" data-words="遊び場 準備中 asobiba asobu">
         <a class="book-name" href="{wiki}">{island_art("moyooshi", "book-art")}<h2>遊び場</h2></a>
@@ -2192,7 +2192,7 @@ def _asobiba_guide(anchors, labels):
     body = f'''<section class="stratum s-dusk" id="visit"><div class="wrap">
       <h2 class="disp h2">誰かが作った冒険へ。</h2>
       <p class="lead"><b>準備中</b>　遊び場は、作った人が留守でも遊べる散歩道や宝探し、競走、物語です。ここでは開始後の遊び方を紹介します。</p>
-      <p><a href="asobiba-wiki.html">遊び場2.1 完全攻略Wiki</a>　<a href="asobiba-wiki.html#ai">AI相談メーカー ›</a></p>
+      <p><a href="asobiba-wiki.html">遊び場2.2 完全攻略Wiki</a>　<a href="asobiba-wiki.html#ai">AI相談メーカー ›</a></p>
       {steps([("flag","#FFB347","探す","/asobu → 近くを探す"),("path","#FFB347","入口へ歩く","作品の場所と参加条件を確認"),("people","#FFB347","遊ぶ","入口で始めて印を集める")])}
       <h3 class="vh3">どれを作ってみたい？</h3>
       {cards([("chest", "#FFB347", "港の宝探し", "盗まれた積み荷を追う。倉庫の暗号はどこ？", "#treasure"),
