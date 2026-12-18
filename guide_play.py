@@ -302,9 +302,11 @@ def render(c, anchors, labels, art, hw, lamp, recipe, wiki):
           <div class="lesson-tools">{tool}</div>
           <a class="lesson-more" href="{wiki}#{anchor}"><span>くわしく</span>{labels[num-1]}を見る ›</a>
         </div>''')
+    more = ('<a href="asobiba-wiki.html">攻略Wiki ›</a>' if key == "asobiba" else
+            '<a href="wiki-guide.html">くわしく<span>探す</span> ›</a>')
     return f'''<div class="lesson" id="content" data-lesson="{key}" data-wiki="{wiki}">
       <div class="stars" aria-hidden="true"></div>
-      <div class="lesson-head"><a href="guide.html">‹ 遊び方</a><h1>{c["t"]}</h1><a href="wiki-guide.html">くわしく<span>探す</span> ›</a></div>
+      <div class="lesson-head"><a href="guide.html">‹ 遊び方</a><h1>{c["t"]}</h1>{more}</div>
       <nav class="lesson-tabs" aria-label="目的を選ぶ">{"".join(tabs)}</nav>
       {"".join(panels)}
     </div>'''

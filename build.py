@@ -269,7 +269,9 @@ def page(file, title, desc, body, hero_min=""):
     plaza = file in PLAZA_FILES
     plaza_css = f'<link rel="stylesheet" href="assets/plaza.css?v={_PLAZA_V}">' if plaza else ""
     extra_css = ""
-    if file == "guide.html":
+    if file == "asobiba-wiki.html":
+        extra_css = '<link rel="stylesheet" href="assets/asobiba.css?v=1"><script defer src="assets/asobiba.js?v=1"></script>'
+    elif file == "guide.html":
         extra_css = f'<link rel="stylesheet" href="assets/guide.css?v={_GUIDE_V}">'
     elif file.startswith(("guide-", "wiki-guide")):
         extra_css = f'<link rel="stylesheet" href="assets/guide-book.css?v={_BOOK_V}">'
@@ -2156,10 +2158,14 @@ def chapter_pages():
     intro = guide_play.render({"id": "asobiba", "t": "遊び場"}, anchors, labels, island_art, HW, "", "", wiki)
     desc = "準備中。/asobu でみんなの遊び場を探す。宝探し、競走、物語を自分の灯りの中で作る手順。"
     pages.append(("guide-asobiba.html", "遊び場｜遊び方｜灯原", desc, intro))
+    import asobiba_wiki
+    pages.append(("asobiba-wiki.html", "遊び場2.0 完全攻略Wiki｜灯原", "仕掛け図鑑・レシピ10選・設計図6選。AI相談メーカーで冒険を一緒に考えよう。", asobiba_wiki.render(island_art)))
     pages.append((wiki, "遊び場｜くわしい遊び方｜灯原", desc, _asobiba_guide(anchors, labels)))
     rows.append(f'''<article data-group="3" data-words="遊び場 準備中 asobiba asobu">
         <a class="book-name" href="{wiki}">{island_art("moyooshi", "book-art")}<h2>遊び場</h2></a>
-        <div><a href="{wiki}#visit" data-words="仲間 協力 退出">参加の手順</a>
+        <div><a href="asobiba-wiki.html" data-words="2.0 仕掛け レシピ 設計図">完全攻略Wiki</a>
+        <a href="asobiba-wiki.html#ai" data-words="AI 相談 ChatGPT">AI相談メーカー</a>
+        <a href="{wiki}#visit" data-words="仲間 協力 退出">参加の手順</a>
         <a href="{wiki}#treasure" data-words="宝探し 印 倉庫 暗号">港の宝探し</a>
         <a href="{wiki}#story" data-words="分かれ道 物語 二択 結末">狐の手紙</a>
         <a href="{wiki}#duo" data-words="協力 二人 花火 鐘">二人の花火</a>
@@ -2181,10 +2187,11 @@ def chapter_pages():
 
 def _asobiba_guide(anchors, labels):
     bar = f'''<div class="book-bar" id="content"><div class="wrap"><a href="guide-asobiba.html">‹ 遊び場に戻る</a>
-      <h1>遊び場<span> くわしく</span></h1><a href="guide-moyooshi.html">催しへ ›</a></div></div>'''
+      <h1>遊び場<span> くわしく</span></h1><a href="asobiba-wiki.html">攻略Wiki ›</a></div></div>'''
     body = f'''<section class="stratum s-dusk" id="visit"><div class="wrap">
       <h2 class="disp h2">誰かが作った冒険へ。</h2>
       <p class="lead"><b>準備中</b>　遊び場は、作った人が留守でも遊べる散歩道や宝探し、競走、物語です。ここでは開始後の遊び方を紹介します。</p>
+      <p><a href="asobiba-wiki.html">遊び場2.0 完全攻略Wiki</a>　<a href="asobiba-wiki.html#ai">AI相談メーカー ›</a></p>
       {steps([("flag","#FFB347","探す","/asobu → 近くを探す"),("path","#FFB347","入口へ歩く","作品の場所と参加条件を確認"),("people","#FFB347","遊ぶ","入口で始めて印を集める")])}
       <h3 class="vh3">どれを作ってみたい？</h3>
       {cards([("chest", "#FFB347", "港の宝探し", "盗まれた積み荷を追う。倉庫の暗号はどこ？", "#treasure"),
@@ -2208,8 +2215,8 @@ def _asobiba_guide(anchors, labels):
       {more("答え1　山の社に届ける", "<p>社の裏で子狐がしっぽを振った。「お母さんの字だ！」。帰り道、石段の両側に小さな火がともった。</p>")}
       {more("答え2　川の渡し場に届ける", "<p>舟守が笑った。「あの狐、まだ約束を覚えてたのか」。月の映る川へ、空っぽの舟が迎えに出た。</p>")}
       <h3 class="vh3">同じ入口から二つの結末を作る</h3>
-      <p>「作る」→「自由な物語」で始め、「足元を足す」で鳥居、社、渡し場を登録。三つとも「いつ」を「調べる」にします。</p>
-      <p><b>鳥居</b>の「問い・手がかり」に「手紙をどこに届ける？」と書き、「二つの答え」に「山の社」「川の渡し場」をこの順で入力。「正しい答え」は「どちらでも」にします。</p>
+      <p>「作る」→「自由な物語」→「白紙から」で始め、「足元を足す」で鳥居、社、渡し場を登録。三つとも「いつ」を「調べる」にします。</p>
+      <p><b>鳥居</b>を「地点と仕掛け」で選び、「こだわりの設定」の「問い・手がかり」に「手紙をどこに届ける？」と書き、「二つの答え」に「山の社」「川の渡し場」をこの順で入力。「正しい答え」は「どちらでも」にします。</p>
       <p><b>社と渡し場</b>の「先に必要な印」を鳥居にすると「前に選んだ答え」が現れます。社は答え1、渡し場は答え2。「ここで終わる」を両方「はい」にして、それぞれの「伝える言葉」に短い結末を書きます。</p>
       <p class="note">一度目は社へ、二度目は渡し場へ。公開した作品では、遊んだ人が「記念札」で結末を振り返れます。</p></div></section>
     <section class="stratum s-deep" id="duo"><div class="wrap">
@@ -2223,12 +2230,12 @@ def _asobiba_guide(anchors, labels):
     <section class="stratum s-deep" id="make"><div class="wrap">
       <h2 class="disp h2">最初の一作「灯台守の忘れ物」</h2>
       <p class="lead">自分の灯籠で照らした場所に、小屋・橋・灯台を用意します。まずは小さな目印だけでも大丈夫。</p>
-      <h3 class="vh3">場所を決める</h3><p>入口で /asobu →「作る」→「灯台守の忘れ物」。絵の札では「灯台守」と表示されます。名前を付けたら作品番号を覚えよう。小屋に立って「自分の遊び場」（絵の札では「自分の作品」）から作品を開き、「作る・直す」→「浜辺の小屋」→「場所を足元へ」。橋と灯台でも同じように決めます。</p>
+      <h3 class="vh3">場所を決める</h3><p>入口で /asobu →「作る」→「灯台守の忘れ物」。絵の札では「灯台守」と表示されます。名前を付けたら作品番号を覚えよう。小屋に立って「自分の遊び場」（絵の札では「自分の作品」）から作品を開き、「作る・直す」→「ここに置く ・ 浜辺の小屋」。橋と灯台でも同じように決めます。</p>
       <h3 class="vh3">自分で歩いてから公開する</h3><p>入口から「お試し」を始め、小屋か橋で空の手でブロックを使います。灯台で手紙の行き先を選んだら、「作る・直す」→「この版を公開」。入口に看板を立てて1行目に「遊び場」、2行目に作品番号を数字だけで書くと、空の手で押して開けます。</p>
       <p>公開後に遊んだ人には、選んだ結末の記念札が残ります。「来場帳」には、訪れた人からの感想が届きます。</p></div></section>
     <section class="stratum s-dusk" id="shrine"><div class="wrap">
       <h2 class="disp h2">「星の神殿」で仕掛けをつなぐ</h2>
-      <p class="lead">星の巫女に会ったら、月と星の石碑を調べて鍵を2本集めよう。夜に封印の扉を調べると鐘が鳴り、3秒後に番人が現れます。</p>
+      <p class="lead">「作る」→「見本を選ぶ」→「星の神殿」。星の巫女に会ったら、月と星の石碑を調べて鍵を2本集めよう。夜に封印の扉を調べると鐘が鳴り、3秒後に番人が現れます。</p>
       <h3 class="vh3">番人の動きを読む</h3><p>扉から5歩以内で「続きを遊ぶ」→「番人に挑む」。矢は盾で防ぎ、大振りは横によけ、よろめいたら反撃。勝ったら「扉をくぐる」で泉へ進み、90秒以内に泉を調べます。</p>
       <h3 class="vh3">自分の冒険に変える</h3><p>作り手は地点の「動く条件」で夜や鍵の数を決め、「動きの順番」で音や待ち時間、番人、扉を一つの地点に12個まで並べられます。扉の行き先は48歩以内で、頭の上まで空いた安全な足場を用意しよう。</p></div></section>
     <section class="stratum s-deep" id="money"><div class="wrap">
