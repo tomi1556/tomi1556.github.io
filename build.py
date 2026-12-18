@@ -1995,7 +1995,11 @@ def chapter_contents(k, body):
     if len(anchors) == 1:
         body = _topic_sections(body, c["id"])
         anchors = _re.findall(pattern, body)
-    items = list(zip(anchors, GUIDE_SECTIONS[c["id"]].split(), strict=True))
+    return _chapter_reader(body, anchors, GUIDE_SECTIONS[c["id"]].split(), c, f"第{k+1}章")
+
+
+def _chapter_reader(body, anchors, labels, c, chapter):
+    items = list(zip(anchors, labels, strict=True))
     links = "".join(f'<a href="#{key}"><span aria-hidden="true">{i:02d}</span>{name}</a>'
                     for i, (key, name) in enumerate(items, 1))
     options = "".join(f'<option value="{key}">{i:02d}　{name}</option>'
@@ -2011,7 +2015,7 @@ def chapter_contents(k, body):
         raise ValueError(f'{c["id"]}: 項目と見出しの数が一致しません')
     return f'''<div class="chapter-reader" id="chapter-notes" style="--accent:{c["c"]};--blocks:{len(anchors)}">
     <div class="wiki-nav"><nav class="wrap" aria-label="この章の目次">
-      <div class="read-title">{island_art(c["id"], "read-art")}<span>第{k+1}章<b>{c["t"]}</b></span></div>
+      <div class="read-title">{island_art(c["id"], "read-art")}<span>{chapter}<b>{c["t"]}</b></span></div>
       <div class="topics-links">{links}</div>
       <select aria-label="項目を選ぶ" hidden>{options}</select>
       <button class="read-mode" type="button" aria-pressed="false" hidden>全文を表示</button>
@@ -2147,15 +2151,18 @@ def chapter_pages():
           <div>{topics}</div></article>''')
     # 催しの別冊。章番号や従来のリンク先はそのまま。
     wiki = "wiki-guide-asobiba.html"
-    anchors = ["visit", "make", "shrine", "money"]
-    labels = ["参加の手順", "最初の一作", "神殿の仕掛け", "種類と灯銭"]
+    anchors = ["visit", "treasure", "story", "duo", "make", "shrine", "money"]
+    labels = ["参加の手順", "港の宝探し", "狐の手紙", "二人の花火", "最初の一作", "神殿の仕掛け", "種類と灯銭"]
     intro = guide_play.render({"id": "asobiba", "t": "遊び場"}, anchors, labels, island_art, HW, "", "", wiki)
     desc = "準備中。/asobu でみんなの遊び場を探す。宝探し、競走、物語を自分の灯りの中で作る手順。"
     pages.append(("guide-asobiba.html", "遊び場｜遊び方｜灯原", desc, intro))
-    pages.append((wiki, "遊び場｜くわしい遊び方｜灯原", desc, _asobiba_guide()))
+    pages.append((wiki, "遊び場｜くわしい遊び方｜灯原", desc, _asobiba_guide(anchors, labels)))
     rows.append(f'''<article data-group="3" data-words="遊び場 準備中 asobiba asobu">
         <a class="book-name" href="{wiki}">{island_art("moyooshi", "book-art")}<h2>遊び場</h2></a>
         <div><a href="{wiki}#visit" data-words="仲間 協力 退出">参加の手順</a>
+        <a href="{wiki}#treasure" data-words="宝探し 印 倉庫 暗号">港の宝探し</a>
+        <a href="{wiki}#story" data-words="分かれ道 物語 二択 結末">狐の手紙</a>
+        <a href="{wiki}#duo" data-words="協力 二人 花火 鐘">二人の花火</a>
         <a href="{wiki}#make" data-words="灯台守の忘れ物 看板 試遊 公開">最初の一作</a>
         <a href="{wiki}#shrine" data-words="星の神殿 番人 鍵 扉">神殿の仕掛け</a>
         <a href="{wiki}#money" data-words="競走 入場料 招待 お礼 手数料 灯銭 記録">種類と灯銭</a></div></article>''')
@@ -2172,16 +2179,47 @@ def chapter_pages():
     return pages
 
 
-def _asobiba_guide():
-    return f'''<div class="book-bar" id="content"><div class="wrap"><a href="guide-asobiba.html">‹ 遊び場に戻る</a>
-      <h1>遊び場<span> くわしく</span></h1><a href="guide-moyooshi.html">催しへ ›</a></div></div>
-    <section class="stratum s-dusk" id="visit"><div class="wrap">
+def _asobiba_guide(anchors, labels):
+    bar = f'''<div class="book-bar" id="content"><div class="wrap"><a href="guide-asobiba.html">‹ 遊び場に戻る</a>
+      <h1>遊び場<span> くわしく</span></h1><a href="guide-moyooshi.html">催しへ ›</a></div></div>'''
+    body = f'''<section class="stratum s-dusk" id="visit"><div class="wrap">
       <h2 class="disp h2">誰かが作った冒険へ。</h2>
       <p class="lead"><b>準備中</b>　遊び場は、作った人が留守でも遊べる散歩道や宝探し、競走、物語です。ここでは開始後の遊び方を紹介します。</p>
       {steps([("flag","#FFB347","探す","/asobu → 近くを探す"),("path","#FFB347","入口へ歩く","作品の場所と参加条件を確認"),("people","#FFB347","遊ぶ","入口で始めて印を集める")])}
+      <h3 class="vh3">どれを作ってみたい？</h3>
+      {cards([("chest", "#FFB347", "港の宝探し", "盗まれた積み荷を追う。倉庫の暗号はどこ？", "#treasure"),
+              ("path", "#6FD39A", "狐の手紙", "一通の手紙。届ける相手で結末が変わる。", "#story"),
+              ("people", "#5AAAFF", "二人の花火", "友達と丘に並ぶと、鐘が鳴って夜空に花が咲く。", "#duo")])}
       <h3 class="vh3">画面の見方</h3><p>灯原のパックを使うJava版では、6枚の絵から選びます。挑戦中は左上が「続きを遊ぶ」に替わり、「近くを探す」は「その他」から開けます。仲間からの招待やお気に入りも「その他」にあります。統合版のフォームやパックを使わない場合は、最初の画面から直接選べます。</p>
       <h3 class="vh3">友達と遊ぶには？</h3><p>協力できる作品では、最初の印を取る前に「続きを遊ぶ」から「仲間を誘う」を選びます。友達が入口で /asobu を開き「仲間に加わる」を選ぶと、最大6人で印を集められます。</p>
       <p class="note warn"><b>いつもの持ち物で遊びます。</b> 倒れたときの決まりも普段と同じです。ログアウト後は「続きを遊ぶ」で再開できますが、制限時間は進みます。/asobu leave で挑戦を終了します。代表がやめると全員終了し、帰りは徒歩です。</p></div></section>
+    <section class="stratum s-deep" id="treasure"><div class="wrap">
+      <h2 class="disp h2">消えた積み荷を探せ！</h2>
+      <p class="lead">「犯人は赤い屋根の下に荷物を隠した」。港には赤い屋根が三つ。船と魚屋に残された言葉をつなぐと、正しい倉庫が分かります。</p>
+      {steps([("flag","#5AAAFF","船着き場","「目印は、白い」の印を発見"),("fish","#6FD39A","魚屋","「猫の旗だ」の印を発見"),("chest","#FFB347","倉庫","白い猫の旗の下を調べて完走！")])}
+      <h3 class="vh3">港がなくても、家が三軒あれば作れる</h3>
+      <p>自分の灯りの中で入口に立ち、/asobu →「作る」→「宝探し」。各地点で /asobu と作品番号を入力します。番号が12なら <b>/asobu 12</b>。「作る・直す」→「足元を足す」で船着き場、魚屋、正解の倉庫の順に登録しましょう。</p>
+      <p>各地点の「いつ」は「調べる」。船着き場と魚屋の「伝える言葉」に上の手がかりを入れ、倉庫に「積み荷を取り戻した！」と入れます。旗は看板に絵や名前を書いても大丈夫。</p>
+      <h3 class="vh3">逆回りでも解けるかな？</h3><p>入口で「お試し」を選び、空の手で近くのブロックを使います。最初の二つはどちらが先でも大丈夫。印が一つのうちは倉庫で完走できないことも試そう。完走したら「作る・直す」→「この版を公開」。</p>
+      </div></section>
+    <section class="stratum s-dusk" id="story"><div class="wrap">
+      <h2 class="disp h2">狐の手紙、誰に届ける？</h2>
+      <p class="lead">鳥居の下に、宛名のない手紙が一通。「月が昇るころ、いつもの場所で」。届け先を一つ選んで、結末をのぞいてみよう。</p>
+      {more("答え1　山の社に届ける", "<p>社の裏で子狐がしっぽを振った。「お母さんの字だ！」。帰り道、石段の両側に小さな火がともった。</p>")}
+      {more("答え2　川の渡し場に届ける", "<p>舟守が笑った。「あの狐、まだ約束を覚えてたのか」。月の映る川へ、空っぽの舟が迎えに出た。</p>")}
+      <h3 class="vh3">同じ入口から二つの結末を作る</h3>
+      <p>「作る」→「自由な物語」で始め、「足元を足す」で鳥居、社、渡し場を登録。三つとも「いつ」を「調べる」にします。</p>
+      <p><b>鳥居</b>の「問い・手がかり」に「手紙をどこに届ける？」と書き、「二つの答え」に「山の社」「川の渡し場」をこの順で入力。「正しい答え」は「どちらでも」にします。</p>
+      <p><b>社と渡し場</b>の「先に必要な印」を鳥居にすると「前に選んだ答え」が現れます。社は答え1、渡し場は答え2。「ここで終わる」を両方「はい」にして、それぞれの「伝える言葉」に短い結末を書きます。</p>
+      <p class="note">一度目は社へ、二度目は渡し場へ。公開した作品では、遊んだ人が「記念札」で結末を振り返れます。</p></div></section>
+    <section class="stratum s-deep" id="duo"><div class="wrap">
+      <h2 class="disp h2">二人で咲かせる丘の花火</h2>
+      <p class="lead">丘の上に「友達が来るまで鳴らせない鐘」を置こう。二人がそろって鐘のそばを調べると、ひと鳴り。三つ数えたところで花火が咲きます。</p>
+      <h3 class="vh3">丘の上で仕掛けを作る</h3>
+      <p>「作る」→「宝探し」を選び、入場料は0銭、初完走のお礼は預けずに。丘の鐘、帰り道の門の順に「足元を足す」で登録し、どちらも「いつ」は「調べる」にします。</p>
+      <p>鐘の「動く条件」→「一緒に立つ」を2人に。「動きの順番」→「次の動き」から、次の三つを順番に足します。</p>
+      {steps([("people","#FFB347","音を鳴らす","1を選んで鐘の音に"),("clock","#5AAAFF","秒待つ","3秒にして空を見上げる間を作る"),("fire","#F29BB8","花火を咲かせる","仲間にだけ見える光の花火")])}
+      <h3 class="vh3">友達と遊ぶときは</h3><p>入口で始め、最初の印を取る前に「続きを遊ぶ」→「仲間を誘う」。友達が加わったら、二人とも鐘から5歩以内に立ち、一人が調べます。花火を見たら帰り道の門を調べて完走。鐘を誕生日のケーキに替えれば、お祝いにも使えます。</p></div></section>
     <section class="stratum s-deep" id="make"><div class="wrap">
       <h2 class="disp h2">最初の一作「灯台守の忘れ物」</h2>
       <p class="lead">自分の灯籠で照らした場所に、小屋・橋・灯台を用意します。まずは小さな目印だけでも大丈夫。</p>
@@ -2205,7 +2243,9 @@ def _asobiba_guide():
       {stats([("coin", "#FFB347", "0〜1000", "銭", "入場料（主人は無料）"), ("trophy", "#6FD39A", "50", "銭", "主人が預ける初完走のお礼"), ("fire", "#9C8CFF", "5", "%", "人から人へ渡るときに消える")])}
       <p>入場料は、退出・時間切れ・命切れ・完走のときは主人へ、休業や運営の停止のときは払った人へ戻ります。戻るときは手数料はかかりません。完走した人は、次の人の入場料を1人分「招待」として贈れます。使っていない招待とお礼は「その他」→「預けた灯銭」から取り戻せます。</p>
       <p class="note warn"><b>有料の作品は一人で遊びます。</b> 仲間と遊べるのは無料の作品だけです。</p></div></section>
-    <nav class="book-back"><a href="guide-asobiba.html">‹ 遊び場へ</a><a href="guide.html">遊び方の一覧へ ›</a></nav>'''
+    '''
+    reader, _ = _chapter_reader(body, anchors, labels, {"id": "moyooshi", "t": "遊び場", "c": "#FFB347"}, "別冊")
+    return bar + reader + '''<nav class="book-back"><a href="guide-asobiba.html">‹ 遊び場へ</a><a href="guide.html">遊び方の一覧へ ›</a></nav>'''
 
 
 def _guide_index():

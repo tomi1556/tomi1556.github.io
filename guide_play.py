@@ -5,8 +5,8 @@ from html import escape
 LESSONS = {
     "asobiba": [
         ("遊びに行く", "みんなの遊び場を", "/asobu で探す", "準備中。始まったら「近くを探す」で作品を選び、入口まで歩こう。", 1, "moyooshi"),
-        ("作ってみる", "小屋と橋と灯台で", "物語を作ろう", "自分の灯籠の明かりの中で「作る」から「灯台守の忘れ物」を選ぼう。", 2, "lantern"),
-        ("仕掛けを作る", "鍵を集めて", "夜の扉を開く", "「星の神殿」では二つの石碑を巡り、夜に扉を調べると番人が現れます。", 3, "deep")],
+        ("作ってみる", "小屋と橋と灯台で", "物語を作ろう", "自分の灯籠の明かりの中で「作る」から「灯台守の忘れ物」を選ぼう。", 5, "lantern"),
+        ("仕掛けを作る", "鍵を集めて", "夜の扉を開く", "「星の神殿」では二つの石碑を巡り、夜に扉を調べると番人が現れます。", 6, "deep")],
     "lantern": [
         ("1基目を置く", "最初の灯籠は", "拠点の真ん中に", "もらった3基のうち1基で、半径10ブロックを守れます。", 1, "lantern"),
         ("道をつなぐ", "次の灯籠は", "16ブロック以内に", "近くの灯籠と自動でつながり、光の道の上を速く走れます。", 1, "lantern"),
@@ -293,6 +293,9 @@ def render(c, anchors, labels, art, hw, lamp, recipe, wiki):
             scene = art("sato", "lesson-art") + scene
         if note:
             tool = f'<aside class="field-note"><h3>{note[0]}</h3><p>{note[1]}</p></aside>'
+        if key == "asobiba":
+            example, name = [("treasure", "港の宝探し"), ("story", "狐の手紙"), ("duo", "二人の花火")][i]
+            tool += f'<a class="map-jump" href="{wiki}#{example}">作例　{name} ›</a>'
         panels.append(f'''<div id="lesson-{i}" class="lesson-panel" {"" if first else "hidden"}>
           <div class="lesson-world"><h2 class="disp">{title}<em>{focus}</em></h2>
             {f"<p>{lead}</p>" if lead else ""}<div class="lesson-scene">{scene}</div></div>
