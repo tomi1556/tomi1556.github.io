@@ -1039,7 +1039,7 @@
   // ───────── みんなの案 ─────────
   function renderIdeas() {
     var box = $('.ik-ideas');
-    if (box.contains(document.activeElement) && document.activeElement.tagName === 'INPUT') return; // 書いている途中は描きなおさない
+    if (box.contains(document.activeElement) && /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName)) return; // 書いている途中は描きなおさない
     box.textContent = '';
     var list = S.ideas.slice();
     if (isort === 'official') list = list.filter(function (i) { return i.official; });
@@ -1074,12 +1074,21 @@
       if (it.hidden) h.appendChild(el('span', 'ik-tag mute', '隠されています'));
       w.appendChild(h);
       if (it.body) w.appendChild(el('p', 'b', it.body));
+      if (it.reply) {
+        var rp = el('aside', 'ik-reply'), rt = el('b', null, '運営からの返事');
+        rt.prepend(svg(ICON.lantern));
+        rp.appendChild(rt);
+        if (it.replyAt) rp.appendChild(el('small', null, ago(it.replyAt)));
+        rp.appendChild(el('p', null, it.reply));
+        w.appendChild(rp);
+      }
       var m = el('div', 'ik-meta');
       m.appendChild(avatar(it.by, true));
       m.appendChild(el('span', null, who(it.by) + ' ・ ' + ago(it.at)));
       if (S.me && S.me.admin) m.appendChild(opButtons([
         [it.hidden ? '戻す' : '隠す', function () { act('/api/hide', { kind: 'idea', id: it.id, hidden: !it.hidden }, load); }],
         [it.official ? '公式を外す' : '公式にする', function () { act('/api/official', { idea: it.id, on: !it.official }, load); }],
+        [it.reply ? '返事を直す' : '返事を書く', function () { ideaReplyBox(w, it); }],
       ]));
       if (it.mineOwn && !it.official && !it.withdrawn) {
         var wd = el('button', 'ik-wd', '取り下げる');
@@ -1096,6 +1105,37 @@
       box.appendChild(c);
     });
     if (fresh) setTimeout(function () { fresh = 0; }, 3000);
+  }
+
+  // 運営だけ：案への返事（公式でなくても書ける。書いた人に Discord で知らせが届く）
+  function ideaReplyBox(w, it) {
+    var old = w.querySelector('.ik-replyform');
+    if (old) { old.remove(); return; }
+    var fm = el('form', 'ik-replyform');
+    var ta = el('textarea'); ta.maxLength = 200; ta.rows = 2; ta.value = it.reply || '';
+    ta.id = 'idea-reply-' + it.id;
+    var title = el('label', null, '運営からの返事（書いた人に知らせが届きます）');
+    title.htmlFor = ta.id;
+    ta.placeholder = '例：すてきな案です！ 次の入れかえで入れられるか考えています';
+    fm.append(title, ta);
+    var row = el('div', 'ik-replyrow');
+    var go = el('button', 'ik-go sm', '返事を保存'); go.type = 'submit'; row.appendChild(go);
+    if (it.reply) {
+      var del = el('button', 'ik-ghost sm', '返事を消す'); del.type = 'button';
+      del.onclick = function () { if (!confirm('この案への運営の返事を消しますか？')) return; act('/api/idea/answer', { idea: it.id, reply: '', clear: true }, load); };
+      row.appendChild(del);
+    }
+    fm.appendChild(row);
+    fm.onsubmit = function (e) {
+      e.preventDefault();
+      go.disabled = true;
+      api('/api/idea/answer', { idea: it.id, reply: ta.value })
+        .then(function () { toast('返事しました。'); load(); })
+        .catch(function (er) { toast(er.message, true); go.disabled = false; });
+    };
+    w.appendChild(fm);
+    ta.focus({preventScroll:true});
+    fm.scrollIntoView({block:'nearest'});
   }
 
   /** 案の番号の場所へ（Discord の知らせ・チャンネルの札から）。見つからなければ、みんなの案の頭へ。 */
