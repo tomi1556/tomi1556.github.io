@@ -10,7 +10,7 @@
   if (q.get('api') && /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(q.get('api'))) API = q.get('api'); // 手元で試すときだけ
   var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
   var KEY = 'iken_token';
-  var STAGE = { think: '考え中', make: '作っている', done: '入った' };
+  var STAGE = { think: '考え中', make: '作っている', ready: 'できた', done: '入った' };
   var KIND = { good: 'よい所', bad: '困った所', wish: 'こうしてほしい' };
 
   // ───────── ログインから戻ったとき ─────────
