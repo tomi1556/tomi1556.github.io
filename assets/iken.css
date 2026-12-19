@@ -603,3 +603,42 @@ textarea.ik-in{resize:vertical;min-height:110px;line-height:1.75}
 .ik-track li.now i{background:var(--c);border-color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent),0 0 16px var(--c)}
 .ik-track-d{margin:8px 0 0;font-size:13px;color:var(--mu)}
 @media (prefers-reduced-motion:reduce){.ik-track-bar i{animation:none}}
+
+/* ───── 採用された案（公式）：光の縁・印・火の粉 ───── */
+.ik-idea.off{isolation:isolate;border-color:rgba(242,181,68,.45);
+  background:radial-gradient(600px 200px at 0% 0%,rgba(242,181,68,.16),transparent 70%),radial-gradient(400px 160px at 100% 100%,rgba(125,182,255,.1),transparent 70%),linear-gradient(155deg,rgba(40,30,14,.78),var(--ik-card) 62%);
+  box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 34px rgba(242,181,68,.12),inset 0 1px 0 rgba(255,230,170,.18)}
+.ik-idea.off:hover{border-color:rgba(255,217,138,.7);box-shadow:0 18px 50px rgba(0,0,0,.35),0 0 50px rgba(242,181,68,.22),inset 0 1px 0 rgba(255,230,170,.25)}
+.ik-adopt-ring{position:absolute;inset:0;z-index:3;border-radius:inherit;padding:1.5px;pointer-events:none;
+  background:conic-gradient(from var(--ik-ca),transparent 0 62%,rgba(255,217,138,.15) 70%,rgba(255,236,190,1) 82%,rgba(255,217,138,.15) 90%,transparent 96%);
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:ikCampOrbit 5s linear infinite}
+.ik-adopt-glow{position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;
+  background:radial-gradient(340px 220px at 92% 8%,rgba(255,206,110,.24),rgba(242,181,68,.06) 50%,transparent 75%);animation:ikAdoptBreath 5s ease-in-out infinite}
+@keyframes ikAdoptBreath{0%,100%{opacity:.5}50%{opacity:1}}
+.ik-idea.off h4{padding-right:84px}
+.ik-idea.off h4 .ik-tag.blue{color:#ffd98a;border-color:rgba(255,217,138,.6);background:rgba(242,181,68,.12);box-shadow:0 0 12px rgba(242,181,68,.25)}
+/* 印（はんこ） */
+.ik-seal{position:absolute;top:14px;right:16px;z-index:4;display:grid;place-items:center;align-content:center;gap:1px;width:74px;height:74px;border-radius:50%;pointer-events:none;
+  color:#ffe2a0;border:2px solid rgba(255,217,138,.85);box-shadow:inset 0 0 0 4px rgba(20,14,4,.55),inset 0 0 0 5.5px rgba(255,217,138,.55),0 0 22px rgba(242,181,68,.45);
+  background:radial-gradient(circle at 35% 30%,rgba(255,230,170,.28),rgba(120,80,20,.35) 60%,rgba(40,26,6,.6));transform:rotate(-12deg);animation:ikSeal .7s cubic-bezier(.2,1.6,.4,1) .25s both}
+.ik-seal b{font-size:19px;letter-spacing:.12em;line-height:1;text-shadow:0 0 10px rgba(255,200,100,.8);font-weight:800}
+.ik-seal small{font-size:8.5px;letter-spacing:.06em;opacity:.85;white-space:nowrap}
+.ik-seal::after{content:'';position:absolute;inset:-2px;border-radius:50%;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%) -150% 0/250% 100% no-repeat;
+  -webkit-mask:radial-gradient(circle,#000 69%,transparent 71%);mask:radial-gradient(circle,#000 69%,transparent 71%);animation:ikSealSheen 4.5s ease-in-out 1.2s infinite}
+@keyframes ikSeal{0%{opacity:0;transform:rotate(-30deg) scale(2.2)}60%{opacity:1}100%{opacity:1;transform:rotate(-12deg) scale(1)}}
+@keyframes ikSealSheen{0%,60%{background-position:-150% 0}100%{background-position:150% 0}}
+/* 入った案：いちばん明るく。題の金色・火の粉 */
+.ik-idea.off.st-done{border-color:rgba(255,217,138,.75);background:radial-gradient(700px 260px at 10% 0%,rgba(255,200,90,.28),transparent 70%),radial-gradient(500px 220px at 100% 100%,rgba(255,170,60,.16),transparent 70%),linear-gradient(155deg,rgba(64,44,14,.9),rgba(26,22,30,.92) 70%);box-shadow:0 20px 60px rgba(0,0,0,.4),0 0 60px rgba(242,181,68,.3),inset 0 1px 0 rgba(255,236,190,.35)}
+.ik-idea.off.st-done .ik-seal{color:#2a1a04;background:radial-gradient(circle at 35% 30%,#fff1c8,#ffcf6b 45%,#d99a2b 80%);border-color:#fff1c8;
+  box-shadow:inset 0 0 0 4px rgba(255,241,200,.35),inset 0 0 0 5.5px rgba(120,70,10,.5),0 0 30px rgba(255,190,80,.75)}
+.ik-idea.off.st-done .ik-seal b{text-shadow:none}
+.ik-idea.off.st-done h4{background:linear-gradient(100deg,#ffd98a 0%,#fff3cf 25%,#ffc14d 50%,#fff3cf 75%,#ffd98a 100%) 0 0/220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:ikTitleSheen 6s linear infinite}
+.ik-idea.off.st-done h4 .ik-tag{-webkit-text-fill-color:#ffd98a}
+@keyframes ikTitleSheen{to{background-position:-220% 0}}
+.ik-idea.off.st-ready .ik-seal{border-style:double;border-width:3px}
+.ik-adopt-sky{position:absolute;inset:0;z-index:-1;pointer-events:none;overflow:hidden;border-radius:inherit}
+.ik-adopt-sky i{position:absolute;bottom:-8px;width:var(--sz,3px);height:var(--sz,3px);border-radius:50%;background:radial-gradient(circle,#fff6d8,#ffc85a 45%,rgba(242,181,68,0) 72%);
+  box-shadow:0 0 8px rgba(255,200,100,.9);opacity:0;animation:ikAdoptRise 6s linear infinite}
+@keyframes ikAdoptRise{0%{opacity:0;transform:translate(0,0)}12%{opacity:1}80%{opacity:.8}100%{opacity:0;transform:translate(var(--dx,0),-220px)}}
+@media (max-width:600px){.ik-seal{width:58px;height:58px;top:10px;right:10px}.ik-seal b{font-size:15px}.ik-seal small{display:none}.ik-idea.off h4{padding-right:62px}}
+@media (prefers-reduced-motion:reduce){.ik-adopt-ring,.ik-adopt-glow,.ik-seal,.ik-seal::after,.ik-adopt-sky i,.ik-idea.off.st-done h4{animation:none}.ik-adopt-sky{display:none}.ik-seal{opacity:1}}
