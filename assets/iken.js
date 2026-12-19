@@ -1052,8 +1052,9 @@
     }
     var rank = isort === 'lights' ? list.filter(function (i) { return !i.hidden && i.lights > 0; }).slice(0, 3) : [];
     list.forEach(function (it, k) {
-      var c = el('article', 'ik-idea' + (it.hidden ? ' hid' : '') + (it.official ? ' off' : '') + (it.id === fresh ? ' fresh' : ''));
+      var c = el('article', 'ik-idea' + (it.hidden ? ' hid' : '') + (it.official ? ' off st-' + (it.stage || 'think') : '') + (it.id === fresh ? ' fresh' : ''));
       c.setAttribute('data-id', it.id);
+      if (it.official) adorn(c, it.stage || 'think');
       c.style.animationDelay = RM ? '0s' : Math.min(k, 10) * 0.045 + 's';
       var ri = rank.indexOf(it);
       if (ri >= 0) c.appendChild(el('span', 'ik-rk', (ri + 1) + '位'));
@@ -1106,6 +1107,29 @@
       box.appendChild(c);
     });
     if (fresh) setTimeout(function () { fresh = 0; }, 3000);
+  }
+
+  // 採用された案の飾り：まわりを走る光・印・（入った案は）舞う火の粉
+  function adorn(c, st) {
+    c.appendChild(el('span', 'ik-adopt-ring'));
+    c.appendChild(el('span', 'ik-adopt-glow'));
+    var seal = el('span', 'ik-seal');
+    seal.appendChild(el('b', null, st === 'done' ? '実現' : '採用'));
+    seal.appendChild(el('small', null, st === 'done' ? '灯原に入った' : '公式の案'));
+    c.appendChild(seal);
+    if (st === 'done' || st === 'ready') {
+      var sky = el('span', 'ik-adopt-sky');
+      for (var i = 0; i < (st === 'done' ? 14 : 7); i++) {
+        var s = el('i');
+        s.style.left = (4 + Math.random() * 92) + '%';
+        s.style.animationDelay = (Math.random() * 6).toFixed(2) + 's';
+        s.style.animationDuration = (4.5 + Math.random() * 3.5).toFixed(2) + 's';
+        s.style.setProperty('--dx', (Math.random() * 40 - 20).toFixed(0) + 'px');
+        s.style.setProperty('--sz', (2 + Math.random() * 3).toFixed(1) + 'px');
+        sky.appendChild(s);
+      }
+      c.appendChild(sky);
+    }
   }
 
   // 公式の案の進みのバー（不具合の報告と同じ形）：考え中 → 作っている → できた → 入った
