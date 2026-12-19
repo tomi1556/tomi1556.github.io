@@ -407,7 +407,7 @@
         if (!list.length) col.appendChild(el('p', 'hb-empty', st === 'done' ? 'まだありません。' : 'いまはありません。'));
         list.forEach(function (i) {
           var c = el('article', 'hb-card' + (i.mineOwn ? ' mine' : ''));
-          add(c, el('h4', null, i.title), i.note ? el('p', 'hb-card-note', i.note) : null,
+          add(c, el('h4', null, i.title), i.note ? el('p', 'hb-card-note', i.note) : null, i.reply ? el('p', 'hb-reply', '運営より：' + i.reply) : null,
             add(el('div', 'hb-card-m'), avatar(i.by), el('span', null, i.by.name), el('small', null, '灯り ' + i.lights + '・' + ago(i.stageAt))));
           if (d.admin) {
             var ctl = el('div', 'hb-card-op');
@@ -524,7 +524,7 @@
         }
         var tt = el('b', null, i.title);
         if (!i.withdrawn && !i.hidden) { tt = add(el('b'), el('a', 'hb-to', i.title)); tt.firstChild.href = 'iken.html#idea/' + i.id; }
-        il.appendChild(add(a, add(el('div'), tt, el('small', null, ago(i.at) + '・灯り ' + i.lights + '・ひとこと ' + i.comments)), tags));
+        il.appendChild(add(a, add(el('div'), tt, el('small', null, ago(i.at) + '・灯り ' + i.lights + '・ひとこと ' + i.comments), i.reply ? el('p', 'hb-reply', '運営より：' + i.reply) : null), tags));
       });
       box.appendChild(add(el('section', 'hb-block'), el('h2', 'disp', '出した案'), il));
       // 声
