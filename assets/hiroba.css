@@ -251,12 +251,13 @@ textarea.hb-in{min-height:120px;resize:vertical;line-height:1.7}
 .hb-pf[hidden]{display:none}
 
 /* ───── 案の歩み ───── */
-.hb-road{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;align-items:start}
+.hb-road{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;align-items:start}
 .hb-col{padding:14px;border-radius:20px;background:rgba(5,9,20,.35);border:1px solid var(--hb-line);opacity:0;transform:translateY(10px);transition:opacity .55s var(--hb-ease),transform .55s var(--hb-ease)}
 .hb-col h3{display:flex;align-items:center;gap:10px;font-size:16px;padding:4px 6px 12px}
 .hb-col h3 em{margin-left:auto;font-style:normal;font-size:13px;color:var(--mu-3);font-family:var(--dot)}
 .hb-col-n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:14px;border:1px solid var(--hb-line-2);color:var(--mu)}
 .hb-col.st-make .hb-col-n{color:var(--hb-wish);border-color:rgba(125,182,255,.5)}
+.hb-col.st-ready .hb-col-n{color:var(--amber-hi);border-color:rgba(242,181,68,.55)}
 .hb-col.st-done .hb-col-n{color:var(--on-amber);background:var(--amber);border-color:var(--amber);box-shadow:0 0 16px rgba(242,181,68,.45)}
 .hb-col .hb-empty{padding:8px 6px;font-size:14px}
 .hb-col{position:relative}

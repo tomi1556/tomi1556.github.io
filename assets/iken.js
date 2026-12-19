@@ -1069,11 +1069,12 @@
       c.appendChild(lamp);
       var w = el('div');
       var h = el('h4', null, it.title);
-      if (it.official) h.appendChild(el('span', 'ik-tag blue', '公式・' + ({ think: '考え中', make: '作っている', done: '入った' }[it.stage] || '考え中')));
+      if (it.official) h.appendChild(el('span', 'ik-tag blue', '公式'));
       if (it.withdrawn) h.appendChild(el('span', 'ik-tag mute', '取り下げ'));
       if (it.hidden) h.appendChild(el('span', 'ik-tag mute', '隠されています'));
       w.appendChild(h);
       if (it.body) w.appendChild(el('p', 'b', it.body));
+      if (it.official) w.appendChild(ideaTrack(it.stage || 'think'));
       if (it.reply) {
         var rp = el('aside', 'ik-reply'), rt = el('b', null, '運営からの返事');
         rt.prepend(svg(ICON.lantern));
@@ -1105,6 +1106,29 @@
       box.appendChild(c);
     });
     if (fresh) setTimeout(function () { fresh = 0; }, 3000);
+  }
+
+  // 公式の案の進みのバー（不具合の報告と同じ形）：考え中 → 作っている → できた → 入った
+  var ISTEPS = ['think', 'make', 'ready', 'done'];
+  var ISTEP = { think: '考え中', make: '作っている', ready: 'できた', done: '入った' };
+  var ISTEP_D = { think: '運営が考えています。', make: '灯原に入れるために作っています。', ready: 'できました。次の入れかえで灯原に入ります。', done: '灯原に入りました。' };
+  function ideaTrack(st) {
+    var at = Math.max(0, ISTEPS.indexOf(st));
+    var t = el('div', 'ik-track s-' + ISTEPS[at]);
+    t.setAttribute('role', 'img');
+    t.setAttribute('aria-label', '進み：' + ISTEP[ISTEPS[at]] + '（4つのうち ' + (at + 1) + ' つ目）');
+    t.style.setProperty('--p', at / (ISTEPS.length - 1));
+    var bar = el('div', 'ik-track-bar'); bar.appendChild(el('i')); t.appendChild(bar);
+    var ol = el('ol');
+    ISTEPS.forEach(function (k, i) {
+      var li = el('li', i < at ? 'past' : i === at ? 'now' : '');
+      li.appendChild(el('i'));
+      li.appendChild(el('span', null, ISTEP[k]));
+      ol.appendChild(li);
+    });
+    t.appendChild(ol);
+    t.appendChild(el('p', 'ik-track-d', ISTEP_D[ISTEPS[at]]));
+    return t;
   }
 
   // 運営だけ：案への返事（公式でなくても書ける。書いた人に Discord で知らせが届く）

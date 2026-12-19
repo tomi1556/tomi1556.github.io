@@ -584,3 +584,22 @@ textarea.ik-in{resize:vertical;min-height:110px;line-height:1.75}
 
 .plaza #iken .ik-vorder,#iken .ik-vorder{width:auto!important;height:auto!important;min-height:32px!important;margin-left:auto;padding:3px 12px!important;border-radius:999px!important;border:1px solid var(--ik-line-2);background:rgba(6,10,22,.5);color:var(--paper-2);font:inherit;font-size:13px!important;font-weight:700;cursor:pointer}
 #iken .ik-vorder:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+/* 公式の案の進みのバー（不具合の報告と同じ形） */
+.ik-track{--p:0;--c:#7db6ff;position:relative;margin:4px 0 12px;max-width:520px}
+.ik-track.s-ready{--c:#f2c46b}
+.ik-track.s-done{--c:var(--amber)}
+.ik-track-bar{position:absolute;left:7px;right:7px;top:6px;height:2px;border-radius:2px;background:rgba(233,238,246,.1)}
+.ik-track-bar i{position:absolute;left:0;top:0;bottom:0;width:calc(100% * var(--p));border-radius:2px;background:linear-gradient(90deg,#7db6ff,var(--c));box-shadow:0 0 10px var(--c);animation:ik-track-grow 1s .2s both cubic-bezier(.2,.8,.2,1)}
+@keyframes ik-track-grow{from{width:0}}
+.ik-track ol{position:relative;list-style:none;display:grid;grid-template-columns:1fr 2fr 2fr 1fr;margin:0;padding:0}
+.ik-track li{display:grid;gap:6px;font-size:12px;color:#66718C;justify-items:center;text-align:center}
+.ik-track li:first-child{justify-items:start;text-align:left}
+.ik-track li:last-child{justify-items:end;text-align:right}
+.ik-track li i{width:14px;height:14px;border-radius:50%;background:#141B30;border:2px solid rgba(233,238,246,.16)}
+.ik-track li.past{color:var(--mu)}
+.ik-track li.past i{background:var(--c);border-color:var(--c)}
+.ik-track li.now{color:var(--paper);font-weight:700}
+.ik-track li.now i{background:var(--c);border-color:#fff;box-shadow:0 0 0 4px color-mix(in srgb,var(--c) 25%,transparent),0 0 16px var(--c)}
+.ik-track-d{margin:8px 0 0;font-size:13px;color:var(--mu)}
+@media (prefers-reduced-motion:reduce){.ik-track-bar i{animation:none}}
