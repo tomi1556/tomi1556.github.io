@@ -187,7 +187,7 @@ def render(art):
       <input id="q" type="search" placeholder="鍵・扉・敵・花火…で探す" autocomplete="off"><button type="button" id="clear" hidden>消す</button></form>
       <div id="hits" role="status"></div></div>
       {art('moyooshi', 'aw-art')}</header>
-      <nav class="aw-doors" aria-label="目的から探す">{doors}</nav>
+      <div id="aw-studio" hidden></div><script defer src="assets/asobiba-studio.js?v=212"></script><nav class="aw-doors" aria-label="目的から探す">{doors}</nav>
       <div class="aw-grid"><nav class="aw-toc" aria-label="攻略Wikiの目次">{nav}<a href="#ai"><small>✦</small>AI相談メーカー</a></nav>
       <div class="aw-book">
       <p class="aw-note">レシピと設計図は、見本と書いたもの以外は白紙から作る例です。指定がなければ「自由な物語」で、無料・時間と命は無制限。各地点は「調べる」で試そう。</p>
