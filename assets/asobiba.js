@@ -98,7 +98,7 @@
     const settings = [...maker.querySelectorAll('select')].map(s => s.name + '　' + s.value);
     const features = [...maker.querySelectorAll(':checked')].filter(el => el.type === 'checkbox').map(el => el.value);
     prompt.value = [
-      '灯原の遊び場2.0で作品を一緒に作りたいです。資料末尾の「AIへのお願い」に沿って、まず短い案を二つ出し、私が選んでから詳しい設計図を作ってください。',
+      '灯原の遊び場3.0で作品を一緒に作りたいです。資料末尾の「AIへのお願い」に沿って、まず短い案を二つ出し、私が選んでから詳しい設計図を作ってください。',
       ...settings, '入れたい要素　' + (features.join('、') || 'おまかせ'),
       byId('idea').value.trim(),
       '希望が仕様と合わない場合は理由と代案を教えてください。'

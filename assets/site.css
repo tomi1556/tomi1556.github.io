@@ -379,6 +379,7 @@ table{min-width:0}
 .stack tbody th{font-size:18px;margin-bottom:6px}
 .stack td{display:grid;grid-template-columns:6.5em minmax(0,1fr);gap:0 12px;padding:3px 0;font-size:15px}
 .stack td::before{content:attr(data-label);color:var(--mu);font-size:13px;font-weight:700;padding-top:2px}
+  .stack td:nth-child(2):last-child::before{display:none}
 .stack td.n{font-family:var(--body);font-weight:700}
 .tbl-wrap{overflow:visible}
 .stack2 thead{display:none}
