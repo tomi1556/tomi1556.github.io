@@ -55,6 +55,9 @@ details[open] > .pn-sum .pn-chev{transform:rotate(225deg) translateY(-1px);borde
 details[open] > .pn-sum .pn-v{color:var(--amber-hi)}
 .pn-in{padding:2px 6px 26px calc(4.2em + 24px)}
 .pn-in .pt-l{margin-top:4px}
+.pn-h{margin:26px 0 8px;font-size:18px;color:var(--amber-hi)}
+.pn-go{margin:8px 0 0;font-size:15px;font-weight:700}
+.pn-go a{display:inline-block;padding:8px 0;color:var(--amber-hi)}
 .pn-in .pt-lead{margin:0 0 10px;color:var(--mu-2);line-height:1.85}
 details.pn-item[open] > .pn-in{animation:pn-open .45s var(--pn-ease)}
 @keyframes pn-open{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}

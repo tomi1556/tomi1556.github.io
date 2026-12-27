@@ -5,40 +5,35 @@ from pathlib import Path
 import re
 
 GUIDE = Path(__file__).with_name('asobiba-ai-guide.md').read_text(encoding='utf-8')
-CHAPTERS = dict(start='最初の一作', trigger='きっかけ', conditions='条件と分岐',
-                effects='仕掛け一覧', rules='組み合わせ', play='仲間と運営',
-                recipes='レシピ10選', plans='設計図6選', partner='AIへのお願い')
+CHAPTERS = dict(start='最初の一作', effects='部品41種', trigger='きっかけ',
+                rules='線のつなぎ方', play='遊び方と決まり', recipes='レシピ10選',
+                plans='ひな形10', partner='AIへのお願い')
 OPTIONS = {
     'ジャンル': 'おまかせ 謎解き ホラー 冒険 恋愛 物語 競走 宝探し',
     '人数': 'ひとり 友達と どちらでも',
     '目安時間': '5分 15分 30分以上',
     '作り込み': 'かんたん ふつう 本格的',
 }
-FEATURES = '複数の結末 二周目 ランダム 戦闘 店との連携 レッドストーン'.split()
-# ゲームの「きっかけ」「何が起きる」の組（Kinds.java の TRIGGER_GROUPS / EFFECT_GROUPS と同じ並び。check で照らす）。
-GROUPS = {
-    'trigger': [
-        ('歩く・場所', '#6FD39A', '通る 範囲に入る 乗って通る 信号が入る 近くにいる間'),
-        ('手でする', '#FFB347', '調べる 品を渡す ブロックを置く ブロックを壊す 食べる・飲む 作る・焼く 人にさわる'),
-        ('戦う・ねらう', '#FF8A7A', '敵を倒す 出した敵を全部倒す 矢を当てる'),
-        ('話す・釣る・買う', '#5AAAFF', '村人と話す 釣る 店で買う'),
-    ],
-    'effects': [
-        ('演出', '#F29BB8', '音を鳴らす 光を灯す 花火を咲かせる 時刻と天気 体の効果 名札を消す・出す'),
-        ('言葉', '#C9B8FF', 'せりふ 大きな文字'),
-        ('道と扉', '#6FD39A', '扉を開く 地点へ飛ばす はね上げる 復帰地点 切り替える 信号を出す ブロックを変える 秒待つ 残り秒を設定'),
-        ('敵とわな', '#FF8A7A', '敵を出す 番人を呼ぶ 体力を減らす'),
-        ('品', '#FFB347', '本物の品を渡す 道具を貸す 道具を渡す 鍵を渡す'),
-        ('数と記憶', '#5AAAFF', '組の得点 本人の得点 みんなの得点 数を足す 数を引く 数を決める くじを引く 記憶を足す もし…なら'),
-    ],
-}
-ICON = {'通る': 'path', '範囲に入る': 'map', '乗って通る': 'flag', '信号が入る': 'bolt', '近くにいる間': 'clock', '調べる': 'eye', '品を渡す': 'gift', 'ブロックを置く': 'hammer', 'ブロックを壊す': 'pick', '食べる・飲む': 'heart', '作る・焼く': 'fire', '人にさわる': 'people', '敵を倒す': 'sword', '出した敵を全部倒す': 'shield', '矢を当てる': 'pin', '村人と話す': 'chat', '釣る': 'fish', '店で買う': 'coin', '音を鳴らす': 'bell', '光を灯す': 'lantern', '花火を咲かせる': 'star', '時刻と天気': 'sun', '体の効果': 'heart', 'せりふ': 'chat', '大きな文字': 'book', '扉を開く': 'house', '地点へ飛ばす': 'map', 'はね上げる': 'bolt', '復帰地点': 'pin', '切り替える': 'link', '信号を出す': 'bolt', 'ブロックを変える': 'hammer', '秒待つ': 'clock', '残り秒を設定': 'clock', '敵を出す': 'sword', '番人を呼ぶ': 'shield', '体力を減らす': 'warn', '本物の品を渡す': 'chest', '道具を貸す': 'gift', '道具を渡す': 'gift', '鍵を渡す': 'lock', '組の得点': 'trophy', '本人の得点': 'star', 'みんなの得点': 'people', '数を足す': 'one', '数を引く': 'one', '数を決める': 'pad', 'くじを引く': 'q', '記憶を足す': 'book', 'もし…なら': 'link', '名札を消す・出す': 'eye'}
+FEATURES = '複数の結末 二周目 くじ 戦い 謎とき レッドストーン'.split()
+# 組の色（中身は資料の見出しの順のまま）。
+COLORS = {'effects': '#FFB347 #6FD39A #5AAAFF #F29BB8 #C9B8FF'.split(),
+          'trigger': '#6FD39A #FFB347 #5AAAFF #FF8A7A #C9B8FF'.split()}
+ICON = dict(zip('''ゴール 中間 しるし 鍵 点の玉 宝箱 人 敵 踏む所 押す所 的 なぞなぞ 品を渡す できごと そろう所 陣地 扉 出る橋 消える床 跳ね板 飛ぶ門 着く所
+危ない所 落ちる線 言葉 看板文字 音 光 空 体の力 貸す道具 回路 待つ 数える くじ 見分け 点 品 時間と命 覚える おわり
+近づく 乗る 離れる 立っている 人数がそろう 跳ぶ しゃがむ 走り出す 3秒じっとする 水に入る 乗り物に乗る 乗り物から降りる 押す 手を振る ブロックを壊す
+ブロックを置く 作る・焼く 食べる・飲む 釣る 品を手に持つ 品を捨てる 話す 答える 合言葉を言う ここを見つめる 主人の店で買う 的に当てる 投げる・射る
+敵を倒す ほかの人に当てる ほかの人にさわる 傷を受ける 倒れる 火がつく 始まってから何秒 レッドストーン'''.split(),
+'''bell flag lantern lock coin chest people sword path hammer pin book gift bolt people flag house path map bolt star pin
+warn map chat book bell star moon heart sword bolt clock link star eye coin gift clock book ok
+path path path flag people bolt people path clock fish path path hammer heart pick
+hammer fire heart fish gift chest chat book chat eye coin pin sword
+sword pin people heart warn fire clock bolt'''.split(), strict=True))
 # 目的から探す入口：(行き先, 絵, 見出し, 説明)
-DOORS = [('start', 'star', 'まず5分で作る', '見本「星のくじ」で一作目'),
-         ('effects', 'chest', '仕掛けを探す', '何が起きる？ 33種を絵で'),
-         ('trigger', 'eye', 'きっかけを選ぶ', 'いつ動く？ 18種'),
+DOORS = [('start', 'star', 'まず5分で作る', 'ひな形を選んで置くだけ'),
+         ('effects', 'chest', '部品を探す', '41種を絵で'),
+         ('trigger', 'eye', 'きっかけを選ぶ', 'いつ動く？ 37通り'),
          ('recipes', 'book', 'まねして作る', '組み合わせのレシピ10'),
-         ('plans', 'map', '作品の設計図', '物語・ホラー・戦い 6作'),
+         ('plans', 'map', 'ひな形', '置く順つき10種'),
          ('ai', 'chat', 'AIと考える', '希望を選んで相談')]
 LEVEL = {'初級': 'lv1', '中級': 'lv2', '上級': 'lv3'}
 
@@ -51,27 +46,31 @@ def chapters():
 
 def check(plugin=None):
     sections = {key: articles for key, _, articles in chapters()}
-    for key, total in [('recipes', 10), ('plans', 6)]:
+    for key, total in [('recipes', 10), ('plans', 10)]:
         if len(sections[key]) != total:
             raise ValueError(key)
-    for key, enum, count in [('trigger', 'Trigger', 18), ('effects', 'Effect', 33)]:
+    for key, count in [('effects', 41), ('trigger', 37)]:
         labels = re.findall(r'^- ([^｜\n]+)｜', '\n'.join(sections[key]), re.M)
-        if len(set(labels)) != count or len(labels) != count:
+        if len(set(labels)) != count or len(labels) != count or any(x not in ICON for x in labels):
             raise ValueError(key)
-        if plugin:
-            source = (plugin / 'Play.java').read_text(encoding='utf-8')
-            block = source.split('enum ' + enum + ' {')[1].split(';')[0]
-            if labels != re.findall(r'\("([^"]+)"\)', block):
-                raise ValueError(enum)
-            kinds = (plugin / 'Kinds.java').read_text(encoding='utf-8')
-            names = dict(re.findall(r'([A-Z_]+)\("([^"]+)"\)', block))
-            groups = re.findall(r'\{"([^"]+)", "[A-Z_]+", "([A-Z_,]+)"\}', kinds.split(enum.upper() + '_GROUPS')[1].split('};')[0])
-            mine = [(n, m.split()) for n, _, m in GROUPS[key]]
-            if mine != [(n, [names[x] for x in m.split(',')]) for n, m in groups]:
-                raise ValueError(enum + ' groups')
-            for limit in ('steps.size() > 12', 'requirements.size() > 6', 'memories.size() > 32'):
-                if limit not in source:
-                    raise ValueError(limit)
+        if not plugin:
+            continue
+        if key == 'effects':
+            source = (plugin / 'Buhin.java').read_text(encoding='utf-8')
+            names = set(re.findall(r'^    [A-Z]+\("([^"]+)", "[A-Z_]+", Group', source, re.M)) - {'拾う物', '浮かぶ文字'}
+            names |= set(re.findall(r'new Card\("([^"]+)"', source))
+            if names != set(labels):
+                raise ValueError(names ^ set(labels))
+        else:
+            block = (plugin / 'Kinds.java').read_text(encoding='utf-8').split(' DEEDS ')[1].split(';')[0]
+            names = set(re.findall(r'"[A-Z]+", "([^"]+)"', block))
+            if len(names) != 25 or not names <= set(labels):
+                raise ValueError(names - set(labels))
+    if plugin:
+        source = (plugin / 'Hinagata.java').read_text(encoding='utf-8')
+        names = re.findall(r'^    [A-Z]+\("([^"]+)", "[A-Z_]+"', source, re.M)
+        if names != [a.split('｜')[0].strip() for a in sections['plans']]:
+            raise ValueError(names)
 
 
 def _items(lines):
@@ -92,18 +91,18 @@ def _list(items):
 
 
 def _catalog(key, articles, ic):
-    desc = {}
-    for article in articles:
-        for label, text in _items(article.split('\n')[1:]):
-            desc[label] = text
-    chips = [f'<button type="button" class="on" data-g="">すべて<i>{len(desc)}</i></button>']
+    groups = []
+    for article, color in zip(articles, COLORS[key], strict=True):
+        name, *lines = article.strip().split('\n')
+        groups.append((name, color, _items(lines)))
+    chips = [f'<button type="button" class="on" data-g="">すべて<i>{sum(len(m) for _, _, m in groups)}</i></button>']
     cards = []
-    for name, color, members in GROUPS[key]:
-        chips.append(f'<button type="button" data-g="{escape(name)}" style="--g:{color}">{escape(name)}<i>{len(members.split())}</i></button>')
-        for label in members.split():
+    for name, color, members in groups:
+        chips.append(f'<button type="button" data-g="{escape(name)}" style="--g:{color}">{escape(name)}<i>{len(members)}</i></button>')
+        for label, text in members:
             cards.append(f'<article class="aw-card" data-g="{escape(name)}" style="--g:{color}">'
                          f'<span class="aw-ic">{ic(ICON[label], color)}</span><div><h3>{escape(label)}</h3>'
-                         f'<em>{escape(name)}</em><p>{escape(desc[label])}</p></div></article>')
+                         f'<em>{escape(name)}</em><p>{escape(text)}</p></div></article>')
     return (f'<div class="aw-chips" role="group" aria-label="組でしぼる" hidden>{"".join(chips)}</div>'
             f'<div class="aw-cat">{"".join(cards)}</div>')
 
@@ -125,7 +124,7 @@ def _deck(articles, ic):
                      f'<span class="aw-num">{escape(num) or ic("map", "var(--amber)")}</span>'
                      f'<span class="aw-dt"><b>{escape(title)}</b><span class="aw-tags"><em>{escape(level)}</em>'
                      + (f'<em class="g">{escape(genre)}</em>' if genre else '') +
-                     f'</span><span class="aw-tease">{escape(first[:46])}…</span></span></summary>{_list(body)}</details>')
+                     f'</span><span class="aw-tease">{escape(first[:46])}{'…' if len(first) > 46 else ''}</span></span></summary>{_list(body)}</details>')
     return (f'<div class="aw-chips" role="group" aria-label="むずかしさでしぼる" hidden>{"".join(chips)}</div>'
             f'<div class="aw-decks">{"".join(cards)}</div>')
 
@@ -152,7 +151,7 @@ def doors_strip():
     doors = ''.join(f'<a class="aw-door" href="asobiba-wiki.html#{k}">{ic(icon, "var(--amber)")}<b>{t}</b><span>{d}</span></a>'
                     for k, icon, t, d in DOORS)
     return (f'<section class="aw aw-strip" aria-labelledby="aw-strip-h"><h2 id="aw-strip-h">作る人は、攻略Wikiへ</h2>'
-            f'<p class="aw-lead">きっかけ18 × 仕掛け33を絵で探せる。レシピと設計図もそのまま使える。</p>'
+            f'<p class="aw-lead">部品41種・きっかけ37通りを絵で探せる。レシピとひな形も。</p>'
             f'<nav class="aw-doors" aria-label="攻略Wikiを目的から開く">{doors}</nav></section>')
 
 
@@ -161,7 +160,7 @@ def render(art):
     check()
     body = []
     for i, (key, title, articles) in enumerate(chapters(), 1):
-        if key in GROUPS:
+        if key in COLORS:
             inner = _catalog(key, articles, ic)
         elif key in ('recipes', 'plans'):
             inner = _deck(articles, ic)
@@ -180,17 +179,16 @@ def render(art):
     data = json.dumps(GUIDE, ensure_ascii=False).replace('<', r'\u003c')
     return f'''<div id="content" class="aw">
       <a class="aw-back" href="guide-asobiba.html">‹ 遊び場の遊び方</a>
-      <header class="aw-hero"><div><strong class="aw-badge">遊び場 2.9　・　準備中</strong>
+      <header class="aw-hero"><div><strong class="aw-badge">遊び場 3.0</strong>
       <h1>遊び場の<br>完全攻略Wiki</h1>
-      <p class="aw-lead">きっかけ18 × 仕掛け33。組み合わせ次第で、宝探しも物語もボス戦も作れる。</p>
+      <p class="aw-lead">部品を置くと、そのまま動く。線でつなぐと、宝探しも物語もボス戦も作れる。</p>
       <form class="aw-find" id="lookup" role="search" hidden onsubmit="return false"><label class="aw-sr" for="q">Wiki内で検索</label>
       <input id="q" type="search" placeholder="鍵・扉・敵・花火…で探す" autocomplete="off"><button type="button" id="clear" hidden>消す</button></form>
       <div id="hits" role="status"></div></div>
       {art('moyooshi', 'aw-art')}</header>
-      <div id="aw-studio" hidden></div><script defer src="assets/asobiba-studio.js?v=212"></script><nav class="aw-doors" aria-label="目的から探す">{doors}</nav>
+      <nav class="aw-doors" aria-label="目的から探す">{doors}</nav>
       <div class="aw-grid"><nav class="aw-toc" aria-label="攻略Wikiの目次">{nav}<a href="#ai"><small>✦</small>AI相談メーカー</a></nav>
       <div class="aw-book">
-      <p class="aw-note">レシピと設計図は、見本と書いたもの以外は白紙から作る例です。指定がなければ「自由な物語」で、無料・時間と命は無制限。各地点は「調べる」で試そう。</p>
       {''.join(body)}
       <p class="aw-empty" id="empty" hidden>見つかりませんでした。ことばを短くしてみよう（例　「鍵」「扉」）。</p>
       <section id="ai" class="aw-sec"><h2><small>✦</small>AI相談メーカー</h2>
@@ -200,8 +198,8 @@ def render(art):
       <label>使いたい建物やアイデア（任意）<textarea id="idea" rows="3" maxlength="800" placeholder="例　廃駅で、二周目だけ違う電車が来る話にしたい"></textarea></label>
       <label>AIへのお願い文<textarea id="prompt" rows="7" readonly></textarea></label>
       <div class="aw-row"><button class="aw-btn" id="save">希望と資料をまとめて保存</button><button data-aw-copy="prompt">AIへのお願い文をコピー</button></div>
-      <p>添付できないときは、下の仕様とお願い文を順に貼り付けよう。AIの提案は公開前に「お試し」で確認してね。</p></div>
-      <div class="aw-row"><a href="asobiba-ai-guide.md" download>AIに渡す資料をダウンロード</a><button hidden data-aw-copy="guide">遊び場の仕様をすべてコピー</button></div>
+      <p>添付できないときは、下の仕様とお願い文を順に貼り付けよう。AIの提案は公開前に7番「試す」で確かめよう。</p></div>
+      <div class="aw-row"><a href="asobiba-ai-guide.md" download>AIに渡す資料をダウンロード</a><button hidden data-aw-copy="guide">資料をすべてコピー</button></div>
       <div role="status" id="feedback"></div><textarea hidden readonly aria-label="手動コピー用" id="manual" rows="6"></textarea>
       <script id="aw-data" type="application/json">{data}</script></section>
       </div></div><a class="aw-top" href="#content" aria-label="いちばん上へ">↑</a></div>'''
