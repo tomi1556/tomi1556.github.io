@@ -67,7 +67,7 @@ def mokuji():
     groups = [
         ("よく使う", [("start.html", "はじめての方へ"), ("words.html", "ことばの辞典"), ("commands.html", "コマンド一覧"), ("start.html#faq", "よくある質問")]),
         ("遊び方", [("guide.html", "遊び方のはじめ")] + [(f"guide-{c['id']}.html", c["t"]) for c in CH]),
-        ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚図鑑"), ("wiki-build.html", "技の組み立て"), ("wiki-combo.html", "合わせ技と熟練"), ("wiki-hiden.html", "秘伝"), ("wiki-ude.html", "腕試し")]),
+        ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚図鑑"), ("wiki-build.html", "技の組み立て"), ("wiki-combo.html", "合わせ技と熟練"), ("wiki-hiden.html", "秘伝"), ("wiki-ude.html", "腕試し"), ("wiki-oowaza.html", "大技"), ("wiki-hihakobi.html", "灯運び")]),
         ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("characters.html", "ひとびと"), ("playstyle.html", "遊び方を選ぶ"), ("rules.html", "きまり"), ("support.html", "支える")]),
         ("広場", [("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("hiroba.html#ayumi", "案の歩み"), ("patch.html", "パッチノート"), ("hiroba.html#toi", "運営からの問い"), ("techo.html", "自分の帳面"), ("fuguai.html", "不具合の報告")]),
     ]
@@ -392,6 +392,11 @@ _CMDS = [
         ("/sato board", "", "掲示板（日課・週課・里の頼み・大事業）"),
         ("/sato kura", "", "蔵（棚・納める・出し入れの記録）"),
         ("/sato map", "", "里の地図（土地・屋敷・建築中の区画・喰われた灯籠）"),
+        ("/hihakobi", "", "灯運び（出立・手伝う・灯の社）"),
+        ("/hihakobi iku", "[里の名前]", "運んでいる火のそばへ飛ぶ（1つの旅で1回）"),
+        ("/hihakobi uke", "", "火のそばで担ぐ・受け取る（しゃがむのと同じ）"),
+        ("/hihakobi oku", "", "担いでいる火を、その場に置く"),
+        ("/hihakobi yashiro", "", "灯の社（集めた火と恵み）"),
         ("/nakama", "", "仲間（組・合流・手紙・合図・離れる）。里がなくても使えます。メニューの「仲間」からも"),
         ("/friend", "", "フレンド（一覧・申し出・近くの人・灯し星・ことほぎ）。メニューの「フレンド」からも"),
         ("/friend near", "", "近くの人（8ブロック以内）。灯し星を贈る・フレンドになる・証を見る"),
@@ -428,6 +433,7 @@ _CMDS = [
         ("/waza sub", "<技>", "副技を決める（しゃがんで F で使う）"),
         ("/waza tasks", "", "今日の務め"),
         ("/waza combo", "", "合わせ技の一覧（目覚めたもの・手がかり・★で段を上げる）"),
+        ("/waza oowaza", "[道]", "大技の一覧と形の選びかえ。道の名前を付けると、その大技を出す（満ちているとき）"),
         ("/waza hiden", "", "秘伝の一覧（書を読む・元の形と化けた形の切りかえ・かけら）"),
         ("/waza trial", "[道|stop]", "腕試しを始める／やめる（道の名前を付ける）"),
         ("/isaribi", "", "釣り：次にやること・灯魚図鑑・釣り場帳・鱗とり場・釣り具"),
@@ -467,7 +473,8 @@ _CMDS = [
         ("/moyo", "", "催し：日時を決めて人を集める会"),
     ]),
     ("守", "#6FD39A", "整地とお休み", "Hiritsu", "くわしくは<a href=\"rules.html#seichi\">きまり</a>へ。", [
-        ("/seichi", "", "目の前の建物を整地してよいか、その場で調べる"),
+        ("/seichi", "", "まわりの物を、片づけてよいか色で見る（10分。もう一度で消える）"),
+        ("/seichi", "kimari", "整地の決まりを、ゲームの中で読む"),
         ("/oyasumi", "<日数>", "お休み届（180日まで）。そのあいだ、あなたの建物は整地されません"),
         ("/oyasumi owari", "", "お休み届を取り消す"),
     ]),
@@ -1290,6 +1297,10 @@ def _hiwaza_sec():
     </ol>
     <h3 class="disp vh3">10の道と覚えられる技</h3>
     <div class="paths">{cards}</div>
+    <h3 class="disp vh3" id="oowaza">大技：しゃがんで跳べば、道の力があふれる</h3>
+    {steps([("pick", "#5AAAFF", "いつも通りに遊ぶ", "掘る・切る・釣る・戦うと、昂りがたまる"), ("bolt", "#FF7AE6", "しゃがんだまま跳ぶ", "手に持っている物の道の大技が出る"), ("people", "#6FD39A", "だれかと重ねる", "8秒以内に続けると、あとの人ほど強い")])}
+    <p class="mu">つるはしなら、まわりの鉱石が星のように手もとへ。斧なら、森が波のように倒れます。10の道に2つずつ、道の Lv5 から使えます。技の種はいりません。</p>
+    <a href="wiki-oowaza.html" class="wiki-band" style="margin-top:16px"><span class="wb-k dot">6.0</span><span class="wb-b"><b class="disp">大技</b><span>20の大技と段ごとの効き目、重ね方。</span></span><span class="wb-go">見る<i></i></span></a>
     <h3 class="disp vh3" id="five">技 5.0：合わせ技・熟練・秘伝・腕試し</h3>
     <div class="three">
       <div><h3 class="h3 disp">合わせ技</h3><p class="mu">ちがう道の決まった2つの技を覚えると目覚める20種。はじめは「？？？」と手がかりだけ。★で3段まで育ちます。<span class="kbd">/waza combo</span></p></div>
@@ -2047,7 +2058,7 @@ GUIDE_SECTIONS = {
     "fish": "釣り方 釣り場 ヌシ 時間と条件",
     "akashi": "実績のしくみ 点と位",
     "more": "名前つき灯籠 灯りの色 招待 大釜 資源ワールド 季節の催し",
-    "sato": "土地 開き方 格 夜襲 屋敷と掟",
+    "sato": "土地 開き方 格 灯運び 夜襲 屋敷と掟",
     "shoku": "職を選ぶ 位 依頼 転職",
     "musubi": "フレンド 暮らし 操作方法",
     "ichiba": "市場 灯銭 買う 売る 依頼 評判 よそおい 注意点",
@@ -2674,20 +2685,17 @@ rules = sub_hero("rules.html", "きまり", "むずかしいことはありま�
 <section class="stratum tex s-soil" id="seichi">
   <div class="edge"></div>
   <div class="wrap">
-    <p class="depth">使われていない建物</p>
+    <p class="depth">散らかった所の片づけ</p>
     <h2 class="disp h2">整地してよい所・だめな所</h2>
-    <p class="lead">建物の前で <span class="kbd">/seichi</span> と打つと、<b>その場で答えが出ます</b>。運営に聞かなくて大丈夫です。</p>
-    {steps([("map", "#6FD39A", "建物の前に立つ", "まわり16マスを調べる"), ("eye", "#6FD39A", "/seichi", "置いた人と、最後に来た日を見る"), ("ok", "#6FD39A", "「整地してよい」と出たら", "7日のあいだ整地できる")])}
-    <div class="tbl-wrap" style="margin-top:22px"><table class="stack"><thead><tr><th>もの</th><th>決まり</th></tr></thead><tbody>
-      <tr><th>建物</th><td data-label="決まり：">持ち主が<b>30日</b>ゲームに来ていなければ、よい</td></tr>
-      <tr><th>小さな作りかけ</th><td data-label="決まり："><b>60個まで</b>で、<b>14日</b>だれも触っていなければ、よい（箱・看板・寝床がある所はのぞく）</td></tr>
-      <tr><th>灯籠</th><td data-label="決まり："><b>どかして、近くに置き直す</b>ならよい（人の灯籠は1日10基まで。灯籠は持ち主の手元に戻る）</td></tr>
-      <tr><th>箱とその中身</th><td data-label="決まり："><b>だめ</b>。そのまま残す</td></tr>
-      <tr><th>人が使っている建物</th><td data-label="決まり："><b>だめ</b></td></tr>
-      <tr><th>置き直さずに灯籠をいくつも壊す</th><td data-label="決まり："><b>だめ</b>。5基以上は違反（14-B）</td></tr>
+    <p class="lead"><b>片づけに、許しはいりません。</b>迷ったら <span class="kbd">/seichi</span> と打つと、まわりの物が<b>色で見えます</b>。</p>
+    <div class="tbl-wrap" style="margin-top:22px"><table class="stack"><thead><tr><th>色</th><th>もの</th></tr></thead><tbody>
+      <tr><th><span style="color:#6FD39A">●</span> 片づけてよい</th><td data-label="もの：">丸石の橋・土の柱・浮いた原木などの捨て置き、<b>30日</b>より長く来ていない人の物</td></tr>
+      <tr><th><span style="color:#FFD83A">●</span> 迷う物</th><td data-label="もの：">使っているか分からない物。使っていそうなら、そのままに</td></tr>
+      <tr><th><span style="color:#E0453A">●</span> 守る物</th><td data-label="もの：">建物・箱とその中身・里の土地・<b>7日</b>以内に置かれた物・お休み届の人の物</td></tr>
     </tbody></table></div>
+    {steps([("bell", "#FFD83A", "うっかり守る物を壊した", "「守る物です」と出る"), ("ok", "#6FD39A", "そこでやめる", "違反にはならない"), ("x", "#E0453A", "それでも続ける", "運営に知らせが届き、運営が見て決める")])}
     <p class="note"><b>しばらく来られないときは <span class="kbd">/oyasumi 日数</span>。</b>180日まで、あなたの建物は整地されません。戻ったら <span class="kbd">/oyasumi owari</span>。</p>
-    {more("くわしく", "<p>里の土地・はじまりの場所のまわり・運営の建物は、整地できません。「整地してよい」と出ていない所を壊したときは、これまでどおり「人のものをこわした」になります。</p><p>何人もで建てた建物は、残っている持ち主が全員30日来ていないときに整地できます。記録が見つからない所は「だめ」と出ます。迷ったら Discord の相談所へ。</p>")}
+    {more("くわしく", "<p>色が出ない所は、自然の地形です。はじまりの場所のまわりも同じ決まりで、運営が守っている所は赤く見えます。何人もで建てた建物は、おもに建てた人が全員30日来ていないときに緑になります。</p><p>片づけられた物があると、持ち主が次に来たときに場所と数をお知らせします。大事な物だったときは、相談所か <span class='kbd'>/ticket</span> へ。運営が記録から戻せます。</p><p>灯籠は、しゃがんで壊すとどかせて、持ち主の手元に戻ります。人の灯籠は1日10基まで（30日来ていない人の灯籠と、消えたままの灯籠は数えません）。使われている灯籠は、近くに置き直してください。置き直さずに5基以上は違反（14-B）です。</p>")}
   </div>
 </section>
 
@@ -2797,7 +2805,7 @@ def _wiki_side(cur):
     for i, p in enumerate(HW["paths"]):
         items += f'<a href="wiki-{p["id"]}.html" style="--c:{_PCOL[i]}"{" aria-current=\"page\"" if cur == p["id"] else ""}><span class="ws-k">{p["k"]}</span>{p["name"]}</a>'
     items += f'<a href="wiki-build.html" style="--c:var(--amber)"{" aria-current=\"page\"" if cur == "build" else ""}><span class="ws-k">組</span>技の組み立て</a>'
-    items += '<a href="wiki-combo.html" style="--c:var(--amber)"><span class="ws-k">合</span>合わせ技と熟練</a><a href="wiki-hiden.html" style="--c:var(--amber)"><span class="ws-k">秘</span>秘伝</a><a href="wiki-ude.html" style="--c:var(--amber)"><span class="ws-k">腕</span>腕試し</a>'
+    items += '<a href="wiki-combo.html" style="--c:var(--amber)"><span class="ws-k">合</span>合わせ技と熟練</a><a href="wiki-hiden.html" style="--c:var(--amber)"><span class="ws-k">秘</span>秘伝</a><a href="wiki-ude.html" style="--c:var(--amber)"><span class="ws-k">腕</span>腕試し</a><a href="wiki-oowaza.html" style="--c:var(--amber)"><span class="ws-k">大</span>大技</a>'
     items += _wiki_others("waza")
     return f'<nav class="wside" aria-label="Wiki の目次"><p class="dot wside-h">技 Wiki</p>{items}</nav>'
 
@@ -3721,6 +3729,16 @@ def _sato_sec():
   </div>
 </section>
 
+<section class="stratum s-soil" id="hihakobi">
+  <div class="edge"></div>
+  <div class="wrap">
+    <h2 class="disp h2">野の火を、歩いて里へ。灯運び。</h2>
+    <p class="lead">里の外に灯った「名のある火」を、1人が担ぎ、みんなで守りながら里灯まで運びます。1人でも、庵でも、里に入っていない人の手伝いでも。</p>
+    {steps([("flag", "#F2B544", "火をえらぶ", "近い・中くらい・遠いの3つから"), ("fire", "#E9824A", "担いで歩く", "走ると弱まり、灯籠の灯りでもどる"), ("house", "#C9B48A", "店でひと休み", "開いている店が、火の宿になる"), ("star", "#6FD39A", "里に恵みが残る", "24の火を集めて、灯の社に灯す")])}
+    <a href="wiki-hihakobi.html" class="wiki-band" style="margin-top:16px"><span class="wb-k dot">2.0</span><span class="wb-b"><b class="disp">灯運び</b><span>24の火・火勢・お礼・灯の社の恵み。</span></span><span class="wb-go">見る<i></i></span></a>
+  </div>
+</section>
+
 <section class="stratum s-dusk" id="yoru">
   <div class="edge"></div>
   <div class="wrap">
@@ -3960,6 +3978,7 @@ def hisato_page():
     side = "".join(f'<a href="#{a}" style="--c:{c}"><span class="ws-k">{k}</span>{t}</a>' for a, k, t, c in [
         ("open", "開", "里を開く", "#E9824A"), ("grades", "格", "4つの格", "#8FCB6A"), ("jobs", "職", "5つの職", "#EE9A4A"), ("ranks", "位", "位", "#F2B544"),
         ("quests", "依", "依頼", "#6AB8E8"), ("facilities", "施", "施設", "#C9B48A"), ("fair", "守", "ずるの防ぎ方", "#E8574A"), ("musubi", "結", "仲間", "#F29BB8"), ("cmd", "令", "コマンド", "#C9D0DC")])
+    side += '<a href="wiki-hihakobi.html" style="--c:#E9824A"><span class="ws-k">火</span>灯運び</a>'
     side += _wiki_others("hisato")
     hero = f'''<div class="hero ch-hero wk-hero" style="--c:#E9824A">
   <div class="sky"></div><div class="stars" aria-hidden="true"></div>
@@ -4112,8 +4131,9 @@ def _h5_side(cur):
     items += f'<a href="wiki-combo.html" style="--c:var(--amber)"{" aria-current=\"page\"" if cur == "combo" else ""}><span class="ws-k">合</span>合わせ技と熟練</a>'
     items += f'<a href="wiki-hiden.html" style="--c:var(--amber)"{" aria-current=\"page\"" if cur == "hiden" else ""}><span class="ws-k">秘</span>秘伝</a>'
     items += f'<a href="wiki-ude.html" style="--c:var(--amber)"{" aria-current=\"page\"" if cur == "ude" else ""}><span class="ws-k">腕</span>腕試し</a>'
+    items += f'<a href="wiki-oowaza.html" style="--c:var(--amber)"{" aria-current=\"page\"" if cur == "oowaza" else ""}><span class="ws-k">大</span>大技</a>'
     items += _wiki_others("waza")
-    return f'<nav class="wside" aria-label="Wiki の目次"><p class="dot wside-h">技 Wiki ・ 技 5.0</p>{items}</nav>'
+    return f'<nav class="wside" aria-label="Wiki の目次"><p class="dot wside-h">技 Wiki</p>{items}</nav>'
 
 
 def _combo_card(c, n):
@@ -4321,6 +4341,141 @@ def wiki_ude():
 
 
 WIKI_PAGES += [("wiki-ude.html", "腕試し｜技 Wiki｜灯原", f"技 5.2 の腕試し{len(H5['ude'])}種：道ごとの挑戦、長さ・1日の回数、並・上・達人・名人の点、ごほうび、始め方、今週のことの腕比べ。", wiki_ude())]
+
+
+# ───────────────────────── 大技（技 6.0）・灯運び（里 2.0） ─────────────────────────
+# data/oowaza.json・data/hihakobi.json は Oowaza.java・Tabi.java から書き出したもの。数字は手で書かない。
+OW = _wj.loads((pathlib.Path(__file__).parent / "data" / "oowaza.json").read_text(encoding="utf-8"))
+HB = _wj.loads((pathlib.Path(__file__).parent / "data" / "hihakobi.json").read_text(encoding="utf-8"))
+_OW_KIND = ["放つ", "広げる"]
+
+
+def _oowaza_card(w):
+    pt, c = HW["paths"][w["path"]], _PCOL[w["path"]]
+    lv = [f'Lv{OW["open"][w["kind"]]} から', f'Lv{OW["step2"]} から', f'Lv{OW["step3"]} から', "重ねたとき"]
+    rows = "".join(f'<tr><th class="n">{["一の段", "二の段", "三の段", "重ねの段"][k]}</th><td>{_E(w["effect"][k])}</td><td class="n">{lv[k]}</td></tr>' for k in range(4))
+    return f'''<article class="nc t3" id="{w["id"]}" style="--c:{c}" data-name="{_E(w["name"])}">
+      <header><span class="nc-tag" style="color:{c}">〔{pt["name"]}・{_OW_KIND[w["kind"]]}〕</span><h3 class="disp">{_E(w["name"])}</h3><span class="nc-place dot">{_E(w["hand"])}</span></header>
+      <p class="nc-desc">{_E(w["line"])}</p>
+      <div class="tbl-wrap"><table class="nc-t"><thead><tr><th>段</th><th>効き目</th><th>道の Lv</th></tr></thead><tbody>{rows}</tbody></table></div>
+    </article>'''
+
+
+def wiki_oowaza():
+    L = OW["list"]
+    hero = _wiki_hero("大技", "いつもの作業でためた昂りを、ひと跳びで放つ。10の道に2つずつ、ぜんぶで20。だれかと続けて出すと、重なって強くなります。", "#F2B544",
+                      '<span aria-hidden="true">›</span><span>大技</span>', CH_ICONS["hiwaza"], "")
+    flow = steps([("pick", "#5AAAFF", "いつも通りに遊ぶ", "掘る・切る・釣る・戦うと、その道の昂りがたまる"),
+                  ("bell", "#F2B544", "満ちると知らせが出る", "早くて5分ほど。使うまで消えない"),
+                  ("bolt", "#FF7AE6", "しゃがんだまま跳ぶ", "手に持っている物の道の大技が出る"),
+                  ("people", "#6FD39A", "だれかと重ねる", f'{OW["stackSec"]}秒以内に続けると、あとの人ほど強い')])
+    tbl = "".join(f'<tr><th style="color:{_PCOL[i]}">{HW["paths"][i]["name"]}</th><td>{_E(L[i * 2]["hand"])}</td><td><a href="#{L[i * 2]["id"]}">{_E(L[i * 2]["name"])}</a></td><td><a href="#{L[i * 2 + 1]["id"]}">{_E(L[i * 2 + 1]["name"])}</a></td></tr>' for i in range(10))
+    cs = "".join(_oowaza_card(w) for w in L)
+    return hero + f'''
+<section class="stratum s-deep wk">
+  <div class="edge"></div>
+  <div class="wrap wk-in">
+    {_h5_side("oowaza")}
+    <div class="wk-main">
+      <nav class="wk-jump" aria-label="ページの中"><a href="#how">出し方 →</a><a href="#stack">重ね →</a><a href="#list">20の大技 →</a></nav>
+
+      <h2 class="disp h2 wk-h" id="how">出し方</h2>
+      {flow}
+      <div class="two wk-two">
+        <div><h3 class="disp h3">覚えるのに、何もいりません</h3><p class="mu">「放つ」は道の Lv{OW["open"][0]}、「広げる」は Lv{OW["open"][1]} から使えます。技の種も★も使いません。いままでの<b>最高の Lv</b>で見るので、灯し直しをしても消えません。いまの技や Lv は、そのままです。</p></div>
+        <div><h3 class="disp h3">放つ・広げる</h3><p class="mu"><b>放つ</b>は、その場で一度に効く一撃。<b>広げる</b>は、しばらく続く場で、中にいる人みんなに効きます。道ごとにどちらか1つを選び、いつでも無料で替えられます。</p></div>
+      </div>
+      <div class="two wk-two">
+        <div><h3 class="disp h3">画面とコマンド</h3><p class="mu"><span class="kbd">/waza</span> の「大技」で、昂りのたまり具合と形の選びかえ。<span class="kbd">/waza oowaza 道</span> でも出せます。統合版も、同じようにしゃがんで跳びます。</p></div>
+        <div><h3 class="disp h3">使えない所</h3><p class="mu">ボス・夜祭・カジノ・深層などの専用の世界では出ません。ほかの里の土地や鍵のかかった物は、大技でもこわせません。出したくない人は、「大技」の画面で切れます。</p></div>
+      </div>
+
+      <h2 class="disp h2 wk-h" id="stack">重ね</h2>
+      <p class="mu wk-p">だれかの大技から<b>{OW["stackSec"]}秒以内・{OW["stackR"]}マス以内</b>で、ちがう人が大技を出すと「重ね」になります。二重・三重…五重まで。</p>
+      {cards([("bolt", "#FF7AE6", "一段強くなる", "重ねた人の大技が、1つ上の段で出る"), ("fire", "#F2B544", "昂りがもどる", f'重ねた全員に +{OW["back"]}（1つの重ねで {OW["backMax"]} まで）'), ("people", "#6FD39A", "近くの人にも", f'見ていた人の、育てている道に +{OW["near"]}')], cols=3)}
+
+      <h2 class="disp h2 wk-h" id="list">20の大技</h2>
+      <div class="tbl-wrap"><table><thead><tr><th>道</th><th>手に持つ物</th><th>放つ</th><th>広げる</th></tr></thead><tbody>{tbl}</tbody></table></div>
+      <p class="mu wk-small">素手のときは、さっきまで育てていた道の大技が出ます。剣や弓は、夜・術・灯のうち満ちている道です。</p>
+      <div class="ncs" style="margin-top:24px">{cs}</div>
+      <nav class="pager wk-pager" aria-label="前後のページ"><a href="wiki-ude.html" class="pg prev" style="--c:var(--amber)"><small class="dot">← 前</small><b>腕試し</b><span class="mu">道ごとの10の挑戦で、腕を点で測る。</span></a><a href="wiki.html" class="pg next" style="--c:var(--amber)"><small class="dot">次 →</small><b>Wiki のはじめ</b><span class="mu">すべての技をさがす。</span></a></nav>
+    </div>
+  </div>
+</section>
+<script src="assets/wiki.js" defer></script>'''
+
+
+def _hb_reach(b):
+    a, z = HB["reach"][b]
+    return f"{_num(a)}〜{_num(z)} マス"
+
+
+def wiki_hihakobi():
+    c = "#E9824A"
+    perk = {x["id"]: x for x in HB["perks"]}
+    side = '<a href="hisato.html"><span class="ws-k" style="--c:#E9824A">里</span>里のすべての数字</a><a href="wiki-hihakobi.html" style="--c:#E9824A" aria-current="page"><span class="ws-k">火</span>灯運び</a>' + _wiki_others("hisato")
+    hero = _wiki_hero("灯運び", "野に灯った「名のある火」を、仲間と守りながら、歩いて里灯まで運ぶ。運んだ火は里に残り、小さな恵みをくれます。", c,
+                      '<span aria-hidden="true">›</span><span>灯運び</span>', CH_ICONS["sato"], "", "hisato")
+    flow = steps([("flag", "#F2B544", "火をえらぶ", "/sato の「灯運び」。その日の3つから1つ"),
+                  ("map", "#5AAAFF", "火のそばへ", "/hihakobi iku で飛べる（1つの旅で1回）"),
+                  ("fire", "#E9824A", "担いで歩く", "そばでしゃがむと担ぐ。2人でしゃがむと手わたし"),
+                  ("house", "#6FD39A", "里灯に入れる", "里灯のそばまで運ぶと、灯入れ")])
+    gift = "".join(f'<tr><th>{HB["band"][b]}</th><td class="n">{_hb_reach(b)}</td><td class="n">+{HB["power"][b]}</td><td class="n">+{HB["spirit"][b]}</td><td class="n">{HB["book"][b]}%</td></tr>' for b in range(3))
+    prow = "".join(f'<tr><th>{_E(x["jp"])}</th><td>{_E(x["about"])}</td>' + "".join(f'<td class="n">{_E(v)}</td>' for v in x["line"]) + "</tr>" for x in HB["perks"])
+    frow = "".join(f'<tr id="{f["id"]}"><th><span style="color:{f["color"]}">◆</span> {_E(f["jp"])}<br><small class="mu">{_E(f["yomi"])}</small></th><td class="n">{HB["band"][f["band"]]}</td><td>{_E(perk[f["perk"]]["line"][f["band"]])}</td><td class="mu">{_E(f["about"])}</td></tr>' for f in HB["fires"])
+    slot = "・".join(f"{k}種で{n}つ" for k, n in HB["slots"])
+    mile = "・".join(f"{k}種で +{_num(n)}" for k, n in HB["mile"])
+    return hero + f'''
+<section class="stratum s-deep wk">
+  <div class="edge"></div>
+  <div class="wrap wk-in">
+    <nav class="wside" aria-label="Wiki の目次"><p class="dot wside-h">里 Wiki</p>{side}</nav>
+    <div class="wk-main">
+      <nav class="wk-jump" aria-label="ページの中"><a href="#how">遊び方 →</a><a href="#might">火勢 →</a><a href="#gift">お礼 →</a><a href="#yashiro">灯の社 →</a><a href="#fires">{len(HB["fires"])}の火 →</a></nav>
+
+      <h2 class="disp h2 wk-h" id="how">遊び方</h2>
+      {flow}
+      <div class="two wk-two">
+        <div><h3 class="disp h3">庵でも、1人でも</h3><p class="mu">里か庵に入っていれば、だれでも出立できます。敵の数は、火の近くにいる人の数で決まります。やりとげられるのは里ごとに1日1回。しくじってもなくす物はなく、{HB["retry"]}分おけば、その日のうちにまた出立できます。</p></div>
+        <div><h3 class="disp h3">よその里の火も手伝える</h3><p class="mu">どこかの里が火を運びはじめると、知らせが出ます。<span class="kbd">/hihakobi iku 里の名前</span> で火のそばへ。里に入っていない人も、お礼は同じです。里長と補佐は「民だけで運ぶ」にもできます。</p></div>
+      </div>
+      <div class="two wk-two">
+        <div><h3 class="disp h3">火は、歩いて運ぶ</h3><p class="mu">飛ぶ・転移する・速い乗り物に乗る・倒れる・抜けると、火はその場に残ります。だれでも拾えます。地面に置いたまま{HB["down"]}分たつと、火は野へ帰ります。</p></div>
+        <div><h3 class="disp h3">道中のできごと</h3><p class="mu">待ち伏せ・霧・古い灯籠・灯喰いの影・追い風・落とし物。遠い火ほど多く起きます。だれかの里の中では、荒ごとは起きません。</p></div>
+      </div>
+
+      <h2 class="disp h2 wk-h" id="might">火勢</h2>
+      <p class="mu wk-p">火の元気は 0〜100。0 になると、火は野へ帰ります。仲間が近くにいるほど、減りにくくなります。</p>
+      <div class="two wk-two">
+        <div><h3 class="disp h3" style="color:#6FD39A">もどる</h3><div class="tbl-wrap"><table class="nc-t"><tbody><tr><th>灯籠の灯りの中</th><td class="n">少しずつ</td></tr><tr><th>開いている店のそば（灯の宿）</th><td class="n">+{HB["inn"]}</td></tr><tr><th>古い灯籠から分けてもらう</th><td class="n">+{HB["old"]}</td></tr><tr><th>頭・影を倒す</th><td class="n">+{HB["chief"]}</td></tr><tr><th>落とし物を拾う</th><td class="n">+{HB["find"]}</td></tr><tr><th>敵を倒す</th><td class="n">+{HB["kill"]}</td></tr></tbody></table></div></div>
+        <div><h3 class="disp h3" style="color:#FF8A7A">へる</h3><div class="tbl-wrap"><table class="nc-t"><tbody><tr><th>走る・乗る</th><td>大きくへる</td></tr><tr><th>水の中</th><td>とても大きくへる</td></tr><tr><th>暗がり・雨</th><td>少しずつへる</td></tr><tr><th>担いだ人が殴られる</th><td>そのたびにへる</td></tr><tr><th>里から遠ざかる</th><td>大きくへる</td></tr></tbody></table></div></div>
+      </div>
+
+      <h2 class="disp h2 wk-h" id="gift">お礼</h2>
+      <div class="tbl-wrap"><table><thead><tr><th>火</th><th>里灯から</th><th>里の力</th><th>大技の昂り</th><th>秘伝書</th></tr></thead><tbody>{gift}</tbody></table></div>
+      <p class="mu wk-small">運んだ人には、灯銭と経験値も届きます（灯銭は、1日にかせげる上限の中）。秘伝書は、運んだ人のだれか1人に。里の力は、庵では少し小さくなります。火のそばに、運んだ時間の3割よりいた人が「運んだ人」です。</p>
+      <div class="two wk-two">
+        <div><h3 class="disp h3">灯の宿</h3><p class="mu">開いている店のそばを火が通ると、その店が「灯の宿」になります。火がひと休みし、よその里の旅なら、店の主にもお礼の灯銭が届きます。道ばたの店ほど、寄ってもらいやすくなります。</p></div>
+        <div><h3 class="disp h3">実績</h3><p class="mu">灯運びの実績が15あります。<a href="akashi-life.html">暮の章</a>で見られます。</p></div>
+      </div>
+
+      <h2 class="disp h2 wk-h" id="yashiro">灯の社</h2>
+      <p class="mu wk-p">運び入れた火は、里の「灯の社」に残ります。灯した火は、<b>里の土地の中にいる民</b>に小さな恵みをくれます。灯せる数は、集めた種類で {slot}。同じ火をまた運ぶと「輝き」が上がり、恵みが1割ずつ大きくなります（★{HB["shine"]}まで）。</p>
+      <p class="mu wk-small">種類がそろうと、里の力も増えます：{mile}。どの火を灯すかは、里長と補佐が <span class="kbd">/hihakobi yashiro</span> で、いつでも無料で替えられます。同じ恵みの火を2つ灯しても、大きいほうだけが効きます。</p>
+      <div class="tbl-wrap"><table><thead><tr><th>恵み</th><th></th><th>近い火</th><th>中くらいの火</th><th>遠い火</th></tr></thead><tbody>{prow}</tbody></table></div>
+
+      <h2 class="disp h2 wk-h" id="fires">{len(HB["fires"])}の「名のある火」</h2>
+      <p class="mu wk-p">その日に見つかる3つは、里ごと・日ごとに変わります。まだ持っていない火が出やすくなっています。</p>
+      <div class="tbl-wrap"><table><thead><tr><th>火</th><th>距離</th><th>恵み</th><th></th></tr></thead><tbody>{frow}</tbody></table></div>
+      <nav class="pager wk-pager" aria-label="前後のページ"><a href="hisato.html" class="pg prev" style="--c:#E9824A"><small class="dot">← 前</small><b>里 Wiki</b><span class="mu">里のすべての数字。</span></a><a href="guide-sato.html" class="pg next" style="--c:#E9824A"><small class="dot">次 →</small><b>里の章</b><span class="mu">里の開き方と暮らし。</span></a></nav>
+    </div>
+  </div>
+</section>
+<script src="assets/wiki.js" defer></script>'''
+
+
+WIKI_PAGES += [("wiki-oowaza.html", "大技｜技 Wiki｜灯原", f"技 6.0 の大技{len(OW['list'])}種：昂りのため方、しゃがんで跳ぶ出し方、放つ・広げる、段ごとの効き目、だれかと重ねる五重まで。", wiki_oowaza()),
+               ("wiki-hihakobi.html", "灯運び｜里 Wiki｜灯原", f"里 2.0 の灯運び：名のある火{len(HB['fires'])}種、火勢、道中のできごと、お礼、灯の社の恵み、よその里の手伝い方。", wiki_hihakobi())]
 
 
 # ───────────────────────── 支える（寄付） ─────────────────────────
@@ -4680,6 +4835,9 @@ _WORDS = [
     ]),
     ("里", "#E9824A", "仲間と暮らし", "ひとりでも遊べて、仲間がいるともっと楽しい。", [
         ("里", "さと", "3人で開く、仲間の土地。灯りで土地を広げ、集落から都へ育てます。", "guide-sato.html"),
+        ("灯運び", "ひはこび", "野に灯った「名のある火」を、歩いて里灯まで運ぶ遊び。だれでも手伝えます。", "wiki-hihakobi.html"),
+        ("灯の社", "ひのやしろ", "灯運びで集めた火をまつる所。灯した火が、里の土地の中の民に小さな恵みをくれます。", "wiki-hihakobi.html#yashiro"),
+        ("火勢", "かせい", "灯運びの火の元気（0〜100）。灯籠の灯りや店のそばでもどり、走ると減ります。", "wiki-hihakobi.html#might"),
         ("夜襲", "よしゅう", "朱月の夜、灯喰いと夜の敵の群れが里を襲う（3波）。民が土地にいるときだけ来る。群れの6割以上を倒すと守りきり、里の力と灯銭。", "satos.html"),
         ("助太刀", "すけだち", "ほかの里の夜襲を手伝うこと。/sato sukedachi 里の名前。街道でつないだ里の民と、民のフレンドはすぐ渡れる。", "satos.html"),
         ("里祭", "さとまつり", "町より上の里が、月に1回、夜祭を呼んで開く祭り。里灯の上に花火が上がる。", "satos.html"),
@@ -5212,6 +5370,10 @@ for x_ in H5["hiden"]:
     _idx.append({"k": "秘伝", "t": x_["name"], "s": _PLAIN(_NODE[x_["base"]][1]["name"]) + " が化ける・" + x_["effect"][:30], "u": f"wiki-hiden.html#{x_['id']}", "c": "#F2B544"})
 for i_, u_ in enumerate(H5["ude"]):
     _idx.append({"k": "腕試し", "t": u_["name"], "s": HW["paths"][i_]["name"] + "・" + u_["rule"][:34], "u": f"wiki-ude.html#u-{HW['paths'][i_]['id']}", "c": "#F2B544"})
+for w_ in OW["list"]:
+    _idx.append({"k": "大技", "t": w_["name"], "s": HW["paths"][w_["path"]]["name"] + "・" + w_["effect"][0][:34], "u": f"wiki-oowaza.html#{w_['id']}", "c": _PCOL[w_["path"]]})
+for f_ in HB["fires"]:
+    _idx.append({"k": "名のある火", "t": f_["jp"], "s": HB["band"][f_["band"]] + "火・" + f_["about"][:30], "u": f"wiki-hihakobi.html#{f_['id']}", "c": f_["color"]})
 _RN = ["", "並", "良", "珍", "稀", "秘"]
 for fsh in HW["fish"]:
     if fsh.get("name") and fsh["rarity"] <= 4:

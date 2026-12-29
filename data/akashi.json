@@ -105,7 +105,7 @@
    "frag": 6
   }
  ],
- "total": 74460,
+ "total": 75470,
  "defs": [
   {
    "id": "lantern_1",
@@ -14443,6 +14443,321 @@
    "item": null
   },
   {
+   "id": "hi_done_1",
+   "cat": 5,
+   "tier": 1,
+   "name": "はじめての灯入れ",
+   "icon": "LANTERN",
+   "desc": [
+    "灯運びをやりとげる。ほかの里の手伝いでもよい。"
+   ],
+   "goal": "1回",
+   "stage": 1,
+   "stages": 4,
+   "prev": null,
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "/hihakobi で開く。里の民が火を選んで出立し、里灯まで歩いて運ぶ。里ごとに1日1回。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_done_10",
+   "cat": 5,
+   "tier": 2,
+   "name": "火の運び手",
+   "icon": "LANTERN",
+   "desc": [
+    "灯運びを10回やりとげる。"
+   ],
+   "goal": "10回",
+   "stage": 2,
+   "stages": 4,
+   "prev": "hi_done_1",
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "/hihakobi で開く。里の民が火を選んで出立し、里灯まで歩いて運ぶ。里ごとに1日1回。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_done_50",
+   "cat": 5,
+   "tier": 3,
+   "name": "夜道の火守",
+   "icon": "SOUL_LANTERN",
+   "desc": [
+    "灯運びを50回やりとげる。"
+   ],
+   "goal": "50回",
+   "stage": 3,
+   "stages": 4,
+   "prev": "hi_done_10",
+   "title": "夜道の火守",
+   "hidden": false,
+   "hint": null,
+   "tip": "/hihakobi で開く。里の民が火を選んで出立し、里灯まで歩いて運ぶ。里ごとに1日1回。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_done_200",
+   "cat": 5,
+   "tier": 4,
+   "name": "灯運びの名人",
+   "icon": "BLAZE_ROD",
+   "desc": [
+    "灯運びを200回やりとげる。"
+   ],
+   "goal": "200回",
+   "stage": 4,
+   "stages": 4,
+   "prev": "hi_done_50",
+   "title": "灯運びの名人",
+   "hidden": false,
+   "hint": null,
+   "tip": "/hihakobi で開く。里の民が火を選んで出立し、里灯まで歩いて運ぶ。里ごとに1日1回。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_far_1",
+   "cat": 5,
+   "tier": 3,
+   "name": "遠い火",
+   "icon": "CAMPFIRE",
+   "desc": [
+    "「遠い」火を里まで運びきる。"
+   ],
+   "goal": "1回",
+   "stage": 1,
+   "stages": 2,
+   "prev": null,
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "その日の3つの火のうち、いちばん右が「遠い」火。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_far_30",
+   "cat": 5,
+   "tier": 4,
+   "name": "はるかな火",
+   "icon": "SOUL_CAMPFIRE",
+   "desc": [
+    "「遠い」火を30回運びきる。"
+   ],
+   "goal": "30回",
+   "stage": 2,
+   "stages": 2,
+   "prev": "hi_far_1",
+   "title": "はるかな火の人",
+   "hidden": false,
+   "hint": null,
+   "tip": "その日の3つの火のうち、いちばん右が「遠い」火。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_help_1",
+   "cat": 5,
+   "tier": 2,
+   "name": "よその里の火",
+   "icon": "LIME_CANDLE",
+   "desc": [
+    "ほかの里の灯運びを手伝い、やりとげる。"
+   ],
+   "goal": "1回",
+   "stage": 1,
+   "stages": 2,
+   "prev": null,
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "/hihakobi の「手伝う」で、いま火を運んでいる里へ駆けつけられる。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_help_15",
+   "cat": 5,
+   "tier": 3,
+   "name": "渡りの火守",
+   "icon": "LIME_CANDLE",
+   "desc": [
+    "ほかの里の灯運びを15回手伝う。"
+   ],
+   "goal": "15回",
+   "stage": 2,
+   "stages": 2,
+   "prev": "hi_help_1",
+   "title": "渡りの火守",
+   "hidden": false,
+   "hint": null,
+   "tip": "/hihakobi の「手伝う」で、いま火を運んでいる里へ駆けつけられる。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_carry_5",
+   "cat": 5,
+   "tier": 2,
+   "name": "火とともに",
+   "icon": "LEATHER_BOOTS",
+   "desc": [
+    "火を担いで、合わせて5km歩く。"
+   ],
+   "goal": "5.0km",
+   "stage": 1,
+   "stages": 2,
+   "prev": null,
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "火のそばでしゃがむと担げる。2人でしゃがむと手わたし。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_carry_50",
+   "cat": 5,
+   "tier": 4,
+   "name": "火を負う背中",
+   "icon": "IRON_BOOTS",
+   "desc": [
+    "火を担いで、合わせて50km歩く。"
+   ],
+   "goal": "50.0km",
+   "stage": 2,
+   "stages": 2,
+   "prev": "hi_carry_5",
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "火のそばでしゃがむと担げる。2人でしゃがむと手わたし。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_fires_8",
+   "cat": 5,
+   "tier": 3,
+   "name": "八つの火",
+   "icon": "ORANGE_CANDLE",
+   "desc": [
+    "8種類の「名のある火」を運び入れる。"
+   ],
+   "goal": "8種",
+   "stage": 1,
+   "stages": 3,
+   "prev": null,
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "火は日ごとに変わる。まだ持っていない火が出やすい。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_fires_16",
+   "cat": 5,
+   "tier": 4,
+   "name": "十六の火",
+   "icon": "LIGHT_BLUE_CANDLE",
+   "desc": [
+    "16種類の「名のある火」を運び入れる。"
+   ],
+   "goal": "16種",
+   "stage": 2,
+   "stages": 3,
+   "prev": "hi_fires_8",
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "火は日ごとに変わる。まだ持っていない火が出やすい。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_fires_24",
+   "cat": 5,
+   "tier": 5,
+   "name": "すべての火",
+   "icon": "BEACON",
+   "desc": [
+    "24種類の「名のある火」を、すべて運び入れる。"
+   ],
+   "goal": "24種",
+   "stage": 3,
+   "stages": 3,
+   "prev": "hi_fires_16",
+   "title": "すべての火を知る者",
+   "hidden": false,
+   "hint": null,
+   "tip": "火は日ごとに変わる。まだ持っていない火が出やすい。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_inn_1",
+   "cat": 5,
+   "tier": 2,
+   "name": "灯の宿",
+   "icon": "BARREL",
+   "desc": [
+    "自分の店が、よその里の灯運びの宿になる。"
+   ],
+   "goal": "1回",
+   "stage": 1,
+   "stages": 2,
+   "prev": null,
+   "title": null,
+   "hidden": false,
+   "hint": null,
+   "tip": "開いている店のそばを、灯運びが通ると宿になる。道ばたの店ほど寄ってもらいやすい。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
+   "id": "hi_inn_20",
+   "cat": 5,
+   "tier": 3,
+   "name": "街道の宿",
+   "icon": "BARREL",
+   "desc": [
+    "自分の店が、よその里の灯運びの宿に20回なる。"
+   ],
+   "goal": "20回",
+   "stage": 2,
+   "stages": 2,
+   "prev": "hi_inn_1",
+   "title": "街道の宿の主",
+   "hidden": false,
+   "hint": null,
+   "tip": "開いている店のそばを、灯運びが通ると宿になる。道ばたの店ほど寄ってもらいやすい。",
+   "tint": null,
+   "trail": null,
+   "item": null
+  },
+  {
    "id": "st_cargo_1",
    "cat": 5,
    "tier": 1,
@@ -20025,6 +20340,36 @@
    "id": "st_help_30",
    "t": "流れの剣",
    "how": "実績「流れの剣」"
+  },
+  {
+   "id": "hi_done_50",
+   "t": "夜道の火守",
+   "how": "実績「夜道の火守」"
+  },
+  {
+   "id": "hi_done_200",
+   "t": "灯運びの名人",
+   "how": "実績「灯運びの名人」"
+  },
+  {
+   "id": "hi_far_30",
+   "t": "はるかな火の人",
+   "how": "実績「はるかな火」"
+  },
+  {
+   "id": "hi_help_15",
+   "t": "渡りの火守",
+   "how": "実績「渡りの火守」"
+  },
+  {
+   "id": "hi_fires_24",
+   "t": "すべての火を知る者",
+   "how": "実績「すべての火」"
+  },
+  {
+   "id": "hi_inn_20",
+   "t": "街道の宿の主",
+   "how": "実績「街道の宿」"
   },
   {
    "id": "st_cargo_100",
