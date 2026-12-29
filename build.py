@@ -467,7 +467,7 @@ _CMDS = [
         ("/moyo", "", "催し：日時を決めて人を集める会"),
     ]),
     ("守", "#6FD39A", "整地とお休み", "Hiritsu", "くわしくは<a href=\"rules.html#seichi\">きまり</a>へ。", [
-        ("/seichi", "", "目の前の建物を整地してよいか、その場で調べる"),
+        ("/seichi", "", "まわりの物を、片づけてよいか色で見る（10分。もう一度で消える）"),
         ("/oyasumi", "<日数>", "お休み届（180日まで）。そのあいだ、あなたの建物は整地されません"),
         ("/oyasumi owari", "", "お休み届を取り消す"),
     ]),
@@ -2674,20 +2674,17 @@ rules = sub_hero("rules.html", "きまり", "むずかしいことはありま�
 <section class="stratum tex s-soil" id="seichi">
   <div class="edge"></div>
   <div class="wrap">
-    <p class="depth">使われていない建物</p>
+    <p class="depth">散らかった所の片づけ</p>
     <h2 class="disp h2">整地してよい所・だめな所</h2>
-    <p class="lead">建物の前で <span class="kbd">/seichi</span> と打つと、<b>その場で答えが出ます</b>。運営に聞かなくて大丈夫です。</p>
-    {steps([("map", "#6FD39A", "建物の前に立つ", "まわり16マスを調べる"), ("eye", "#6FD39A", "/seichi", "置いた人と、最後に来た日を見る"), ("ok", "#6FD39A", "「整地してよい」と出たら", "7日のあいだ整地できる")])}
-    <div class="tbl-wrap" style="margin-top:22px"><table class="stack"><thead><tr><th>もの</th><th>決まり</th></tr></thead><tbody>
-      <tr><th>建物</th><td data-label="決まり：">持ち主が<b>30日</b>ゲームに来ていなければ、よい</td></tr>
-      <tr><th>小さな作りかけ</th><td data-label="決まり："><b>60個まで</b>で、<b>14日</b>だれも触っていなければ、よい（箱・看板・寝床がある所はのぞく）</td></tr>
-      <tr><th>灯籠</th><td data-label="決まり："><b>どかして、近くに置き直す</b>ならよい（人の灯籠は1日10基まで。灯籠は持ち主の手元に戻る）</td></tr>
-      <tr><th>箱とその中身</th><td data-label="決まり："><b>だめ</b>。そのまま残す</td></tr>
-      <tr><th>人が使っている建物</th><td data-label="決まり："><b>だめ</b></td></tr>
-      <tr><th>置き直さずに灯籠をいくつも壊す</th><td data-label="決まり："><b>だめ</b>。5基以上は違反（14-B）</td></tr>
+    <p class="lead"><b>片づけに、許しはいりません。</b>迷ったら <span class="kbd">/seichi</span> と打つと、まわりの物が<b>色で見えます</b>。</p>
+    <div class="tbl-wrap" style="margin-top:22px"><table class="stack"><thead><tr><th>色</th><th>もの</th></tr></thead><tbody>
+      <tr><th><span style="color:#6FD39A">●</span> 片づけてよい</th><td data-label="もの：">丸石の橋・土の柱・浮いた原木などの捨て置き、<b>30日</b>より長く来ていない人の物</td></tr>
+      <tr><th><span style="color:#FFD83A">●</span> 迷う物</th><td data-label="もの：">使っているか分からない物。使っていそうなら、そのままに</td></tr>
+      <tr><th><span style="color:#E0453A">●</span> 守る物</th><td data-label="もの：">建物・箱とその中身・里の土地・<b>7日</b>以内に置かれた物・お休み届の人の物</td></tr>
     </tbody></table></div>
+    {steps([("bell", "#FFD83A", "うっかり守る物を壊した", "「守る物です」と出る"), ("ok", "#6FD39A", "そこでやめる", "違反にはならない"), ("x", "#E0453A", "それでも続ける", "運営に知らせが届き、運営が見て決める")])}
     <p class="note"><b>しばらく来られないときは <span class="kbd">/oyasumi 日数</span>。</b>180日まで、あなたの建物は整地されません。戻ったら <span class="kbd">/oyasumi owari</span>。</p>
-    {more("くわしく", "<p>里の土地・はじまりの場所のまわり・運営の建物は、整地できません。「整地してよい」と出ていない所を壊したときは、これまでどおり「人のものをこわした」になります。</p><p>何人もで建てた建物は、残っている持ち主が全員30日来ていないときに整地できます。記録が見つからない所は「だめ」と出ます。迷ったら Discord の相談所へ。</p>")}
+    {more("くわしく", "<p>色が出ない所は、自然の地形です。はじまりの場所のまわりも同じ決まりで、運営が守っている所は赤く見えます。何人もで建てた建物は、おもに建てた人が全員30日来ていないときに緑になります。</p><p>片づけられた物があると、持ち主が次に来たときに場所と数をお知らせします。大事な物だったときは、相談所か <span class='kbd'>/ticket</span> へ。運営が記録から戻せます。</p><p>灯籠は、しゃがんで壊すとどかせて、持ち主の手元に戻ります。人の灯籠は1日10基まで（30日来ていない人の灯籠と、消えたままの灯籠は数えません）。使われている灯籠は、近くに置き直してください。置き直さずに5基以上は違反（14-B）です。</p>")}
   </div>
 </section>
 
