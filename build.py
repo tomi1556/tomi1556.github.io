@@ -349,6 +349,7 @@ _CMD_N = [0]
 _CMDS = [
     ("導", "#FFE3A3", "灯原のメニュー", "Hishirube", "はじめて来たときに渡す「メニューの品」を右クリックしても、同じメニューが開きます。", [
         ("/menu", "", "灯原のメニューを開く。<b>迷ったらこれ</b>。1枚の画面に、灯原のすべての行き先（育てる・暮らす・困ったら）。知らせのある札だけが光ります。押せば1回でその画面へ（<span class=\"kbd\">/tomoshibara</span> でも同じ）"),
+        ("/sagasu", "[言葉]", "したいことを言葉でさがして、その画面へ行く（例：<span class=\"kbd\">/sagasu ワープ</span>。ひらがな・ローマ字でも。<span class=\"kbd\">/help</span> でも開く）"),
         ("/menu item", "", "メニューの品（右クリックでメニューが開く品）をもう一度もらう"),
         ("/link", "", "Discord とつなぐ。出た6けたの数字を、Discord の「はじめての方へ」→「Discord と連携」か <span class=\"kbd\">/link 数字</span> に入れる。はじめてつなぐと灯籠5基"),
         ("/link status", "", "いまつながっている Discord を見る"),
@@ -473,7 +474,7 @@ _CMDS = [
         ("/moyo", "", "催し：日時を決めて人を集める会"),
     ]),
     ("守", "#6FD39A", "整地とお休み", "Hiritsu", "くわしくは<a href=\"rules.html#seichi\">きまり</a>へ。", [
-        ("/seichi", "", "まわりの物を、片づけてよいか色で見る（10分。もう一度で消える）"),
+        ("/seichi", "", "打ってから、しゃがんで見たい所に目を止めると、片づけてよい物か色で見える（もう一度でしまう）"),
         ("/seichi", "kimari", "整地の決まりを、ゲームの中で読む"),
         ("/oyasumi", "<日数>", "お休み届（180日まで）。そのあいだ、あなたの建物は整地されません"),
         ("/oyasumi owari", "", "お休み届を取り消す"),
@@ -2687,7 +2688,7 @@ rules = sub_hero("rules.html", "きまり", "むずかしいことはありま�
   <div class="wrap">
     <p class="depth">散らかった所の片づけ</p>
     <h2 class="disp h2">整地してよい所・だめな所</h2>
-    <p class="lead"><b>片づけに、許しはいりません。</b>迷ったら <span class="kbd">/seichi</span> と打つと、まわりの物が<b>色で見えます</b>。</p>
+    <p class="lead"><b>片づけに、許しはいりません。</b>迷ったら <span class="kbd">/seichi</span> と打って、<b>しゃがんで見たい所に目を止める</b>と、まわりの物が<b>色で見えます</b>。</p>
     <div class="tbl-wrap" style="margin-top:22px"><table class="stack"><thead><tr><th>色</th><th>もの</th></tr></thead><tbody>
       <tr><th><span style="color:#6FD39A">●</span> 片づけてよい</th><td data-label="もの：">丸石の橋・土の柱・浮いた原木などの捨て置き、<b>30日</b>より長く来ていない人の物</td></tr>
       <tr><th><span style="color:#FFD83A">●</span> 迷う物</th><td data-label="もの：">使っているか分からない物。使っていそうなら、そのままに</td></tr>
