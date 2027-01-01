@@ -321,3 +321,15 @@ body.plaza{
   .plaza main .ik-idea .ik-say{grid-template-columns:minmax(0,1fr)}
   .plaza main .ik-say .ik-anon{grid-row:2}
 }
+
+/* 灯原の歴史への入口（広場） */
+.pl-rk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px 28px;align-items:center;margin:22px 0;padding:22px 26px;border-radius:20px;text-decoration:none;color:var(--paper);
+  border:1px solid rgba(242,181,68,.32);background:radial-gradient(520px 200px at 100% 50%,rgba(242,181,68,.16),transparent 70%),rgba(24,31,54,.86);transition:border-color .25s}
+.pl-rk:hover{border-color:rgba(242,181,68,.75);color:var(--paper)}
+.pl-rk:focus-visible{outline:2px solid var(--amber-hi);outline-offset:3px}
+.pl-rk strong{display:block;font-weight:400;font-size:24px;line-height:1.4}
+.pl-rk span{font-size:15px;color:var(--mu-2)}
+.pl-rk-r{display:flex;align-items:center;position:relative;gap:22px}
+.pl-rk-r::before{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:var(--amber);box-shadow:0 0 12px rgba(242,181,68,.7)}
+.pl-rk-r img{position:relative;width:48px;height:48px;padding:8px;border-radius:50%;background:#121A30;box-shadow:0 0 0 2px rgba(242,181,68,.6);image-rendering:pixelated}
+@media(max-width:720px){.pl-rk{grid-template-columns:1fr;padding:20px}.pl-rk-r{justify-content:space-between;gap:8px}.pl-rk-r img{width:44px;height:44px;padding:6px}}

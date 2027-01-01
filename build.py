@@ -69,7 +69,7 @@ def mokuji():
         ("遊び方", [("guide.html", "遊び方のはじめ")] + [(f"guide-{c['id']}.html", c["t"]) for c in CH]),
         ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚図鑑"), ("wiki-build.html", "技の組み立て"), ("wiki-combo.html", "合わせ技と熟練"), ("wiki-hiden.html", "秘伝"), ("wiki-ude.html", "腕試し"), ("wiki-oowaza.html", "大技"), ("wiki-hihakobi.html", "灯運び")]),
         ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("characters.html", "ひとびと"), ("playstyle.html", "遊び方を選ぶ"), ("rules.html", "きまり"), ("support.html", "支える")]),
-        ("広場", [("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("hiroba.html#ayumi", "案の歩み"), ("patch.html", "パッチノート"), ("hiroba.html#toi", "運営からの問い"), ("techo.html", "自分の帳面"), ("fuguai.html", "不具合の報告")]),
+        ("広場", [("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("hiroba.html#ayumi", "案の歩み"), ("patch.html", "パッチノート"), ("rekishi.html", "灯原の歴史"), ("hiroba.html#toi", "運営からの問い"), ("techo.html", "自分の帳面"), ("fuguai.html", "不具合の報告")]),
     ]
     cols = "".join(f'<div class="mk-g"><h2>{h}</h2><ul>' + "".join(f'<li><a href="{u}">{t}</a></li>' for u, t in items) + "</ul></div>" for h, items in groups)
     return f'''<dialog class="mk" id="mokuji" aria-label="もくじ"><div class="wrap mk-in"><div class="mk-top"><b>もくじ</b><button type="button" class="mk-s" data-qs>ことばで探す</button><button type="button" class="mk-x" data-mk-x aria-label="とじる">×</button></div><div class="mk-cols">{cols}</div></div></dialog>'''
@@ -110,7 +110,7 @@ def footer(compact=False):
         ("はじめる", [("start.html#join", "入り方"), ("start.html#first", "最初の夜"), ("playstyle.html", "遊び方を選ぶ"), ("commands.html", "コマンド一覧"), ("words.html", "ことばの辞典"), ("start.html#faq", "よくある質問")]),
         ("遊び方", None),
         ("Wiki", [("wiki.html", "技 Wiki"), ("himon.html", "紋 Wiki"), ("akashi.html", "実績 Wiki"), ("hisato.html", "里 Wiki"), ("wiki-hiuo.html", "灯魚 Wiki（図鑑）")]),
-        ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("characters.html", "ひとびと"), ("rules.html", "きまり"), ("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("fuguai.html", "不具合の報告"), ("patch.html", "パッチノート"), ("support.html", "支える"), (DISCORD, "Discord")]),
+        ("灯原", [("events.html", "夜祭"), ("satos.html", "里の一覧"), ("characters.html", "ひとびと"), ("rules.html", "きまり"), ("hiroba.html", "広場"), ("iken.html", "意見の広場"), ("fuguai.html", "不具合の報告"), ("patch.html", "パッチノート"), ("rekishi.html", "灯原の歴史"), ("support.html", "支える"), (DISCORD, "Discord")]),
     ]
     cm = ""
     for h, items in cols:
@@ -243,7 +243,7 @@ def landscape(file):
     return "village"
 
 
-PLAZA_FILES = {"hiroba.html", "techo.html", "satos.html", "iken.html", "fuguai.html", "patch.html"}
+PLAZA_FILES = {"hiroba.html", "techo.html", "satos.html", "iken.html", "fuguai.html", "patch.html", "rekishi.html"}
 _PLAZA_V = _hl.sha1(b"".join((pathlib.Path(__file__).parent / "assets" / f).read_bytes()
                              for f in ("plaza.css", "quill.svg", "lens.svg"))).hexdigest()[:8]
 
@@ -262,7 +262,7 @@ _DISCOVER_V = _guide_version("discover.css")
 
 
 def page(file, title, desc, body, hero_min=""):
-    cur = file if file in dict(NAV) else "hiroba.html" if file in ("iken.html", "techo.html", "satos.html", "fuguai.html", "patch.html") else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
+    cur = file if file in dict(NAV) else "hiroba.html" if file in ("iken.html", "techo.html", "satos.html", "fuguai.html", "patch.html", "rekishi.html") else ("guide.html" if file.startswith(("guide-", "wiki", "akashi")) else "start.html" if file in ("commands.html", "playstyle.html", "words.html") else "guide.html" if file == "satos.html" else "")
     body = _with_ridge(file, body)
     url = SITE + ("/" if file == "index.html" else "/" + file)
     is_top = file == "index.html"
@@ -5218,6 +5218,47 @@ _HB_TIERS = [("一", "灯原の声", "はじめて声か案を出す（問いに
              ("公", "灯原をつくった人", "自分の案が、灯原の公式になる", "称号・灯銭 500・この下の壁に名前")]
 
 
+# ── 灯原の歴史（rekishi.html）。出来事は data/history.json に1行足す（d 日付・ic assets/patch の絵・t 題・s ひとこと・big 大きな節目・v パッチノートの版） ──
+HISTORY = _json.loads((pathlib.Path(__file__).parent / "data" / "history.json").read_text(encoding="utf-8"))
+_RK_V = _guide_version("rekishi.css", "rekishi.js")
+_RK_N = sum(len(m["items"]) for m in HISTORY)
+
+
+def _rk_day(d):
+    from datetime import date
+    return (date(*map(int, d.split("/"))) - date(2026, 11, 7)).days + 1
+
+
+def _rk_gate():
+    """広場に置く、歴史への入口。"""
+    ics = "".join(f'<img width="32" height="32" alt="" src="assets/patch/{i}.png">' for i in ("lantern", "village", "fest", "boss", "news"))
+    return f'''<a class="pl-rk" href="rekishi.html"><div><strong class="disp">灯原の歴史</strong><span>開幕の夜から、いままでの{_RK_N}の出来事</span></div><div class="pl-rk-r" aria-hidden="true">{ics}</div></a>'''
+
+
+def rekishi_page():
+    vers = {x["ver"] for x in PATCHES}
+    out = ""
+    for m in HISTORY:
+        y, mo = m["month"].split("-")
+        rows = ""
+        for x in m["items"]:
+            assert not x.get("v") or x["v"] in vers, x
+            _, a, c = x["d"].split("/")
+            note = f'<p>{_E(x["s"])}</p>' if x.get("s") else ""
+            go = f'<a href="patch.html#v{x["v"]}" aria-label="「{_E(x["t"])}」のパッチノート">くわしく</a>' if x.get("v") else ""
+            rows += f'''<li class="rk-i{" big" if x.get("big") else ""}"><div class="rk-ic"><img width="32" height="32" alt="" src="assets/patch/{x["ic"]}.png"></div>
+      <div class="rk-c"><div class="rk-d"><time datetime="{y}-{int(a):02d}-{int(c):02d}">{int(a)}月{int(c)}日</time><span>{_rk_day(x["d"])}日目</span></div><h3>{_E(x["t"])}</h3>{note}{go}</div></li>'''
+        out += f'''<section class="rk-m"><header class="rk-mh"><small>{y}年</small><h2 class="disp">{int(mo)}月</h2><b>{_E(m["name"])}</b><p>{_E(m["lead"])}</p></header><ol class="rk-l">{rows}</ol></section>'''
+    return _hb_hero("HISTORY", "灯原の歴史", "開幕の夜から、いままで。灯りがつないできた道です。") + f'''<link rel="stylesheet" href="assets/rekishi.css?v={_RK_V}">
+<div class="rk"><div class="wrap">
+  <dl class="rk-sum"><div><dt>の出来事</dt><dd>{_RK_N}</dd></div><div><dt>回の更新</dt><dd>{len(PATCHES)}</dd></div></dl>
+  {out}
+  <section class="rk-end"><h2 class="disp">次の灯りは、あなたの声から。</h2><p>歴史の中には、意見の広場の案から生まれたものもあります。</p>
+    <a class="f" href="iken.html#new">案を書く</a><a href="patch.html">すべてのパッチノート</a></section>
+</div></div>
+<script src="assets/rekishi.js?v={_RK_V}" defer></script>'''
+
+
 def hiroba_page():
     def gateway(url, art, title, summary, links):
         shortcuts = "".join(f'<a href="{url}.html#{anchor}">{text}</a>' for anchor, text in links)
@@ -5236,6 +5277,7 @@ def hiroba_page():
       <a href="techo.html"><i data-ic="book"></i>自分の帳面</a><a href="satos.html"><i data-ic="house"></i>里の一覧</a>
       <a href="#toi"><i data-ic="quill"></i>運営の問い</a><a href="#ayumi"><i data-ic="path"></i>案の歩み</a>
     </nav>
+    {_rk_gate()}
     <div class="hb-me" data-me></div>
   </div></section>
   <section class="hb-sec" id="ima"><div class="wrap">
@@ -5294,6 +5336,7 @@ PAGES = [
     ("characters.html", "ひとびと｜灯原", "灯原の案内役、6人の旅人（ヒノ・モモ・ソラ・ワカ・シノ・ユキ）と、灯りを喰う灯喰い、夜の敵。予告編に出てくるドット絵の登場人物たち。", characters),
     ("words.html", "ことばの辞典｜灯原", "灯原だけのことばを、ひとことで。灯籠・光の道・格・細る灯・加護のかけら・技の種・紋のかけら・灯銭・鱗・鱗とり場・里・夜祭など。", words),
     ("patch.html", "パッチノート｜灯原", "灯原のパッチノート。新しいこと・変えたこと・直したことを、版ごとに。", patch_page()),
+    ("rekishi.html", "灯原の歴史｜灯原", "灯原の年表。2026年11月7日の開幕から、市場・里・ボス・深層・夜祭・灯籠の大きな更新まで、出来事を日付の順に。", rekishi_page()),
     ("satos.html", "里の一覧｜灯原", "灯原のいまの里。格・民の数・土地・施設・名所・里の年代記。サーバーから自動で届きます。", satos_page),
     ("commands.html", "コマンド一覧｜灯原", "灯原のすべてのコマンド。灯原のメニュー（/menu）、灯籠と光の道（/tomoshibi）、里（/sato）、実績（/akashi）、技（/waza）、夜祭（/yomatsuri）、長い夜（/tokoyo）。", commands),
     ("iken.html", "意見の広場｜灯原", "いまの機能への★と声、これからの案。灯原をいっしょに育てる場所（Discord でログイン・名前を出さずにも書ける）。", iken_page()),
